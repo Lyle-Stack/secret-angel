@@ -93,6 +93,7 @@ export function EventArea({ token }: { token: string }) {
             { text: "任務卡", to: `${base}/missions` },
             { text: "配對", to: `${base}/pairing` },
             { text: "輪次", to: `${base}/rounds` },
+            { text: "揭曉", to: `${base}/reveal` },
           ]}
         />
       </header>

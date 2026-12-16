@@ -5,3 +5,20 @@
  * Pro's sheets are unlayered, and without `layer` would beat every utility.
  */
 @import "@heroui/styles/css";
+
+/* The reveal. Text is never covered, and stands still for who prefers that. */
+@theme {
+  --animate-appear: appear 0.5s ease-out both;
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem) scale(0.98);
+    }
+  }
+}
+
+/* Laid out for 1280×720, and everything grows with a larger projector. */
+html:has([data-projector]) {
+  font-size: max(16px, min(1.25vw, 2.2222vh));
+}

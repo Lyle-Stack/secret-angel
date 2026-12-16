@@ -6,6 +6,7 @@ import {
   MAX_ROUNDS,
   MIN_PLAYERS,
   MIN_ROUNDS,
+  TEXT_MAX,
 } from "../shared/limits";
 import { completePairing, shuffle } from "../shared/pairing";
 import { nameKey } from "../shared/text";
@@ -163,7 +164,10 @@ async function guessForAll(
           eventId,
           guesserId,
           isHidden: false,
-          reason: `第 ${index + 1} 輪的測試理由：那天一直對著我笑`,
+          // One in ten is as long as a reason may be.
+          reason: `第 ${index + 1} 輪的測試理由：那天一直對著我笑。`
+            .repeat(Math.random() < 0.1 ? 20 : 1)
+            .slice(0, TEXT_MAX.reason),
           roundId,
           targetId,
           updatedAt: Date.now(),

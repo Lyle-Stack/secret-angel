@@ -19,6 +19,14 @@ export default defineConfig({
       },
     },
     {
+      files: ["src/routes/show/**"],
+      rules: {
+        // What is published keeps its order, and who left has no id to use.
+        "react-doctor/no-array-index-as-key": "off",
+        "react/no-array-index-key": "off",
+      },
+    },
+    {
       files: ["convex/**"],
       rules: {
         // Reads follow the check that allows them, on purpose.

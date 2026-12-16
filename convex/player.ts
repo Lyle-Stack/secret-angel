@@ -96,6 +96,7 @@ export const home = playerQuery({
         avatarUrl: await imageUrl(ctx, player.avatarId),
         displayName: player.displayName ?? player.name,
         hasLeft: player.hasLeft,
+        id: player._id,
         name: player.name,
       },
     };
@@ -113,6 +114,7 @@ export const home = playerQuery({
       avatarUrl: v.union(v.null(), v.string()),
       displayName: v.string(),
       hasLeft: v.boolean(),
+      id: v.id("players"),
       name: v.string(),
     }),
   }),

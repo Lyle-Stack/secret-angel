@@ -3,6 +3,7 @@ import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 
 import { CenteredCard, Loading } from "./components/layout";
+import { PlayerIndex } from "./routes/player/front";
 import { GuessPage } from "./routes/player/guess";
 import { HomePage } from "./routes/player/home";
 import { LinkLogin } from "./routes/player/login";
@@ -11,6 +12,7 @@ import { PlayerArea } from "./routes/player/shell";
 
 /** Only the organizer opens it, so phones do not download it. */
 const AdminRoutes = lazy(() => import("./routes/admin/routes"));
+const Projector = lazy(() => import("./routes/show/projector"));
 
 export function App() {
   return (
@@ -23,11 +25,13 @@ export function App() {
             <Route element={<FrontDoor />} index />
             <Route element={<LinkLogin />} path="j/:code" />
             <Route element={<PlayerArea />} path="e/:code">
-              <Route element={<HomePage />} index />
+              <Route element={<PlayerIndex />} index />
+              <Route element={<HomePage />} path="home" />
               <Route element={<GuessPage />} path="guess" />
               <Route element={<SettingsPage />} path="me" />
             </Route>
             <Route element={<AdminRoutes />} path="admin/*" />
+            <Route element={<Projector />} path="stage/:eventId" />
             <Route element={<Navigate replace to="/" />} path="*" />
           </Routes>
         </Suspense>

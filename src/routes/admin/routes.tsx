@@ -7,6 +7,7 @@ import { AdminLogin } from "./login";
 import { MissionsPage } from "./missions";
 import { PairingPage } from "./pairing";
 import { PlayersPage } from "./players";
+import { RevealPage } from "./reveal";
 import { RoundsPage } from "./rounds";
 import { EventArea } from "./shell";
 
@@ -24,6 +25,7 @@ export default function AdminRoutes() {
           <Route element={<PairingPage />} path="pairing" />
           <Route element={<MissionsPage />} path="missions" />
           <Route element={<RoundsPage />} path="rounds" />
+          <Route element={<RevealPage />} path="reveal" />
         </Route>
       </Routes>
     </SessionBoundary>
