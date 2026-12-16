@@ -12,7 +12,7 @@ import { FormModal } from "../../components/form-modal";
 import { HourPicker } from "../../components/hour-picker";
 import { Field, FieldLabel } from "../../components/ui/field";
 import { Input } from "../../components/ui/input";
-import { useNow } from "../../lib/clock";
+import { serverNow } from "../../lib/clock";
 import { useRun } from "../../lib/use-run";
 import { useAdminPage } from "./shell";
 import type { EventData } from "./shell";
@@ -36,10 +36,10 @@ export function RoundForm({
   const { data, key } = useAdminPage();
   const save = useMutation(api.admin.rounds.save);
   const { isBusy, run } = useRun();
-  const now = useNow();
   const { event, rounds } = data;
   const [startsAt, setStartsAt] = useState<number | null>(
-    () => round?.startsAt ?? rounds.at(-1)?.endsAt ?? hourOf(now) + HOUR_MS
+    () =>
+      round?.startsAt ?? rounds.at(-1)?.endsAt ?? hourOf(serverNow()) + HOUR_MS
   );
   const [endsAt, setEndsAt] = useState<number | null>(
     () => round?.endsAt ?? (startsAt === null ? null : startsAt + 24 * HOUR_MS)
@@ -101,14 +101,14 @@ export function RoundForm({
         hint="台北時間，只能選整點"
         label="開始時間"
         onChange={setStartsAt}
-        initial={startsAt ?? now}
+        initial={startsAt ?? serverNow()}
       />
       <HourPicker
         hint="這個整點起就不能再猜，下一輪可以從同一個整點開始"
         label="結束時間"
         onChange={setEndsAt}
         problem={timeProblem}
-        initial={endsAt ?? now}
+        initial={endsAt ?? serverNow()}
       />
       <div className="flex flex-col gap-1.5">
         <div className="grid grid-cols-3 gap-2">

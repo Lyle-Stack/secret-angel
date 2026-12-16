@@ -1,6 +1,6 @@
 import { roundPhase } from "../../shared/rounds";
 import type { RoundTime } from "../../shared/rounds";
-import { useNow } from "../lib/clock";
+import { useRoundTime } from "../lib/clock";
 import { Badge } from "./ui/badge";
 
 const PHASES = {
@@ -10,7 +10,6 @@ const PHASES = {
 } as const;
 
 export function RoundStatus({ round }: { round: RoundTime }) {
-  const now = useNow();
-  const { color, text } = PHASES[roundPhase(round, now)];
+  const { color, text } = PHASES[roundPhase(round, useRoundTime([round]))];
   return <Badge variant={color}>{text}</Badge>;
 }

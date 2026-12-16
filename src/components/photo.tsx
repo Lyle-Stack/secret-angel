@@ -4,7 +4,10 @@ import { useState } from "react";
 import { AsciiCanvas } from "../lib/ascii";
 import { Dialog, DialogBody, DialogContent, DialogTrigger } from "./ui/dialog";
 
-/** A picture that first appears in characters, then as it is. */
+/**
+ * A picture that first appears in characters, then as it is. It is downloaded
+ * only when it is about to be seen: the results have one or two per person.
+ */
 export function Picture({
   alt,
   className,
@@ -27,6 +30,7 @@ export function Picture({
         // the picture is still shown.
         crossOrigin={isPlain ? undefined : "anonymous"}
         key={String(isPlain)}
+        loading="lazy"
         onError={() => setIsPlain(true)}
         onLoad={(event) => setImage(event.currentTarget)}
         src={url}
@@ -39,6 +43,8 @@ export function Picture({
           fit="contain"
           fontSize={8}
           ink="light"
+          // Faded out. Left there, it would go on working for nothing.
+          onAnimationEnd={() => setImage(null)}
           role="presentation"
           source={image}
         />
@@ -70,6 +76,7 @@ export function Photo({
           <img
             alt={alt}
             className="size-12 max-w-none object-cover"
+            loading="lazy"
             src={url}
           />
         ) : (

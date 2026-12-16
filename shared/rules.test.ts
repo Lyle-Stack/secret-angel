@@ -13,6 +13,7 @@ import {
 import {
   areRoundsOver,
   arePointsValid,
+  lastChange,
   orderRounds,
   roundPhase,
 } from "./rounds";
@@ -194,6 +195,18 @@ describe("rounds", () => {
     expect(roundPhase(evening, at(20))).toBe("open");
     expect(roundPhase(evening, at(21) - 1)).toBe("open");
     expect(roundPhase(evening, at(21))).toBe("closed");
+  });
+
+  it("are the same now as when one last changed", () => {
+    const rounds = [round(20, 21), round(22, 23)];
+    const phasesAt = (now: number) =>
+      rounds.map((each) => roundPhase(each, now));
+    expect(lastChange(rounds, at(20) - 1)).toBe(-Infinity);
+    expect(lastChange(rounds, at(20) + 1)).toBe(at(20));
+    for (let hour = 19; hour <= 24; hour += 0.5) {
+      const now = at(hour);
+      expect(phasesAt(lastChange(rounds, now))).toEqual(phasesAt(now));
+    }
   });
 
   it("is over when the last one ends", () => {

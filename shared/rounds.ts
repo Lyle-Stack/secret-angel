@@ -76,6 +76,18 @@ export function roundPhase(
   return now < round.endsAt ? "open" : "closed";
 }
 
+/**
+ * When a phase last changed, or -Infinity before the first. At that time every
+ * round is in the phase that it is in now.
+ */
+export function lastChange(rounds: readonly RoundTime[], now: number): number {
+  return Math.max(
+    ...rounds
+      .flatMap(({ endsAt, startsAt }) => [startsAt, endsAt])
+      .filter((time) => time <= now)
+  );
+}
+
 /** 「開始揭曉」 is possible from the moment the last round ends. */
 export function areRoundsOver(
   rounds: readonly RoundTime[],

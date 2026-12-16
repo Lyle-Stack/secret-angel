@@ -1,5 +1,5 @@
 import { useMutation } from "convex/react";
-import { useState } from "react";
+import { memo, useState } from "react";
 
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
@@ -11,14 +11,16 @@ import { formatDateTime } from "../../../shared/time";
 import { Notice, Section } from "../../components/layout";
 import { LEFT_NAME, PersonAvatar } from "../../components/person";
 import { TextInput } from "../../components/text-input";
+import { TimeLeft } from "../../components/time-left";
 import { Button } from "../../components/ui/button";
 import { Field, FieldError, Form, LABEL } from "../../components/ui/field";
 import { RadioCard, RadioGroup } from "../../components/ui/radio-group";
-import { formatDuration, useNow } from "../../lib/clock";
+import { useRoundTime } from "../../lib/clock";
 import { useRun } from "../../lib/use-run";
 import { usePlayerPage } from "./shell";
 import type { PlayerPage } from "./shell";
 
+type Guess = PlayerPage["game"]["guesses"][number];
 type Round = PlayerPage["game"]["rounds"][number];
 
 const BLOCKS = {
@@ -44,7 +46,7 @@ export function GuessPage() {
  */
 function OpenRound() {
   const { game, home } = usePlayerPage();
-  const now = useNow();
+  const now = useRoundTime(game.rounds);
   const open = game.rounds.find((round) => roundPhase(round, now) === "open");
   const [keptId, setKeptId] = useState(open?.id);
   if (keptId === undefined && open) {
@@ -67,9 +69,10 @@ function OpenRound() {
       <Notice status="primary" title="所有輪次已結束，等待揭曉" />
     );
   }
+  const isOpen = roundPhase(shown, now) === "open";
   return (
     <>
-      {roundPhase(shown, now) === "open" ? null : (
+      {isOpen ? null : (
         <Notice status="warning" title={`第 ${shown.number} 輪已經截止`}>
           <p>還沒送出的內容不會計入。</p>
           {open ? (
@@ -83,42 +86,29 @@ function OpenRound() {
           ) : null}
         </Notice>
       )}
-      <GuessForm key={shown.id} now={now} round={shown} />
+      <GuessForm isOpen={isOpen} key={shown.id} round={shown} />
     </>
   );
 }
 
-function GuessForm({ now, round }: { now: number; round: Round }) {
+function GuessForm({ isOpen, round }: { isOpen: boolean; round: Round }) {
   const { game, token } = usePlayerPage();
   const saveGuess = useMutation(api.player.saveGuess);
   const { isBusy, run } = useRun();
   const saved = game.guesses.find((guess) => guess.roundId === round.id);
-  const savedTarget = saved?.target.kind === "player" ? saved.target.id : null;
-  const [targetId, setTargetId] = useState<Id<"players"> | null>(savedTarget);
+  const [targetId, setTargetId] = useState(() => targetOf(saved));
   const [reason, setReason] = useState(saved?.reason ?? "");
-
-  const isOpen = roundPhase(round, now) === "open";
-  const people = game.people.map((person) => ({
-    ...person,
-    block: targetBlock(person, {
-      guesserId: "",
-      maxPerTarget: game.maxGuessesPerTarget ?? undefined,
-      others: game.guesses.flatMap(({ roundId, target }) =>
-        roundId !== round.id && target.kind === "player" ? [target.id] : []
-      ),
-      present: savedTarget ?? undefined,
-    }),
-  }));
 
   return (
     <Section title={`第 ${round.number} 輪：誰是我的小天使？`}>
       <p className="text-sm text-muted-foreground">
         {formatDateTime(round.endsAt)} 截止
-        {isOpen ? `，還有 ${formatDuration(round.endsAt - now)}` : ""}
+        {isOpen ? (
+          <>
+            ，還有 <TimeLeft until={round.endsAt} />
+          </>
+        ) : null}
       </p>
-      {people.every(({ block }) => block !== null) ? (
-        <Notice status="warning" title="沒有可以選的人了，請通知主辦人" />
-      ) : null}
       <Form
         className="flex flex-col gap-4"
         onSubmit={(event) => {
@@ -131,36 +121,12 @@ function GuessForm({ now, round }: { now: number; round: Round }) {
           }
         }}
       >
-        <Field
-          disabled={!isOpen}
-          name="target"
-          validate={(value) => (value ? null : "請選一個人")}
-        >
-          <span className={LABEL} id="target-label">
-            我猜是
-          </span>
-          <RadioGroup
-            aria-labelledby="target-label"
-            className="grid grid-cols-2 gap-2"
-            onValueChange={(value) => setTargetId(value as Id<"players">)}
-            value={targetId}
-          >
-            {people.map(({ avatarUrl, block, displayName, id }) => (
-              <RadioCard disabled={block !== null} key={id} value={id}>
-                <PersonAvatar id={id} size="sm" url={avatarUrl} />
-                <span className="min-w-0 flex-1 wrap-anywhere">
-                  {displayName}
-                  {block === null ? null : (
-                    <span className="block text-sm text-muted-foreground">
-                      {BLOCKS[block]}
-                    </span>
-                  )}
-                </span>
-              </RadioCard>
-            ))}
-          </RadioGroup>
-          <FieldError />
-        </Field>
+        <Target
+          isOpen={isOpen}
+          onChange={setTargetId}
+          roundId={round.id}
+          value={targetId}
+        />
         <TextInput
           check={(text) => (parseReason(text) === null ? "至少 2 個字" : null)}
           hint="至少 2 個字"
@@ -182,9 +148,81 @@ function GuessForm({ now, round }: { now: number; round: Round }) {
   );
 }
 
+/** Apart from the text: up to 30 pictures are not drawn again for a letter. */
+const Target = memo(TargetField);
+
+function TargetField({
+  isOpen,
+  onChange,
+  roundId,
+  value,
+}: {
+  isOpen: boolean;
+  onChange: (id: Id<"players">) => void;
+  roundId: Round["id"];
+  value: Id<"players"> | null;
+}) {
+  const { game } = usePlayerPage();
+  const saved = game.guesses.find((guess) => guess.roundId === roundId);
+  const people = game.people.map((person) => ({
+    ...person,
+    block: targetBlock(person, {
+      guesserId: "",
+      maxPerTarget: game.maxGuessesPerTarget ?? undefined,
+      others: game.guesses.flatMap((guess) =>
+        guess !== saved && guess.target.kind === "player"
+          ? [guess.target.id]
+          : []
+      ),
+      present: targetOf(saved) ?? undefined,
+    }),
+  }));
+  return (
+    <>
+      {people.every(({ block }) => block !== null) ? (
+        <Notice status="warning" title="沒有可以選的人了，請通知主辦人" />
+      ) : null}
+      <Field
+        disabled={!isOpen}
+        name="target"
+        validate={(chosen) => (chosen ? null : "請選一個人")}
+      >
+        <span className={LABEL} id="target-label">
+          我猜是
+        </span>
+        <RadioGroup
+          aria-labelledby="target-label"
+          className="grid grid-cols-2 gap-2"
+          onValueChange={(id) => onChange(id as Id<"players">)}
+          value={value}
+        >
+          {people.map(({ avatarUrl, block, displayName, id }) => (
+            <RadioCard disabled={block !== null} key={id} value={id}>
+              <PersonAvatar id={id} size="sm" url={avatarUrl} />
+              <span className="min-w-0 flex-1 wrap-anywhere">
+                {displayName}
+                {block === null ? null : (
+                  <span className="block text-sm text-muted-foreground">
+                    {BLOCKS[block]}
+                  </span>
+                )}
+              </span>
+            </RadioCard>
+          ))}
+        </RadioGroup>
+        <FieldError />
+      </Field>
+    </>
+  );
+}
+
+function targetOf(guess: Guess | undefined): Id<"players"> | null {
+  return guess?.target.kind === "player" ? guess.target.id : null;
+}
+
 function History() {
   const { game } = usePlayerPage();
-  const now = useNow();
+  const now = useRoundTime(game.rounds);
   return (
     <Section title="我的歷輪猜測">
       <ul className="flex flex-col gap-3">

@@ -12,9 +12,10 @@ import { LEFT_NAME, PersonAvatar } from "../../components/person";
 import { Photo } from "../../components/photo";
 import { RoundStatus } from "../../components/round-status";
 import { TextInput } from "../../components/text-input";
+import { TimeLeft } from "../../components/time-left";
 import { Button, buttonVariants } from "../../components/ui/button";
 import { Form } from "../../components/ui/field";
-import { formatDuration, useNow } from "../../lib/clock";
+import { useRoundTime } from "../../lib/clock";
 import { preparePhoto } from "../../lib/image";
 import { useRun } from "../../lib/use-run";
 import { usePlayerPage } from "./shell";
@@ -51,7 +52,7 @@ export function HomePage() {
 
 function CurrentRound() {
   const { game, home } = usePlayerPage();
-  const now = useNow();
+  const now = useRoundTime(game.rounds);
   if (home.me.hasLeft) {
     return <Notice status="warning" title="你已離開這場活動，不能再猜測" />;
   }
@@ -75,9 +76,7 @@ function CurrentRound() {
       >
         <p>
           {formatDateTime(open.endsAt)} 截止，還有{" "}
-          <span className="tabular-nums">
-            {formatDuration(open.endsAt - now)}
-          </span>
+          <TimeLeft until={open.endsAt} />
         </p>
       </Section>
     );

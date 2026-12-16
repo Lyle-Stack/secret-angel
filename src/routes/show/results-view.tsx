@@ -36,7 +36,9 @@ export function ResultsView({ results }: { results: PublicResults }) {
 
 function Wall({ wall }: { wall: PublicResults["wall"] }) {
   const [wanted, setWanted] = useState("");
-  const shown = wall.filter(({ angel, mission, ward }) =>
+  // With its place on the whole wall, so that a search moves no picture into
+  // another one's box. Who left has no id.
+  const shown = [...wall.entries()].filter(([, { angel, mission, ward }]) =>
     [
       nameOf(angel),
       nameOf(ward),
@@ -59,7 +61,7 @@ function Wall({ wall }: { wall: PublicResults["wall"] }) {
     >
       {shown.length === 0 ? <Nothing title="沒有符合的內容" /> : null}
       <ul className="grid items-start gap-2 sm:grid-cols-2">
-        {shown.map((deed, index) => (
+        {shown.map(([index, deed]) => (
           <li key={index}>
             <div className="flex flex-col gap-2 bg-secondary p-4">
               <div className="flex items-center gap-2 font-medium">

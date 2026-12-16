@@ -1,31 +1,81 @@
 import { useMutation } from "convex/react";
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
 import { api } from "../../convex/_generated/api";
+import { lastChange } from "../../shared/rounds";
+import type { RoundTime } from "../../shared/rounds";
+
+const TICK_MS = 1000;
 
 /** The server's time less this device's. A phone's clock may be wrong. */
-let offset: number | null = null;
+let offset = 0;
+let isMeasured = false;
 
-/** The server's time, every second. Only for showing: the server decides. */
-export function useNow(): number {
+/** One clock for the page: what reads it is told of every tick together. */
+let tick = Date.now();
+let timer: ReturnType<typeof setInterval> | undefined;
+const listeners = new Set<() => void>();
+
+/** The server's time. Only for showing: the server decides. */
+export function serverNow(): number {
+  return Date.now() + offset;
+}
+
+/**
+ * Something told from the server's time. It is worked out every second, but
+ * only a different answer draws again, so `read` should answer no more than
+ * what is shown, and never an object.
+ */
+export function useClock<Shown extends number | string>(
+  read: (now: number) => Shown
+): Shown {
   const ask = useMutation(api.auth.clock);
-  const [now, setNow] = useState(() => Date.now() + (offset ?? 0));
-
   useEffect(() => {
-    if (offset === null) {
+    if (!isMeasured) {
+      isMeasured = true;
       void measure(ask);
     }
-    const timer = setInterval(() => setNow(Date.now() + (offset ?? 0)), 1000);
-    return () => clearInterval(timer);
   }, [ask]);
+  return useSyncExternalStore(subscribe, () => read(readTick()));
+}
 
-  return now;
+/** Good for `roundPhase` as the time now is, and changes only when a phase does. */
+export function useRoundTime(rounds: readonly RoundTime[]): number {
+  return useClock((now) => lastChange(rounds, now));
+}
+
+/** Stands still between two ticks, as React wants, unless nobody makes it tick. */
+function readTick(): number {
+  if (timer === undefined && Math.abs(serverNow() - tick) >= TICK_MS) {
+    tick = serverNow();
+  }
+  return tick;
+}
+
+function advance(): void {
+  tick = serverNow();
+  for (const listener of listeners) {
+    listener();
+  }
+}
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  timer ??= setInterval(advance, TICK_MS);
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size === 0) {
+      clearInterval(timer);
+      timer = undefined;
+    }
+  };
 }
 
 async function measure(ask: () => Promise<number>): Promise<void> {
   const sentAt = Date.now();
   try {
     offset = (await ask()) - (sentAt + Date.now()) / 2;
+    advance();
   } catch {
     // Without an answer the device's own clock has to do.
   }

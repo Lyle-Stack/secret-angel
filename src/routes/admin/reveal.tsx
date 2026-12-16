@@ -15,8 +15,9 @@ import { ListTable } from "../../components/list-table";
 import type { Column } from "../../components/list-table";
 import { ShortName } from "../../components/person";
 import { RoundStatus } from "../../components/round-status";
+import { TimeLeft } from "../../components/time-left";
 import { Button, buttonVariants } from "../../components/ui/button";
-import { formatDuration, useNow } from "../../lib/clock";
+import { useRoundTime } from "../../lib/clock";
 import { nameOf } from "../../lib/people";
 import { useRun } from "../../lib/use-run";
 import { Uncover } from "../show/parts";
@@ -58,11 +59,10 @@ function Preparation() {
   const { data, key } = useAdminPage();
   const begin = useMutation(api.admin.reveal.begin);
   const { isBusy, run } = useRun();
-  const now = useNow();
   const { players, rounds } = data;
   const present = players.filter(({ hasLeft }) => !hasLeft);
   const left = players.filter(({ hasLeft }) => hasLeft);
-  const isOver = areRoundsOver(rounds, now);
+  const isOver = areRoundsOver(rounds, useRoundTime(rounds));
   const endsAt = Math.max(...rounds.map((round) => round.endsAt));
 
   return (
@@ -124,7 +124,7 @@ function Preparation() {
           </>
         ) : (
           <Notice status="primary" title="最後一輪還沒結束">
-            {formatDateTime(endsAt)} 結束，還有 {formatDuration(endsAt - now)}
+            {formatDateTime(endsAt)} 結束，還有 <TimeLeft until={endsAt} />
           </Notice>
         )}
       </Section>
