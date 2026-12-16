@@ -6,6 +6,7 @@ import type { Id } from "../../../convex/_generated/dataModel";
 import { SessionBoundary } from "../../components/boundary";
 import { CenteredCard, Loading } from "../../components/layout";
 import { storeAdmin, useAdminToken } from "../../lib/sessions";
+import { useWakeLock } from "../../lib/wake-lock";
 import { AdminLogin } from "../admin/login";
 import { ResultsView } from "./results-view";
 import { RevealView } from "./reveal-view";
@@ -24,6 +25,7 @@ export default function Projector() {
 }
 
 function Screen({ eventId, token }: { eventId: Id<"events">; token: string }) {
+  useWakeLock();
   const data = useQuery(api.reveal.view, { eventId, token });
   if (data === undefined) {
     return <Loading />;

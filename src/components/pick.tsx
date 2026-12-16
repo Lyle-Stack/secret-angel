@@ -28,7 +28,6 @@ export function Pick({
       isDisabled={isDisabled}
       onChange={(next) => onChange(String(next))}
       value={value}
-      variant="secondary"
     >
       {isBare ? null : <Label>{label}</Label>}
       <Select.Trigger>

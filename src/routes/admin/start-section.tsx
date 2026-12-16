@@ -1,7 +1,6 @@
-import { Button } from "@heroui/react";
+import { Button, Link } from "@heroui/react";
 import { useMutation } from "convex/react";
 import { useState } from "react";
-import { Link } from "react-router";
 
 import { api } from "../../../convex/_generated/api";
 import { MAX_PLAYERS, MIN_PLAYERS } from "../../../shared/limits";
@@ -43,7 +42,11 @@ export function StartSection() {
             run(async () => setMissing((await start(key)).missing))
           }
           title="啟動遊戲？"
-          trigger={<Button isPending={isBusy}>啟動遊戲</Button>}
+          trigger={
+            <Button isPending={isBusy} size="sm">
+              啟動遊戲
+            </Button>
+          }
         >
           啟動後不能再加人或刪人，也不能重抽配對。請先確認名單齊全。
         </Confirm>
@@ -58,10 +61,7 @@ export function StartSection() {
           <ul className="list-disc ps-4">
             {missing.map(({ count, kind }) => (
               <li key={kind}>
-                <Link
-                  className="underline"
-                  to={`/admin/${key.eventId}/${PROBLEMS[kind].page}`}
-                >
+                <Link href={`/admin/${key.eventId}/${PROBLEMS[kind].page}`}>
                   {PROBLEMS[kind].text(count)}
                 </Link>
               </li>

@@ -1,11 +1,4 @@
-import {
-  Button,
-  Input,
-  InputOTP,
-  Label,
-  REGEXP_ONLY_DIGITS,
-  TextField,
-} from "@heroui/react";
+import { Button, Form, Input, Label, TextField } from "@heroui/react";
 import { useMutation, useQuery } from "convex/react";
 import { useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
@@ -16,6 +9,7 @@ import { PIN_LENGTH } from "../../../shared/limits";
 import { CenteredCard, Loading } from "../../components/layout";
 import { LoginFailureNotice } from "../../components/login-failure";
 import type { LoginFailure } from "../../components/login-failure";
+import { PinInput } from "../../components/pin-input";
 import { storePlayer, useEventOfLink } from "../../lib/sessions";
 import { useRun } from "../../lib/use-run";
 
@@ -96,7 +90,7 @@ function LoginForm({ code, kind }: { code: string; kind: "event" | "player" }) {
   }
 
   return (
-    <form
+    <Form
       className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
@@ -106,36 +100,16 @@ function LoginForm({ code, kind }: { code: string; kind: "event" | "player" }) {
       }}
     >
       {kind === "event" ? (
-        <TextField
-          autoComplete="off"
-          fullWidth
-          onChange={setName}
-          value={name}
-          variant="secondary"
-        >
+        <TextField autoComplete="off" fullWidth onChange={setName} value={name}>
           <Label>姓名</Label>
           <Input placeholder="你的姓名或顯示名稱" />
         </TextField>
       ) : null}
-      <div className="flex flex-col gap-1">
-        <Label htmlFor="pin">4 碼密碼</Label>
-        <InputOTP
-          autoComplete="off"
-          id="pin"
-          maxLength={PIN_LENGTH}
-          onChange={setPin}
-          pattern={REGEXP_ONLY_DIGITS}
-          value={pin}
-          variant="secondary"
-        >
-          <InputOTP.Group>
-            <InputOTP.Slot index={0} />
-            <InputOTP.Slot index={1} />
-            <InputOTP.Slot index={2} />
-            <InputOTP.Slot index={3} />
-          </InputOTP.Group>
-        </InputOTP>
-      </div>
+      <PinInput
+        isInvalid={failure?.result.reason === "wrong"}
+        onChange={setPin}
+        value={pin}
+      />
       {failure ? (
         <LoginFailureNotice
           failure={failure.result}
@@ -152,6 +126,6 @@ function LoginForm({ code, kind }: { code: string; kind: "event" | "player" }) {
       >
         登入
       </Button>
-    </form>
+    </Form>
   );
 }

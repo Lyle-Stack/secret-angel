@@ -1,4 +1,12 @@
-import { Button, Label, TextArea, TextField } from "@heroui/react";
+import {
+  Button,
+  Chip,
+  Description,
+  Form,
+  Label,
+  TextArea,
+  TextField,
+} from "@heroui/react";
 import { useMutation } from "convex/react";
 import { useState } from "react";
 
@@ -38,61 +46,70 @@ export function ImportSection({ onImported }: { onImported: () => void }) {
   ]);
   const hasDuplicate = [...problems.values()].includes("duplicate");
 
+  function submit() {
+    void run(async () => {
+      const result = await importRows({ ...key, rows });
+      if (result.problems.length > 0) {
+        setRefused({
+          problems: new Map(
+            result.problems.map(({ index, problem }) => [index, problem])
+          ),
+          text,
+        });
+        return;
+      }
+      setText("");
+      onImported();
+    });
+  }
+
   return (
     <Section title="匯入名單">
-      <TextField fullWidth onChange={setText} value={text} variant="secondary">
-        <Label>每行一個人：「真實姓名」或「真實姓名, 顯示名稱」</Label>
-        <TextArea placeholder={"王大明\n李小美, 小美"} rows={6} />
-      </TextField>
-      <p className="text-sm text-muted">主辦人也要玩的話，記得加上自己。</p>
-      {rows.length > 0 ? (
-        <ol className="flex flex-wrap gap-2 text-sm">
-          {rows.map((row, index) => {
-            const problem = problems.get(index);
-            return (
-              <li
-                className={`rounded-lg px-2 py-1 ${problem ? "bg-danger/10 text-danger" : "bg-default"}`}
-                // The same name may stand on two lines.
-                // oxlint-disable-next-line react/no-array-index-key
-                key={index}
-              >
-                {row.name || "（空白）"}
-                {row.displayName === undefined
-                  ? ""
-                  : `（顯示為「${row.displayName}」）`}
-                {problem ? `：${PROBLEMS[problem]}` : ""}
-              </li>
-            );
-          })}
-        </ol>
-      ) : null}
-      {hasDuplicate ? (
-        <Notice status="warning" title="有同名的人">
-          請改成王大明A、王大明B，或你們習慣的叫法，並告訴本人用哪個名字登入。
-        </Notice>
-      ) : null}
-      <Button
-        isDisabled={rows.length === 0 || problems.size > 0}
-        isPending={isBusy}
-        onPress={() =>
-          run(async () => {
-            const result = await importRows({ ...key, rows });
-            if (result.problems.length > 0) {
-              setRefused({
-                problems: new Map(
-                  result.problems.map(({ index, problem }) => [index, problem])
-                ),
-                text,
-              });
-              return;
-            }
-            setText("");
-            onImported();
-          })
-        }
+      <Form
+        className="flex flex-col items-start gap-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          submit();
+        }}
       >
-        匯入 {rows.length} 人
-      </Button>
+        <TextField fullWidth onChange={setText} value={text}>
+          <Label>每行一個人：「真實姓名」或「真實姓名, 顯示名稱」</Label>
+          <TextArea placeholder={"王大明\n李小美, 小美"} rows={5} />
+          <Description>主辦人也要玩的話，記得加上自己</Description>
+        </TextField>
+        {rows.length > 0 ? (
+          <ul aria-label="預覽" className="flex flex-wrap gap-1">
+            {rows.map((row, index) => {
+              const problem = problems.get(index);
+              return (
+                // The same name may stand on two lines.
+                // oxlint-disable-next-line react/no-array-index-key, react-doctor/no-array-index-as-key
+                <li key={index}>
+                  <Chip color={problem ? "danger" : "default"} variant="soft">
+                    {row.name || "（空白）"}
+                    {row.displayName === undefined
+                      ? ""
+                      : `（顯示為「${row.displayName}」）`}
+                    {problem ? `：${PROBLEMS[problem]}` : ""}
+                  </Chip>
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
+        {hasDuplicate ? (
+          <Notice status="warning" title="有同名的人">
+            請改成王大明A、王大明B，或你們習慣的叫法，並告訴本人用哪個名字登入。
+          </Notice>
+        ) : null}
+        <Button
+          isDisabled={rows.length === 0 || problems.size > 0}
+          isPending={isBusy}
+          type="submit"
+        >
+          匯入 {rows.length} 人
+        </Button>
+      </Form>
     </Section>
   );
 }

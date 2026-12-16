@@ -2,9 +2,12 @@ import { Navigate, Route, Routes } from "react-router";
 
 import { SessionBoundary } from "../../components/boundary";
 import { storeAdmin, useAdminToken } from "../../lib/sessions";
+import { AccountsPage } from "./accounts";
+import { ContentPage } from "./content";
 import { EventsPage } from "./events";
 import { AdminLogin } from "./login";
 import { MissionsPage } from "./missions";
+import { OverviewArea } from "./overview";
 import { PairingPage } from "./pairing";
 import { PlayersPage } from "./players";
 import { RevealPage } from "./reveal";
@@ -18,13 +21,17 @@ export default function AdminRoutes() {
   ) : (
     <SessionBoundary key={token} onSignedOut={() => storeAdmin(null)}>
       <Routes>
-        <Route element={<EventsPage token={token} />} index />
+        <Route element={<OverviewArea token={token} />}>
+          <Route element={<EventsPage />} index />
+          <Route element={<AccountsPage />} path="accounts" />
+        </Route>
         <Route element={<EventArea token={token} />} path=":eventId">
           <Route element={<Navigate replace to="players" />} index />
           <Route element={<PlayersPage />} path="players" />
           <Route element={<PairingPage />} path="pairing" />
           <Route element={<MissionsPage />} path="missions" />
           <Route element={<RoundsPage />} path="rounds" />
+          <Route element={<ContentPage />} path="content" />
           <Route element={<RevealPage />} path="reveal" />
         </Route>
       </Routes>

@@ -7,7 +7,8 @@ import { api } from "../../../convex/_generated/api";
 import { SessionBoundary } from "../../components/boundary";
 import { CenteredCard, Loading } from "../../components/layout";
 import { LogoutButton } from "../../components/logout-button";
-import { Nav } from "../../components/nav";
+import { PageTabs } from "../../components/nav";
+import { TopBar } from "../../components/top-bar";
 import { storePlayer, usePlayerSession } from "../../lib/sessions";
 import { PlayerLogin } from "./login";
 
@@ -71,16 +72,12 @@ function PlayerPages({ code, token }: { code: string; token: string }) {
   const isRunning = event.status === "active";
   const base = `/e/${code}`;
   return (
-    <div
-      className={`mx-auto flex min-h-dvh flex-col gap-4 p-4 ${
-        isRunning ? "max-w-xl" : "max-w-5xl"
-      }`}
-    >
-      <header className="flex flex-col gap-2">
-        <h1 className="text-xl font-semibold">{event.name}</h1>
-        <Nav
+    <>
+      <TopBar title={event.name} />
+      <main className={`mx-auto p-4 ${isRunning ? "max-w-xl" : "max-w-5xl"}`}>
+        <PageTabs
           label="主選單"
-          links={[
+          pages={[
             ...(isRunning
               ? [
                   { text: "主頁", to: base },
@@ -96,12 +93,11 @@ function PlayerPages({ code, token }: { code: string; token: string }) {
                 ]),
             { text: "設定", to: `${base}/me` },
           ]}
-        />
-      </header>
-      <main className="flex flex-col gap-4">
-        <Outlet context={page} />
+        >
+          <Outlet context={page} />
+        </PageTabs>
       </main>
-    </div>
+    </>
   );
 }
 

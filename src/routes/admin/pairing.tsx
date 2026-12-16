@@ -1,9 +1,9 @@
-import { Button } from "@heroui/react";
+import { Button, Chip } from "@heroui/react";
 import { useMutation } from "convex/react";
 
 import { api } from "../../../convex/_generated/api";
 import { Confirm } from "../../components/confirm";
-import { Loading, Notice, Section } from "../../components/layout";
+import { Loading, Nothing, Notice, Section } from "../../components/layout";
 import { useRun } from "../../lib/use-run";
 import { PairingEditor } from "./pairing-editor";
 import { useAdminPage, useAnswers } from "./shell";
@@ -28,9 +28,9 @@ export function PairingPage() {
           />
         ) : null}
         {!answers && !isLoading ? (
-          <p className="text-muted">
+          <Nothing title="答案先遮住了">
             你也要玩的話，不用打開這裡。上面的數字就能確認配對完整。
-          </p>
+          </Nothing>
         ) : null}
       </Section>
     </>
@@ -93,12 +93,12 @@ function Summary() {
       }
       title="配對狀況"
     >
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="flex flex-wrap gap-2">
         <Figure label="人數" value={players.length} />
-        <Figure label="還沒配對" value={withoutWard} />
-        <Figure label="還沒發卡" value={withoutMission} />
-        <Figure label="互相守護" value={mutual} />
-      </dl>
+        <Figure isProblem label="還沒配對" value={withoutWard} />
+        <Figure isProblem label="還沒發卡" value={withoutMission} />
+        <Figure isProblem label="互相守護" value={mutual} />
+      </div>
       {players.length > 0 && rings.length > 0 ? (
         <Notice status="success" title="配對完整">
           共 {rings.length} 圈，每圈 {rings.join("、")} 人
@@ -114,11 +114,23 @@ function Summary() {
   );
 }
 
-function Figure({ label, value }: { label: string; value: number }) {
+/** A count. What should be zero, and is not, stands out. */
+function Figure({
+  isProblem = false,
+  label,
+  value,
+}: {
+  isProblem?: boolean;
+  label: string;
+  value: number;
+}) {
   return (
-    <div className="rounded-xl bg-default p-3">
-      <dt className="text-sm text-muted">{label}</dt>
-      <dd className="text-2xl font-semibold tabular-nums">{value}</dd>
-    </div>
+    <Chip
+      color={isProblem && value > 0 ? "danger" : "default"}
+      size="lg"
+      variant="soft"
+    >
+      {label} {value}
+    </Chip>
   );
 }

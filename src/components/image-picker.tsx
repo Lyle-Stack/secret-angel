@@ -1,5 +1,6 @@
-import { Button, toast } from "@heroui/react";
-import { useRef, useState } from "react";
+import { DropZone } from "@heroui-pro/react";
+import { toast } from "@heroui/react";
+import { useState } from "react";
 
 import { messageOf } from "../lib/errors";
 import { ImageError } from "../lib/image";
@@ -11,17 +12,14 @@ const IMAGE_ERRORS = {
 
 /** Picks a picture, makes it small and sends it. */
 export function ImagePicker({
-  isDisabled = false,
   label,
   onSend,
   prepare,
 }: {
-  isDisabled?: boolean;
   label: string;
   onSend: (bytes: ArrayBuffer) => Promise<unknown>;
   prepare: (file: File) => Promise<ArrayBuffer>;
 }) {
-  const input = useRef<HTMLInputElement>(null);
   const [step, setStep] = useState<"preparing" | "sending" | null>(null);
 
   async function send(file: File) {
@@ -42,32 +40,21 @@ export function ImagePicker({
   }
 
   return (
-    <>
-      <input
+    <DropZone>
+      <DropZone.Input
         accept="image/*"
         aria-label={label}
-        hidden
-        onChange={(event) => {
-          const [file] = event.target.files ?? [];
-          // So that the same picture can be picked again after a failure.
-          event.target.value = "";
+        onSelect={([file]) => {
           if (file) {
             void send(file);
           }
         }}
-        ref={input}
-        type="file"
       />
-      <Button
-        isDisabled={isDisabled || step !== null}
-        onPress={() => input.current?.click()}
-        size="sm"
-        variant="secondary"
-      >
+      <DropZone.Trigger className="mt-0 h-8 md:h-8" isDisabled={step !== null}>
         {step === null
           ? label
           : { preparing: "處理中…", sending: "上傳中…" }[step]}
-      </Button>
-    </>
+      </DropZone.Trigger>
+    </DropZone>
   );
 }

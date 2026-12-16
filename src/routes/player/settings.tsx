@@ -1,4 +1,4 @@
-import { Button, Input, Label, TextField } from "@heroui/react";
+import { Button, Form, Input, Label, TextField } from "@heroui/react";
 import { useMutation } from "convex/react";
 import { useState } from "react";
 
@@ -20,7 +20,9 @@ export function SettingsPage() {
   const { event, me } = home;
   const saveDisplayName = useMutation(api.player.saveDisplayName);
   const setAvatar = useMutation(api.player.setAvatar);
-  const { isBusy, run } = useRun();
+  const { errors, isBusy, run } = useRun({
+    "name-taken": "displayName",
+  });
   const [displayName, setDisplayName] = useState(me.displayName);
   const isEditable = event.status === "active";
   const parsed = parseName(displayName);
@@ -61,29 +63,38 @@ export function SettingsPage() {
             </div>
           ) : null}
         </div>
-        <TextField fullWidth isReadOnly value={me.name} variant="secondary">
-          <Label>真實姓名（由主辦人匯入，不可修改）</Label>
-          <Input />
-        </TextField>
-        <TextInput
-          hint="其他人會看到這個名稱"
-          isDisabled={!isEditable}
-          label="顯示名稱"
-          max={TEXT_MAX.name}
-          onChange={setDisplayName}
-          value={displayName}
-        />
-        {isEditable ? (
-          <Button
-            isDisabled={parsed === null || parsed === me.displayName}
-            isPending={isBusy}
-            onPress={() =>
-              run(() => saveDisplayName({ displayName, token }), "已儲存")
-            }
-          >
-            儲存
-          </Button>
-        ) : null}
+        <Form
+          className="flex flex-col gap-4"
+          onSubmit={(submitted) => {
+            submitted.preventDefault();
+            void run(() => saveDisplayName({ displayName, token }), "已儲存");
+          }}
+          validationErrors={errors}
+        >
+          <TextField fullWidth isReadOnly value={me.name}>
+            <Label>真實姓名（由主辦人匯入，不可修改）</Label>
+            <Input />
+          </TextField>
+          <TextInput
+            hint="其他人會看到這個名稱"
+            isDisabled={!isEditable}
+            isRequired
+            label="顯示名稱"
+            max={TEXT_MAX.name}
+            name="displayName"
+            onChange={setDisplayName}
+            value={displayName}
+          />
+          {isEditable ? (
+            <Button
+              isDisabled={parsed === me.displayName}
+              isPending={isBusy}
+              type="submit"
+            >
+              儲存
+            </Button>
+          ) : null}
+        </Form>
       </Section>
       <div>
         <LogoutButton onLogout={logout} />

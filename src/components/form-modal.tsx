@@ -1,30 +1,42 @@
-import { Button, Modal } from "@heroui/react";
-import type { ReactNode } from "react";
+import { Button, Form, Modal } from "@heroui/react";
+import { useId } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 /**
- * A form over the page. It closes only once saving worked, so a refusal never
- * loses what was typed.
+ * A form over the page, mounted while it is open. It closes only once saving
+ * worked, so a refusal never loses what was typed.
  */
 export function FormModal({
+  action = "儲存",
   children,
+  errors,
   isBusy,
-  isOpen,
-  isReady,
+  isDanger = false,
   onClose,
   onSave,
   title,
 }: {
+  action?: string;
   children: ReactNode;
+  /** What the server refused, by field name. */
+  errors?: ComponentProps<typeof Form>["validationErrors"];
   isBusy: boolean;
-  isOpen: boolean;
-  isReady: boolean;
+  isDanger?: boolean;
   onClose: () => void;
   onSave: () => Promise<boolean>;
   title: string;
 }) {
+  const id = useId();
+
+  async function submit() {
+    if (!isBusy && (await onSave())) {
+      onClose();
+    }
+  }
+
   return (
     <Modal.Backdrop
-      isOpen={isOpen}
+      isOpen
       onOpenChange={(next) => {
         if (!next) {
           onClose();
@@ -37,26 +49,30 @@ export function FormModal({
           <Modal.Header>
             <Modal.Heading>{title}</Modal.Heading>
           </Modal.Header>
-          <Modal.Body className="flex flex-col gap-4 p-1">
-            {children}
+          <Modal.Body className="p-1">
+            <Form
+              className="flex flex-col gap-4"
+              id={id}
+              onSubmit={(event) => {
+                event.preventDefault();
+                void submit();
+              }}
+              validationErrors={errors}
+            >
+              {children}
+            </Form>
           </Modal.Body>
           <Modal.Footer>
-            <Button onPress={onClose} variant="tertiary">
+            <Button slot="close" variant="tertiary">
               取消
             </Button>
             <Button
-              isDisabled={!isReady}
+              form={id}
               isPending={isBusy}
-              onPress={() => {
-                void onSave().then((isSaved) => {
-                  if (isSaved) {
-                    onClose();
-                  }
-                  return isSaved;
-                });
-              }}
+              type="submit"
+              variant={isDanger ? "danger" : "primary"}
             >
-              儲存
+              {action}
             </Button>
           </Modal.Footer>
         </Modal.Dialog>

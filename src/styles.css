@@ -1,10 +1,39 @@
 /*
  * `@heroui/styles/css` already imports Tailwind. A HeroUI Pro component's sheet
- * is added here, one by one, when the component is first used:
- * @import "@heroui-pro/react/css/components/kanban.css" layer(components);
- * Pro's sheets are unlayered, and without `layer` would beat every utility.
+ * is added here, one by one, when the component is first used. Pro's sheets are
+ * unlayered, and without `layer` would beat every utility.
  */
 @import "@heroui/styles/css";
+@import "@heroui-pro/react/css/components/data-grid.css" layer(components);
+@import "@heroui-pro/react/css/components/drop-zone.css" layer(components);
+@import "@heroui-pro/react/css/components/empty-state.css" layer(components);
+@import "@heroui-pro/react/css/components/list-view.css" layer(components);
+@import "@heroui-pro/react/css/components/navbar.css" layer(components);
+@import "@heroui-pro/react/css/components/radio-button-group.css"
+  layer(components);
+@import "@heroui-pro/react/css/components/segment.css" layer(components);
+
+/*
+ * HeroUI's own colours are all nearly white. Here every level has its own, so
+ * that one can tell where one thing ends and the next begins:
+ * the page is grey, a surface white, one within it blue, the next one violet.
+ * Only HeroUI's variables are set; no component is styled.
+ */
+:root {
+  --background: oklch(0.91 0.008 260);
+  --surface: oklch(1 0 0);
+  --surface-secondary: oklch(0.89 0.045 245);
+  --surface-tertiary: oklch(0.86 0.06 300);
+  --default: oklch(0.86 0.015 260);
+  --muted: oklch(0.43 0.02 260);
+
+  --border: oklch(0.72 0.02 260);
+  --separator: oklch(0.78 0.02 260);
+
+  --field-background: oklch(1 0 0);
+  --field-border: oklch(0.6 0.02 260);
+  --field-border-width: 1px;
+}
 
 /* The reveal. Text is never covered, and stands still for who prefers that. */
 @theme {

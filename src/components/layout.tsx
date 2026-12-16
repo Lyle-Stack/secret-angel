@@ -1,4 +1,6 @@
-import { Alert, Card, Spinner } from "@heroui/react";
+import { EmptyState } from "@heroui-pro/react";
+import { Alert, Card, Separator, Spinner, Typography } from "@heroui/react";
+import { useId } from "react";
 import type { ReactNode } from "react";
 
 /** One card in the middle: logins, and messages with nothing else to show. */
@@ -60,22 +62,47 @@ export function Notice({
   );
 }
 
+/** Where a list would be. */
+export function Nothing({
+  children,
+  title,
+}: {
+  children?: ReactNode;
+  title: string;
+}) {
+  return (
+    <EmptyState size="sm">
+      <EmptyState.Header>
+        <EmptyState.Title>{title}</EmptyState.Title>
+        {children ? (
+          <EmptyState.Description>{children}</EmptyState.Description>
+        ) : null}
+      </EmptyState.Header>
+    </EmptyState>
+  );
+}
+
+/** A heading, a line and what belongs to it. Not a card: pages are lists. */
 export function Section({
   actions,
   children,
   title,
 }: {
   actions?: ReactNode;
-  children: ReactNode;
+  children?: ReactNode;
   title: ReactNode;
 }) {
+  const id = useId();
   return (
-    <Card>
-      <Card.Header className="flex flex-row flex-wrap items-center justify-between gap-2">
-        <Card.Title>{title}</Card.Title>
+    <section aria-labelledby={id} className="flex flex-col gap-2">
+      <div className="flex min-h-8 flex-wrap items-center justify-between gap-2">
+        <Typography.Heading className="text-base" id={id} level={2}>
+          {title}
+        </Typography.Heading>
         {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
-      </Card.Header>
-      <Card.Content className="flex flex-col gap-4">{children}</Card.Content>
-    </Card>
+      </div>
+      <Separator />
+      {children}
+    </section>
   );
 }

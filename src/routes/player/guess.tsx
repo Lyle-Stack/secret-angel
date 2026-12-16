@@ -1,4 +1,5 @@
-import { Button, Label, Radio, RadioGroup } from "@heroui/react";
+import { RadioButtonGroup } from "@heroui-pro/react";
+import { Button, Description, Form, Label } from "@heroui/react";
 import { useMutation } from "convex/react";
 import { useState } from "react";
 
@@ -11,7 +12,7 @@ import { parseReason } from "../../../shared/text";
 import { formatDateTime } from "../../../shared/time";
 import { Notice, Section } from "../../components/layout";
 import { LEFT_NAME, PersonAvatar } from "../../components/person";
-import { TextInput } from "../../components/text-input";
+import { FieldMessage, TextInput } from "../../components/text-input";
 import { formatDuration, useNow } from "../../lib/clock";
 import { useRun } from "../../lib/use-run";
 import { usePlayerPage } from "./shell";
@@ -117,59 +118,10 @@ function GuessForm({ now, round }: { now: number; round: Round }) {
       {people.every(({ block }) => block !== null) ? (
         <Notice status="warning" title="沒有可以選的人了，請通知主辦人" />
       ) : null}
-      <RadioGroup
-        isDisabled={!isOpen}
-        onChange={(value) => setTargetId(value as Id<"players">)}
-        value={targetId}
-        variant="secondary"
-      >
-        <Label>我猜是</Label>
-        <div className="grid grid-cols-2 gap-2 *:mt-0">
-          {people.map(({ avatarUrl, block, displayName, id }) => (
-            <Radio
-              aria-label={
-                block === null
-                  ? displayName
-                  : `${displayName}，${BLOCKS[block]}`
-              }
-              isDisabled={block !== null}
-              key={id}
-              value={id}
-            >
-              <Radio.Content className="flex w-full items-center gap-2 rounded-xl border border-border bg-surface p-2 data-[selected=true]:border-accent data-[selected=true]:bg-accent/10">
-                <Radio.Control>
-                  <Radio.Indicator />
-                </Radio.Control>
-                <PersonAvatar name={displayName} size="sm" url={avatarUrl} />
-                <span className="min-w-0 wrap-anywhere">
-                  {displayName}
-                  {block === null ? null : (
-                    <span className="block text-xs text-muted">
-                      {BLOCKS[block]}
-                    </span>
-                  )}
-                </span>
-              </Radio.Content>
-            </Radio>
-          ))}
-        </div>
-      </RadioGroup>
-      <TextInput
-        hint="至少 2 個字"
-        isDisabled={!isOpen}
-        label="理由"
-        max={TEXT_MAX.reason}
-        onChange={setReason}
-        placeholder="為什麼猜是這個人？揭曉時大家都看得到"
-        rows={4}
-        value={reason}
-      />
-      <Button
-        isDisabled={
-          !isOpen || targetId === null || parseReason(reason) === null
-        }
-        isPending={isBusy}
-        onPress={() => {
+      <Form
+        className="flex flex-col gap-4"
+        onSubmit={(event) => {
+          event.preventDefault();
           if (targetId !== null) {
             void run(
               () => saveGuess({ reason, roundId: round.id, targetId, token }),
@@ -178,8 +130,61 @@ function GuessForm({ now, round }: { now: number; round: Round }) {
           }
         }}
       >
-        {saved ? "更新猜測" : "送出猜測"}
-      </Button>
+        <RadioButtonGroup
+          className="grid-cols-2 gap-2"
+          isDisabled={!isOpen}
+          isRequired
+          layout="grid"
+          name="target"
+          onChange={(value) => setTargetId(value as Id<"players">)}
+          value={targetId}
+        >
+          <Label className="col-span-full">我猜是</Label>
+          {people.map(({ avatarUrl, block, displayName, id }) => (
+            <RadioButtonGroup.Item
+              aria-label={
+                block === null
+                  ? displayName
+                  : `${displayName}，${BLOCKS[block]}`
+              }
+              className="p-2"
+              isDisabled={block !== null}
+              key={id}
+              value={id}
+            >
+              <RadioButtonGroup.Indicator />
+              <RadioButtonGroup.ItemContent className="flex-row items-center gap-2">
+                <PersonAvatar name={displayName} size="sm" url={avatarUrl} />
+                <span className="min-w-0 pe-6 wrap-anywhere">
+                  {displayName}
+                  {block === null ? null : (
+                    <Description className="block">{BLOCKS[block]}</Description>
+                  )}
+                </span>
+              </RadioButtonGroup.ItemContent>
+            </RadioButtonGroup.Item>
+          ))}
+          <div className="col-span-full">
+            <FieldMessage missing="請選一個人" />
+          </div>
+        </RadioButtonGroup>
+        <TextInput
+          check={(text) => (parseReason(text) === null ? "至少 2 個字" : null)}
+          hint="至少 2 個字"
+          isDisabled={!isOpen}
+          isRequired
+          label="理由"
+          max={TEXT_MAX.reason}
+          name="reason"
+          onChange={setReason}
+          placeholder="為什麼猜是這個人？揭曉時大家都看得到"
+          rows={4}
+          value={reason}
+        />
+        <Button isDisabled={!isOpen} isPending={isBusy} type="submit">
+          {saved ? "更新猜測" : "送出猜測"}
+        </Button>
+      </Form>
     </Section>
   );
 }

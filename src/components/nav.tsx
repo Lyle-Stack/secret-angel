@@ -1,30 +1,33 @@
-import { buttonVariants } from "@heroui/react";
-import { NavLink } from "react-router";
+import { Tabs } from "@heroui/react";
+import type { ReactNode } from "react";
+import { useLocation } from "react-router";
 
-export function Nav({
+/** The pages of one place as tabs, and below them the page that is open. */
+export function PageTabs({
+  children,
   label,
-  links,
+  pages,
 }: {
+  children: ReactNode;
   label: string;
-  links: readonly { text: string; to: string }[];
+  pages: readonly { text: string; to: string }[];
 }) {
+  const { pathname } = useLocation();
   return (
-    <nav aria-label={label} className="flex gap-1 overflow-x-auto py-1">
-      {links.map(({ text, to }) => (
-        <NavLink
-          className={({ isActive }) =>
-            buttonVariants({
-              size: "sm",
-              variant: isActive ? "primary" : "ghost",
-            })
-          }
-          end
-          key={to}
-          to={to}
-        >
-          {text}
-        </NavLink>
-      ))}
-    </nav>
+    <Tabs className="gap-4" selectedKey={pathname}>
+      <Tabs.ListContainer>
+        <Tabs.List aria-label={label}>
+          {pages.map(({ text, to }) => (
+            <Tabs.Tab className="whitespace-nowrap" href={to} id={to} key={to}>
+              {text}
+              <Tabs.Indicator />
+            </Tabs.Tab>
+          ))}
+        </Tabs.List>
+      </Tabs.ListContainer>
+      <Tabs.Panel className="flex flex-col gap-6 p-0" id={pathname}>
+        {children}
+      </Tabs.Panel>
+    </Tabs>
   );
 }

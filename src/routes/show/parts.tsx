@@ -1,8 +1,8 @@
-import { Modal } from "@heroui/react";
 import type { ReactNode } from "react";
 
 import type { Covered, Deed, PublicPerson } from "../../../shared/reveal";
 import { PersonAvatar } from "../../components/person";
+import { Photo } from "../../components/photo";
 import { nameOf } from "../../lib/people";
 
 export function PublicAvatar({
@@ -69,45 +69,24 @@ export function Uncover<T>({
   );
 }
 
-/** A picture that opens large. */
-export function Photo({
+/** Nobody can press a projector, so there a picture is only small. */
+function DeedPhoto({
   alt,
-  isProjected = false,
+  isProjected,
   url,
 }: {
   alt: string;
-  isProjected?: boolean;
+  isProjected: boolean;
   url: string;
 }) {
-  if (isProjected) {
-    return (
-      <img
-        alt={alt}
-        className="max-h-[20vh] max-w-1/2 shrink-0 rounded-xl"
-        src={url}
-      />
-    );
-  }
-  return (
-    <Modal>
-      <Modal.Trigger aria-label={`放大${alt}`} className="cursor-zoom-in">
-        <img alt={alt} className="max-h-80 max-w-full rounded-xl" src={url} />
-      </Modal.Trigger>
-      <Modal.Backdrop>
-        <Modal.Container size="cover">
-          <Modal.Dialog aria-label={alt}>
-            <Modal.CloseTrigger />
-            <Modal.Body className="flex items-center justify-center">
-              <img
-                alt={alt}
-                className="max-h-full max-w-full rounded-xl object-contain"
-                src={url}
-              />
-            </Modal.Body>
-          </Modal.Dialog>
-        </Modal.Container>
-      </Modal.Backdrop>
-    </Modal>
+  return isProjected ? (
+    <img
+      alt={alt}
+      className="max-h-[20vh] max-w-1/2 shrink-0 rounded-xl"
+      src={url}
+    />
+  ) : (
+    <Photo alt={alt} url={url} />
   );
 }
 
@@ -149,7 +128,7 @@ export function DeedDetails({
                   {card.body}
                 </p>
                 {card.imageUrl === null ? null : (
-                  <Photo
+                  <DeedPhoto
                     alt="任務配圖"
                     isProjected={isProjected}
                     url={card.imageUrl}
@@ -164,7 +143,7 @@ export function DeedDetails({
         {(entry) => (
           <div className={beside}>
             {entry?.photoUrl ? (
-              <Photo
+              <DeedPhoto
                 alt="冒險照片"
                 isProjected={isProjected}
                 url={entry.photoUrl}

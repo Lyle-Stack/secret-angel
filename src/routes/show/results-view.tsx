@@ -1,7 +1,8 @@
-import { Accordion } from "@heroui/react";
+import { Accordion, SearchField, Surface } from "@heroui/react";
+import { useState } from "react";
 
 import type { PublicResults, ResultRow } from "../../../shared/results";
-import { Section } from "../../components/layout";
+import { Nothing, Section } from "../../components/layout";
 import { nameOf } from "../../lib/people";
 import { DeedDetails, Portrait, PublicAvatar, Uncover } from "./parts";
 import { Verdict } from "./reveal-view";
@@ -15,7 +16,7 @@ export function ResultsView({ results }: { results: PublicResults }) {
     <div className="flex flex-col gap-4">
       <Podium isByVote={isByVote} rows={rows} />
       <Section title="積分表">
-        <Accordion allowsMultipleExpanded>
+        <Accordion allowsMultipleExpanded variant="surface">
           {rows.map((row) => (
             <ScoreRow key={row.playerId} row={row} />
           ))}
@@ -28,13 +29,42 @@ export function ResultsView({ results }: { results: PublicResults }) {
           </p>
         ))}
       </Section>
-      <Section title="任務與冒險牆">
-        <ul className="grid items-start gap-3 sm:grid-cols-2">
-          {wall.map((deed, index) => (
-            <li
-              className="flex flex-col gap-3 rounded-2xl bg-surface-secondary p-4"
-              key={index}
-            >
+      <Wall wall={wall} />
+    </div>
+  );
+}
+
+function Wall({ wall }: { wall: PublicResults["wall"] }) {
+  const [wanted, setWanted] = useState("");
+  const shown = wall.filter(({ angel, mission, ward }) =>
+    [
+      nameOf(angel),
+      nameOf(ward),
+      mission.kind === "shown" ? (mission.content?.title ?? "") : "",
+    ].some((text) => text.toLowerCase().includes(wanted.trim().toLowerCase()))
+  );
+  return (
+    <Section
+      actions={
+        <SearchField
+          aria-label="找人或任務"
+          onChange={setWanted}
+          value={wanted}
+        >
+          <SearchField.Group>
+            <SearchField.SearchIcon />
+            <SearchField.Input className="w-40" placeholder="找人或任務" />
+            <SearchField.ClearButton />
+          </SearchField.Group>
+        </SearchField>
+      }
+      title="任務與冒險牆"
+    >
+      {shown.length === 0 ? <Nothing title="沒有符合的內容" /> : null}
+      <ul className="grid items-start gap-2 sm:grid-cols-2">
+        {shown.map((deed, index) => (
+          <li key={index}>
+            <Surface className="flex flex-col gap-2 rounded-2xl p-3">
               <div className="flex items-center gap-2 font-medium">
                 <PublicAvatar person={deed.angel} size="sm" />
                 <span className="wrap-anywhere">
@@ -42,11 +72,11 @@ export function ResultsView({ results }: { results: PublicResults }) {
                 </span>
               </div>
               <DeedDetails deed={deed} />
-            </li>
-          ))}
-        </ul>
-      </Section>
-    </div>
+            </Surface>
+          </li>
+        ))}
+      </ul>
+    </Section>
   );
 }
 

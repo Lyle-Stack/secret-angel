@@ -1,4 +1,4 @@
-import { buttonVariants, Button } from "@heroui/react";
+import { Button, buttonVariants, Form } from "@heroui/react";
 import { useMutation } from "convex/react";
 import { useState } from "react";
 import { Link } from "react-router";
@@ -6,7 +6,6 @@ import { Link } from "react-router";
 import { api } from "../../../convex/_generated/api";
 import { TEXT_MAX } from "../../../shared/limits";
 import { roundPhase } from "../../../shared/rounds";
-import { countCharacters } from "../../../shared/text";
 import { formatDateTime } from "../../../shared/time";
 import { ImagePicker } from "../../components/image-picker";
 import { Notice, Section } from "../../components/layout";
@@ -158,24 +157,30 @@ function AdventureLog({ isEditable }: { isEditable: boolean }) {
               </Button>
             )}
           </div>
-          <TextInput
-            label="心得"
-            max={TEXT_MAX.logText}
-            onChange={setText}
-            placeholder="選填"
-            rows={5}
-            value={text}
-          />
-          <Button
-            isDisabled={
-              text.trim() === saved ||
-              countCharacters(text.trim()) > TEXT_MAX.logText
-            }
-            isPending={isBusy}
-            onPress={() => run(() => saveLog({ text, token }), "已儲存")}
+          <Form
+            className="flex flex-col gap-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void run(() => saveLog({ text, token }), "已儲存");
+            }}
           >
-            儲存心得
-          </Button>
+            <TextInput
+              label="心得"
+              max={TEXT_MAX.logText}
+              name="text"
+              onChange={setText}
+              placeholder="選填"
+              rows={5}
+              value={text}
+            />
+            <Button
+              isDisabled={text.trim() === saved}
+              isPending={isBusy}
+              type="submit"
+            >
+              儲存心得
+            </Button>
+          </Form>
         </>
       ) : (
         <p className="whitespace-pre-line">{saved || "沒有留下心得"}</p>
@@ -191,7 +196,6 @@ function AdventureLog({ isEditable }: { isEditable: boolean }) {
 
 function Rules() {
   const { game } = usePlayerPage();
-  const now = useNow();
   const max = game.maxGuessesPerTarget;
   return (
     <Section title="遊戲規則">
@@ -199,7 +203,7 @@ function Rules() {
         {game.rounds.map((round) => (
           <li key={round.id}>
             <p className="flex items-center gap-2 font-medium">
-              第 {round.number} 輪 <RoundStatus now={now} round={round} />
+              第 {round.number} 輪 <RoundStatus round={round} />
             </p>
             <p className="text-sm text-muted">
               {formatDateTime(round.startsAt)} 到 {formatDateTime(round.endsAt)}

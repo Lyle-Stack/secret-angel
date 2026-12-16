@@ -1,4 +1,4 @@
-import { Button, Input, Label, TextField } from "@heroui/react";
+import { Button, Form, Input, Label, TextField } from "@heroui/react";
 import { useMutation } from "convex/react";
 import { useState } from "react";
 
@@ -25,7 +25,7 @@ export function AdminLogin() {
 
   return (
     <CenteredCard title="神秘小天使 管理後台">
-      <form
+      <Form
         className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
@@ -43,13 +43,7 @@ export function AdminLogin() {
           });
         }}
       >
-        <TextField
-          autoComplete="off"
-          fullWidth
-          onChange={setName}
-          value={name}
-          variant="secondary"
-        >
+        <TextField autoComplete="off" fullWidth onChange={setName} value={name}>
           <Label>名稱</Label>
           <Input />
         </TextField>
@@ -61,7 +55,6 @@ export function AdminLogin() {
           onChange={setPin}
           type="password"
           value={pin}
-          variant="secondary"
         >
           <Label>4 碼密碼</Label>
           <Input />
@@ -82,7 +75,7 @@ export function AdminLogin() {
         >
           登入
         </Button>
-      </form>
+      </Form>
     </CenteredCard>
   );
 }

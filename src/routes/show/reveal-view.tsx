@@ -1,4 +1,4 @@
-import { Chip } from "@heroui/react";
+import { Chip, Surface } from "@heroui/react";
 
 import type {
   GuessCheck,
@@ -28,12 +28,13 @@ export function RevealView({
         isProjected ? "min-h-0 flex-1 lg:grid-rows-[minmax(0,1fr)]" : ""
       }`}
     >
-      <section
-        aria-label="揭曉"
-        aria-live="polite"
-        className={`flex min-h-80 min-w-0 flex-col gap-4 rounded-3xl bg-surface p-4 shadow-surface sm:p-6 ${
+      <Surface
+        className={`flex min-h-80 min-w-0 flex-col gap-4 rounded-3xl p-4 sm:p-6 ${
           isProjected ? "min-h-0 overflow-y-auto text-xl" : ""
         }`}
+        render={(props) => (
+          <section {...props} aria-label="揭曉" aria-live="polite" />
+        )}
       >
         <h2 className="flex flex-wrap justify-between gap-2 text-muted">
           <span className="font-medium">{titleOf(stage)}</span>
@@ -45,7 +46,7 @@ export function RevealView({
           ) : null}
         </h2>
         <Stage isProjected={isProjected} reveal={reveal} />
-      </section>
+      </Surface>
       <Board board={board} isProjected={isProjected} meId={meId} />
     </div>
   );

@@ -1,8 +1,16 @@
-import { Button, buttonVariants } from "@heroui/react";
+import { DataGrid } from "@heroui-pro/react";
+import type { DataGridColumn } from "@heroui-pro/react";
+import {
+  Button,
+  buttonVariants,
+  Label,
+  Link,
+  ProgressBar,
+} from "@heroui/react";
 import { useMutation, useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link as RouterLink } from "react-router";
 
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
@@ -39,14 +47,14 @@ export function RevealPage() {
 function ProjectorLink() {
   const { key } = useAdminPage();
   return (
-    <Link
+    <RouterLink
       className={buttonVariants({ size: "sm", variant: "outline" })}
       rel="noreferrer"
       target="_blank"
       to={`/stage/${key.eventId}`}
     >
       開啟投影頁
-    </Link>
+    </RouterLink>
   );
 }
 
@@ -67,7 +75,7 @@ function Preparation() {
         <ul className="flex flex-col gap-2">
           {rounds.map((round) => (
             <li className="flex flex-wrap items-center gap-2" key={round.id}>
-              第 {round.number} 輪 <RoundStatus now={now} round={round} />
+              第 {round.number} 輪 <RoundStatus round={round} />
               <span className="tabular-nums">
                 已猜{" "}
                 {
@@ -85,7 +93,10 @@ function Preparation() {
           <>
             <p>開始前請確認：</p>
             <ul className="list-disc ps-5">
-              <li>有沒有要隱藏的猜測理由或冒險紀錄。</li>
+              <li>
+                有沒有要隱藏的猜測理由或冒險紀錄：
+                <Link href={`/admin/${key.eventId}/content`}>內容審查</Link>
+              </li>
               <li>
                 已離開的人：
                 {left.length === 0
@@ -130,9 +141,7 @@ function Running() {
     <>
       {view.results ? (
         <>
-          <div>
-            <ProjectorLink />
-          </div>
+          <Closing />
           <ResultsView results={view.results} />
         </>
       ) : null}
@@ -144,6 +153,60 @@ function Running() {
         </>
       ) : null}
     </>
+  );
+}
+
+/** After the results: who may still look. */
+function Closing() {
+  const { data, key } = useAdminPage();
+  const setClosed = useMutation(api.admin.events.setClosed);
+  const { isBusy, run } = useRun();
+  return (
+    <Section
+      actions={
+        <>
+          <ProjectorLink />
+          {data.event.isClosed ? (
+            <Button
+              isPending={isBusy}
+              onPress={() =>
+                run(() => setClosed({ ...key, isClosed: false }), "已重新開放")
+              }
+              size="sm"
+            >
+              重新開放
+            </Button>
+          ) : (
+            <Confirm
+              action="關閉"
+              isDanger
+              onConfirm={() =>
+                run(() => setClosed({ ...key, isClosed: true }), "活動已關閉")
+              }
+              title="關閉活動？"
+              trigger={
+                <Button isPending={isBusy} size="sm" variant="danger">
+                  關閉活動
+                </Button>
+              }
+            >
+              參加者的連結都會停用，正在看的人也會馬上看不到。內容都還在，隨時可以重新開放。
+            </Confirm>
+          )}
+        </>
+      }
+      title="活動結束後"
+    >
+      {data.event.isClosed ? (
+        <Notice status="warning" title="活動已關閉">
+          參加者現在看不到名字、留言和照片，只有主辦人看得到。
+        </Notice>
+      ) : (
+        <Notice status="success" title="開放回顧中">
+          參加者登入後可以看全部內容。大家看完之後，可以把活動關閉。
+        </Notice>
+      )}
+    </Section>
   );
 }
 
@@ -184,12 +247,25 @@ function Controls({ reveal }: { reveal: PublicReveal }) {
           ) : null}
         </>
       }
-      title={
-        <span className="tabular-nums">
-          控制台：{isSummary ? "結算總覽" : `${position.shown} / ${size}`}
-        </span>
-      }
+      title="控制台"
     >
+      {isSummary ? (
+        <p>結算總覽</p>
+      ) : (
+        <ProgressBar
+          maxValue={Math.max(size, 1)}
+          value={position.shown}
+          valueLabel={`${position.shown} / ${size}`}
+        >
+          <Label>
+            {stage.kind === "round" ? `第 ${stage.number} 輪` : "終極真相"}
+          </Label>
+          <ProgressBar.Output />
+          <ProgressBar.Track>
+            <ProgressBar.Fill />
+          </ProgressBar.Track>
+        </ProgressBar>
+      )}
       <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
         <Button
           className="col-span-2"
@@ -283,47 +359,61 @@ function Publish({
   const finish = useMutation(api.admin.reveal.finish);
   const { isBusy, run } = useRun();
   const isUndecided = reveal.tiedForFirst.length > 0;
+  const columns: DataGridColumn<PublicReveal["board"][number]>[] = [
+    {
+      cell: ({ person }) => nameOf(person),
+      header: "姓名",
+      id: "name",
+      isRowHeader: true,
+    },
+    { accessorKey: "total", header: "總分", id: "total" },
+    {
+      cell: ({ namedCount, namedPeople }) =>
+        `${namedPeople} 人，${namedCount} 次`,
+      header: "被點名",
+      id: "named",
+    },
+    {
+      align: "end",
+      cell: ({ playerId }) => {
+        const isChampion = playerId === championId;
+        return (
+          <Button
+            isDisabled={isBusy}
+            onPress={() =>
+              run(() =>
+                setChampion({
+                  ...key,
+                  playerId: isChampion ? null : (playerId as Id<"players">),
+                })
+              )
+            }
+            size="sm"
+            variant={isChampion ? "primary" : "outline"}
+          >
+            {isChampion ? "總冠軍（按一下取消）" : "指定為總冠軍"}
+          </Button>
+        );
+      },
+      header: "現場投票",
+      id: "champion",
+    },
+  ];
 
   return (
     <div className="flex flex-col gap-4">
       {tied.length > 0 ? (
         <>
           <Notice status="warning" title="並列第一，請現場投票決定總冠軍" />
-          <ul className="flex flex-col gap-2">
-            {reveal.board
-              .filter(({ playerId }) => tied.includes(playerId))
-              .map(({ namedCount, namedPeople, person, playerId, total }) => {
-                const isChampion = playerId === championId;
-                return (
-                  <li
-                    className="flex flex-wrap items-center gap-2"
-                    key={playerId}
-                  >
-                    <span className="font-medium">{nameOf(person)}</span>
-                    <span className="text-sm text-muted">
-                      {total} 分，被 {namedPeople} 人點名 {namedCount} 次
-                    </span>
-                    <Button
-                      isDisabled={isBusy}
-                      onPress={() =>
-                        run(() =>
-                          setChampion({
-                            ...key,
-                            playerId: isChampion
-                              ? null
-                              : (playerId as Id<"players">),
-                          })
-                        )
-                      }
-                      size="sm"
-                      variant={isChampion ? "primary" : "outline"}
-                    >
-                      {isChampion ? "總冠軍（按一下取消）" : "指定為總冠軍"}
-                    </Button>
-                  </li>
-                );
-              })}
-          </ul>
+          <DataGrid
+            aria-label="並列第一"
+            columns={columns}
+            contentClassName="min-w-130"
+            data={reveal.board.filter(({ playerId }) =>
+              tied.includes(playerId)
+            )}
+            getRowId={({ playerId }) => playerId}
+          />
         </>
       ) : null}
       <div>

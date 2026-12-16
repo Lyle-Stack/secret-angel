@@ -1,3 +1,5 @@
+import { Surface } from "@heroui/react";
+
 import type { PublicReveal } from "../../../shared/reveal";
 import { nameOf } from "../../lib/people";
 import { PublicAvatar } from "./parts";
@@ -21,9 +23,9 @@ export function Board({
 }) {
   const hasPictures = board.length <= MAX_ROWS_WITH_PICTURE;
   return (
-    <section
-      aria-label="排行榜"
-      className="flex min-h-0 flex-col gap-2 rounded-3xl bg-surface p-4 shadow-surface"
+    <Surface
+      className="flex min-h-0 flex-col gap-2 rounded-3xl p-4"
+      render={(props) => <section {...props} aria-label="排行榜" />}
     >
       <h2 className="flex justify-between text-sm text-muted">
         <span>排行榜</span>
@@ -47,6 +49,6 @@ export function Board({
           </li>
         ))}
       </ol>
-    </section>
+    </Surface>
   );
 }

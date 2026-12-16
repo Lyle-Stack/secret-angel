@@ -16,6 +16,9 @@ export default defineConfig({
         // The page and the backend have different origins in development, and
         // a Convex client sends no cookie (docs/adr/0002).
         "react-doctor/auth-token-in-web-storage": "off",
+        // A DataGrid column's `cell` is called as a function, so it is no
+        // component and nothing remounts.
+        "react/no-unstable-nested-components": "off",
       },
     },
     {
