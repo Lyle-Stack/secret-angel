@@ -47,7 +47,7 @@ export function Picture({
   );
 }
 
-/** A picture that opens large. */
+/** A picture as wide as its place, that opens large. */
 export function Photo({
   alt,
   isThumbnail = false,
@@ -61,7 +61,10 @@ export function Photo({
     <Dialog>
       <DialogTrigger
         aria-label={`放大${alt}`}
-        className="w-fit cursor-zoom-in outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className={cn(
+          "block cursor-zoom-in outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+          !isThumbnail && "w-full"
+        )}
       >
         {isThumbnail ? (
           <img
@@ -70,7 +73,12 @@ export function Photo({
             src={url}
           />
         ) : (
-          <Picture alt={alt} imageClassName="max-h-80" url={url} />
+          <Picture
+            alt={alt}
+            className="w-full"
+            imageClassName="w-full"
+            url={url}
+          />
         )}
       </DialogTrigger>
       <DialogContent

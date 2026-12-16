@@ -24,7 +24,8 @@ export function HomePage() {
   const { game, home } = usePlayerPage();
   const isRunning = home.event.status === "active";
   return (
-    <>
+    // As wide as during the game, though the results beside it need more.
+    <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
       {isRunning ? (
         <CurrentRound />
       ) : (
@@ -44,7 +45,7 @@ export function HomePage() {
       </Section>
       <AdventureLog isEditable={isRunning} />
       <Rules />
-    </>
+    </div>
   );
 }
 

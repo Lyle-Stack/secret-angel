@@ -73,7 +73,7 @@ export function ListTable<Row extends { id: string }>({
     });
 
   const table = (
-    <Table aria-label={label} className={hasGrowing ? undefined : "sm:w-fit"}>
+    <Table aria-label={label}>
       <thead>
         <TableRow className="last:border-b">
           {onMove ? (
