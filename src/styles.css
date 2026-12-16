@@ -1,0 +1,7 @@
+/*
+ * `@heroui/styles/css` already imports Tailwind. A HeroUI Pro component's sheet
+ * is added here, one by one, when the component is first used:
+ * @import "@heroui-pro/react/css/components/kanban.css" layer(components);
+ * Pro's sheets are unlayered, and without `layer` would beat every utility.
+ */
+@import "@heroui/styles/css";

@@ -1,0 +1,76 @@
+/* eslint-disable */
+/**
+ * Generated `api` utility.
+ *
+ * THIS CODE IS AUTOMATICALLY GENERATED.
+ *
+ * To regenerate, run `npx convex dev`.
+ * @module
+ */
+
+import type * as admin from "../admin.js";
+import type * as auth from "../auth.js";
+import type * as bootstrap from "../bootstrap.js";
+import type * as dev from "../dev.js";
+import type * as functions from "../functions.js";
+import type * as lib_bytes from "../lib/bytes.js";
+import type * as lib_codes from "../lib/codes.js";
+import type * as lib_fail from "../lib/fail.js";
+import type * as lib_loginGuard from "../lib/loginGuard.js";
+import type * as lib_pins from "../lib/pins.js";
+import type * as lib_rateLimits from "../lib/rateLimits.js";
+import type * as lib_sessions from "../lib/sessions.js";
+import type * as player from "../player.js";
+
+import type {
+  ApiFromModules,
+  FilterApi,
+  FunctionReference,
+} from "convex/server";
+
+declare const fullApi: ApiFromModules<{
+  admin: typeof admin;
+  auth: typeof auth;
+  bootstrap: typeof bootstrap;
+  dev: typeof dev;
+  functions: typeof functions;
+  "lib/bytes": typeof lib_bytes;
+  "lib/codes": typeof lib_codes;
+  "lib/fail": typeof lib_fail;
+  "lib/loginGuard": typeof lib_loginGuard;
+  "lib/pins": typeof lib_pins;
+  "lib/rateLimits": typeof lib_rateLimits;
+  "lib/sessions": typeof lib_sessions;
+  player: typeof player;
+}>;
+
+/**
+ * A utility for referencing Convex functions in your app's public API.
+ *
+ * Usage:
+ * ```js
+ * const myFunctionReference = api.myModule.myFunction;
+ * ```
+ */
+export declare const api: FilterApi<
+  typeof fullApi,
+  FunctionReference<any, "public">
+>;
+
+/**
+ * A utility for referencing Convex functions in your app's internal API.
+ *
+ * Usage:
+ * ```js
+ * const myFunctionReference = internal.myModule.myFunction;
+ * ```
+ */
+export declare const internal: FilterApi<
+  typeof fullApi,
+  FunctionReference<any, "internal">
+>;
+
+export declare const components: {
+  rateLimiter: import("@convex-dev/rate-limiter/_generated/component.js").ComponentApi<"rateLimiter">;
+  staticHosting: import("@convex-dev/static-hosting/_generated/component.js").ComponentApi<"staticHosting">;
+};

@@ -1,0 +1,110 @@
+import {
+  customMutation,
+  customQuery,
+} from "convex-helpers/server/customFunctions";
+import { v } from "convex/values";
+
+import type { Doc, Id } from "./_generated/dataModel";
+import { mutation, query } from "./_generated/server";
+import type { QueryCtx } from "./_generated/server";
+import { fail } from "./lib/fail";
+import { findSession } from "./lib/sessions";
+
+/**
+ * Every public function is built from one of these, except the few in
+ * `auth.ts` that answer before anyone is signed in (functions.test.ts checks).
+ * Who is asking comes from the session alone, never from an argument.
+ */
+
+export const playerQuery = customQuery(query, {
+  args: { token: v.string() },
+  input: async (ctx, { token }) => ({
+    args: {},
+    ctx: await readPlayer(ctx, token),
+  }),
+});
+
+export const playerMutation = customMutation(mutation, {
+  args: { token: v.string() },
+  input: async (ctx, { token }) => ({
+    args: {},
+    ctx: await readPlayer(ctx, token),
+  }),
+});
+
+/** An admin, and an event they may manage. */
+export const adminQuery = customQuery(query, {
+  args: { eventId: v.id("events"), token: v.string() },
+  input: async (ctx, { eventId, token }) => ({
+    args: {},
+    ctx: await readEventAdmin(ctx, token, eventId),
+  }),
+});
+
+export const adminMutation = customMutation(mutation, {
+  args: { eventId: v.id("events"), token: v.string() },
+  input: async (ctx, { eventId, token }) => ({
+    args: {},
+    ctx: await readEventAdmin(ctx, token, eventId),
+  }),
+});
+
+/** A super admin, for what belongs to no single event. */
+export const superMutation = customMutation(mutation, {
+  args: { token: v.string() },
+  input: async (ctx, { token }) => {
+    const admin = await readAdmin(ctx, token);
+    return {
+      args: {},
+      ctx: { admin: admin.role === "super" ? admin : fail("not-found") },
+    };
+  },
+});
+
+async function readPlayer(
+  ctx: QueryCtx,
+  token: string
+): Promise<{ event: Doc<"events">; player: Doc<"players"> }> {
+  const session = await findSession(ctx, token);
+  const player =
+    session?.playerId && (await ctx.db.get("players", session.playerId));
+  const event = player && (await ctx.db.get("events", player.eventId));
+  return player && event ? { event, player } : fail("signed-out");
+}
+
+async function readAdmin(ctx: QueryCtx, token: string): Promise<Doc<"admins">> {
+  const session = await findSession(ctx, token);
+  const admin =
+    session?.adminId && (await ctx.db.get("admins", session.adminId));
+  return admin && admin.disabledAt === undefined ? admin : fail("signed-out");
+}
+
+async function readEventAdmin(
+  ctx: QueryCtx,
+  token: string,
+  eventId: Id<"events">
+): Promise<{ admin: Doc<"admins">; event: Doc<"events"> }> {
+  const admin = await readAdmin(ctx, token);
+  const event = await ctx.db.get("events", eventId);
+  // The same answer for both, so that an event's existence is not told.
+  return event && (await mayManage(ctx, admin, eventId))
+    ? { admin, event }
+    : fail("not-found");
+}
+
+async function mayManage(
+  ctx: QueryCtx,
+  admin: Doc<"admins">,
+  eventId: Id<"events">
+): Promise<boolean> {
+  if (admin.role === "super") {
+    return true;
+  }
+  const link = await ctx.db
+    .query("eventAdmins")
+    .withIndex("by_event", (q) =>
+      q.eq("eventId", eventId).eq("adminId", admin._id)
+    )
+    .unique();
+  return link !== null;
+}
