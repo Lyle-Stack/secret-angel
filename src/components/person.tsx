@@ -10,8 +10,8 @@ const SIZES = { lg: "size-24", md: "size-10", sm: "size-8" } as const;
 /** Fewer blocks than this is no face. */
 const MIN_BLOCKS = 9;
 
-function patternOf(name: string): boolean[][] {
-  for (let seed = name; ; seed += "·") {
+function patternOf(id: string): boolean[][] {
+  for (let seed = id; ; seed += "·") {
     const rows = identicon(seed);
     if (rows.flat().filter(Boolean).length >= MIN_BLOCKS) {
       return rows;
@@ -19,16 +19,19 @@ function patternOf(name: string): boolean[][] {
   }
 }
 
-/** Their picture, or a pattern of blocks that is always the same for a name. */
+/**
+ * Their picture, or a random pattern of blocks. It comes from the id, so it is
+ * theirs from the import on, whatever they are called later.
+ */
 export function PersonAvatar({
   className,
-  name,
+  id,
   size = "md",
   url,
 }: {
   className?: string;
   /** `null` for somebody who left: nothing may tell who it was. */
-  name: string | null;
+  id: string | null;
   size?: keyof typeof SIZES;
   url: string | null;
 }) {
@@ -46,7 +49,7 @@ export function PersonAvatar({
   if (url !== null) {
     return <img alt="" className={cn(box, "object-cover")} src={url} />;
   }
-  if (name === null) {
+  if (id === null) {
     return (
       <span
         aria-hidden
@@ -62,14 +65,32 @@ export function PersonAvatar({
   return (
     <svg aria-hidden className={box} viewBox="-1 -1 7 7">
       <path
-        d={patternOf(name)
+        d={patternOf(id)
           .flatMap((row, y) =>
             row.map((isOn, x) => (isOn ? `M${x} ${y}h1v1h-1z` : ""))
           )
           .join("")}
-        fill={`oklch(0.78 0.15 ${hashString(name) % 360})`}
+        fill={`oklch(0.78 0.15 ${hashString(id) % 360})`}
         shapeRendering="crispEdges"
       />
     </svg>
+  );
+}
+
+/** A name in a table: seven characters, then `…`. The whole is in `title`. */
+export function ShortName({
+  className,
+  name,
+}: {
+  className?: string;
+  name: string;
+}) {
+  return (
+    <span
+      className={cn("block w-fit max-w-[7.7em] truncate", className)}
+      title={name}
+    >
+      {name}
+    </span>
   );
 }

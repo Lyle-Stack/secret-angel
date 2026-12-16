@@ -9,6 +9,7 @@ import { ImagePicker } from "../../components/image-picker";
 import { Nothing, Section } from "../../components/layout";
 import { ListTable } from "../../components/list-table";
 import type { Column } from "../../components/list-table";
+import { ShortName } from "../../components/person";
 import { Photo } from "../../components/photo";
 import { RowMenu } from "../../components/row-menu";
 import { TextInput } from "../../components/text-input";
@@ -33,35 +34,40 @@ export function MissionsPage() {
   const isEditable = event.status === "draft" || event.status === "active";
   const unused = missions.filter(({ usedBy }) => usedBy === 0).length;
 
-  function holdersOf(mission: Mission): string {
+  function holdersOf(mission: Mission) {
     if (mission.usedBy === 0) {
       return "沒人用";
     }
     return answers
       ? answers
           .filter(({ missionId }) => missionId === mission.id)
-          .map(({ angelId }) => players.find((p) => p.id === angelId)?.name)
-          .join("、")
-      : `${mission.usedBy} 人使用`;
+          .map(({ angelId }) => (
+            <ShortName
+              key={angelId}
+              name={players.find(({ id }) => id === angelId)?.name ?? ""}
+            />
+          ))
+      : `${mission.usedBy} 人`;
   }
 
   const columns: Column<Mission>[] = [
     {
       cell: ({ body, title }) => (
-        <div className="min-w-40">
+        <>
           <p className="font-medium">{title}</p>
           <p className="line-clamp-3 text-sm whitespace-pre-line text-muted-foreground">
             {body}
           </p>
-        </div>
+        </>
       ),
+      grows: true,
       header: "任務",
       id: "title",
       isRowHeader: true,
     },
     {
       cell: ({ id, imageUrl, title }) => (
-        <div className="flex items-center gap-2">
+        <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2">
           {imageUrl === null ? null : (
             <Photo alt={`「${title}」的配圖`} isThumbnail url={imageUrl} />
           )}
@@ -112,6 +118,7 @@ export function MissionsPage() {
             ),
             header: "操作",
             id: "actions",
+            isHeaderHidden: true,
           },
         ] satisfies Column<Mission>[])
       : []),
@@ -138,7 +145,6 @@ export function MissionsPage() {
       <ListTable
         label="任務卡"
         columns={columns}
-        className="min-w-140"
         rows={missions}
         empty={
           <Nothing title="還沒有任務卡">

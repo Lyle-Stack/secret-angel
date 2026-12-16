@@ -11,6 +11,7 @@ import { FormModal } from "../../components/form-modal";
 import { Loading, Section } from "../../components/layout";
 import { ListTable } from "../../components/list-table";
 import type { Column } from "../../components/list-table";
+import { ShortName } from "../../components/person";
 import { RowMenu } from "../../components/row-menu";
 import { TextInput } from "../../components/text-input";
 import { Badge } from "../../components/ui/badge";
@@ -54,18 +55,30 @@ export function AccountsPage() {
   const close = () => setAsked(null);
   const columns: Column<Account>[] = [
     {
-      cell: ({ isMe, name }) => (isMe ? `${name}（你）` : name),
+      cell: ({ isMe, name }) => (
+        <>
+          <ShortName name={name} />
+          {isMe ? (
+            <span className="text-xs text-muted-foreground">（你）</span>
+          ) : null}
+        </>
+      ),
       header: "登入名稱",
       id: "name",
       isRowHeader: true,
     },
     {
-      cell: ({ role }) => (
-        <Badge variant={role === "super" ? "primary" : "default"}>
-          {role === "super" ? "最高管理員" : "活動管理員"}
-        </Badge>
+      cell: ({ isDisabled, role }) => (
+        <div className="flex flex-col">
+          <Badge variant={role === "super" ? "primary" : "default"}>
+            {role === "super" ? "最高管理員" : "活動管理員"}
+          </Badge>
+          <Badge variant={isDisabled ? "destructive" : "success"}>
+            {isDisabled ? "已停用" : "可以登入"}
+          </Badge>
+        </div>
       ),
-      header: "身分",
+      header: "身分和狀態",
       id: "role",
     },
     {
@@ -76,17 +89,9 @@ export function AccountsPage() {
               .filter(({ id }) => eventIds.includes(id))
               .map(({ name }) => name)
               .join("、") || "（沒有）",
+      grows: true,
       header: "負責的活動",
       id: "events",
-    },
-    {
-      cell: ({ isDisabled }) => (
-        <Badge variant={isDisabled ? "destructive" : "success"}>
-          {isDisabled ? "已停用" : "可以登入"}
-        </Badge>
-      ),
-      header: "狀態",
-      id: "status",
     },
     {
       align: "end",
@@ -122,6 +127,7 @@ export function AccountsPage() {
         ),
       header: "操作",
       id: "actions",
+      isHeaderHidden: true,
     },
   ];
 
@@ -137,12 +143,7 @@ export function AccountsPage() {
       <p className="text-sm text-muted-foreground">
         最高管理員管理全部活動和管理員。活動管理員只能進入被指派的活動，不能建立或刪除活動。
       </p>
-      <ListTable
-        label="管理員"
-        columns={columns}
-        className="min-w-140"
-        rows={accounts}
-      />
+      <ListTable label="管理員" columns={columns} rows={accounts} />
       {isCreating ? (
         <CreateForm
           onClose={() => setIsCreating(false)}

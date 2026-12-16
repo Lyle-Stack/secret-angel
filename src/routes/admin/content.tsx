@@ -6,6 +6,7 @@ import { api } from "../../../convex/_generated/api";
 import { Loading, Nothing, Section } from "../../components/layout";
 import { ListTable } from "../../components/list-table";
 import type { Column } from "../../components/list-table";
+import { ShortName } from "../../components/person";
 import { Photo } from "../../components/photo";
 import { Toggle } from "../../components/toggle";
 import { Button } from "../../components/ui/button";
@@ -53,17 +54,19 @@ function Texts({ content: { guesses, logs } }: { content: Content }) {
 
   const guessColumns: Column<Guess>[] = [
     {
-      cell: (guess) => (
-        <span className="whitespace-nowrap">第 {roundOf(guess)} 輪</span>
-      ),
+      cell: roundOf,
       header: "輪次",
       id: "round",
     },
     {
       cell: ({ guesserId, targetId }) => (
-        <span className="whitespace-nowrap">
-          {nameOf(guesserId)} 猜 {nameOf(targetId)}
-        </span>
+        <>
+          <ShortName name={nameOf(guesserId)} />
+          <div className="flex gap-1">
+            <span className="text-muted-foreground">猜</span>
+            <ShortName name={nameOf(targetId)} />
+          </div>
+        </>
       ),
       header: "誰猜誰",
       id: "who",
@@ -71,6 +74,7 @@ function Texts({ content: { guesses, logs } }: { content: Content }) {
     },
     {
       cell: ({ reason }) => <Words text={reason} />,
+      grows: true,
       header: "理由",
       id: "reason",
     },
@@ -93,9 +97,7 @@ function Texts({ content: { guesses, logs } }: { content: Content }) {
   ];
   const logColumns: Column<Log>[] = [
     {
-      cell: ({ angelId }) => (
-        <span className="whitespace-nowrap">{nameOf(angelId)}</span>
-      ),
+      cell: ({ angelId }) => <ShortName name={nameOf(angelId)} />,
       header: "小天使",
       id: "who",
       isRowHeader: true,
@@ -112,6 +114,7 @@ function Texts({ content: { guesses, logs } }: { content: Content }) {
     },
     {
       cell: ({ text }) => <Words text={text || "（沒有寫）"} />,
+      grows: true,
       header: "心得",
       id: "text",
     },
@@ -157,7 +160,6 @@ function Texts({ content: { guesses, logs } }: { content: Content }) {
         <ListTable
           label="猜測理由"
           columns={guessColumns}
-          className="min-w-160"
           rows={guesses.toSorted((a, b) => roundOf(a) - roundOf(b))}
           empty={<Nothing title="還沒有人猜" />}
         />
@@ -165,7 +167,6 @@ function Texts({ content: { guesses, logs } }: { content: Content }) {
         <ListTable
           label="冒險紀錄"
           columns={logColumns}
-          className="min-w-160"
           rows={logs}
           empty={<Nothing title="還沒有人寫" />}
         />
@@ -175,5 +176,5 @@ function Texts({ content: { guesses, logs } }: { content: Content }) {
 }
 
 function Words({ text }: { text: string }) {
-  return <p className="min-w-48 wrap-anywhere whitespace-pre-line">{text}</p>;
+  return <p className="min-w-36 whitespace-pre-line">{text}</p>;
 }

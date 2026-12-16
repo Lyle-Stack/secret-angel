@@ -9,7 +9,7 @@ import { FormModal } from "../../components/form-modal";
 import { Nothing, Section } from "../../components/layout";
 import { ListTable } from "../../components/list-table";
 import type { Column } from "../../components/list-table";
-import { PersonAvatar } from "../../components/person";
+import { PersonAvatar, ShortName } from "../../components/person";
 import { RowMenu } from "../../components/row-menu";
 import { TextInput } from "../../components/text-input";
 import { Toggle } from "../../components/toggle";
@@ -129,15 +129,16 @@ function Roster({
 
   const columns: Column<Player>[] = [
     {
-      cell: ({ avatarUrl, displayName, name }) => (
+      cell: ({ avatarUrl, displayName, id, name }) => (
         <div className="flex items-center gap-2">
-          <PersonAvatar name={displayName ?? name} size="sm" url={avatarUrl} />
+          <PersonAvatar id={id} size="sm" url={avatarUrl} />
           <div>
-            <p className="font-medium">{name}</p>
+            <ShortName className="font-medium" name={name} />
             {displayName === null || displayName === name ? null : (
-              <p className="text-xs text-muted-foreground">
-                顯示為「{displayName}」
-              </p>
+              <ShortName
+                className="text-xs text-muted-foreground"
+                name={`顯示為「${displayName}」`}
+              />
             )}
           </div>
         </div>
@@ -157,7 +158,7 @@ function Roster({
                 {rounds.length}
               </span>
             ),
-            header: "猜過幾輪",
+            header: "已猜",
             id: "guessed",
           },
           {
@@ -175,17 +176,21 @@ function Roster({
             header: "已離開",
             id: "left",
           },
+        ] satisfies Column<Player>[])),
+    // Everybody counts until somebody leaves.
+    ...(players.some(({ hasLeft }) => hasLeft)
+      ? ([
           {
             cell: (player) =>
               player.hasLeft ? (
-                <div className="flex items-center gap-2">
+                <div className="flex flex-col items-start gap-1">
                   <Toggle
                     isDisabled={isBusy || !isActive}
                     isSelected={player.countsInScore}
                     label={`${player.name} 納入計分`}
                     onChange={(counts) => change(player, true, counts)}
                   />
-                  <span className="text-xs text-muted-foreground">
+                  <span className="max-w-[9em] text-xs whitespace-normal text-muted-foreground">
                     {player.countsInScore
                       ? `關掉的話，有 ${player.relatedGuesses ?? 0} 筆猜測會不計分`
                       : `有 ${player.relatedGuesses ?? 0} 筆猜測不計分`}
@@ -197,7 +202,8 @@ function Roster({
             header: "納入計分",
             id: "counts",
           },
-        ] satisfies Column<Player>[])),
+        ] satisfies Column<Player>[])
+      : []),
     {
       align: "end",
       cell: (player) => (
@@ -215,6 +221,7 @@ function Roster({
       ),
       header: "操作",
       id: "actions",
+      isHeaderHidden: true,
     },
   ];
 
@@ -223,7 +230,6 @@ function Roster({
       <ListTable
         label="名單"
         columns={columns}
-        className="min-w-200"
         rows={players}
         empty={<Nothing title="還沒有人">先從上面匯入名單</Nothing>}
       />

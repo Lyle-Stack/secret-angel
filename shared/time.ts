@@ -36,6 +36,11 @@ export function epochOf(day: string, hour: number): number | null {
 
 let formatter: Intl.DateTimeFormat | undefined;
 
+/** `12/18（五）20:00`, where the year goes without saying. */
+export function formatShortDateTime(epoch: number): string {
+  return formatDateTime(epoch).slice("2026/".length);
+}
+
 /** `2026/12/18（五）20:00` */
 export function formatDateTime(epoch: number): string {
   formatter ??= new Intl.DateTimeFormat("zh-TW", {

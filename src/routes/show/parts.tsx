@@ -15,11 +15,11 @@ export function PublicAvatar({
   size?: "lg" | "md" | "sm";
 }) {
   return person.kind === "left" ? (
-    <PersonAvatar className={className} name={null} size={size} url={null} />
+    <PersonAvatar className={className} id={null} size={size} url={null} />
   ) : (
     <PersonAvatar
       className={className}
-      name={person.name}
+      id={person.id}
       size={size}
       url={person.avatarUrl}
     />

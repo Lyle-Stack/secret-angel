@@ -98,11 +98,11 @@ function Ward() {
   if (ward?.kind !== "player") {
     return <Section title="我的小主人">{ward ? LEFT_NAME : "還沒有"}</Section>;
   }
-  const { avatarUrl, displayName, name } = ward;
+  const { avatarUrl, displayName, id, name } = ward;
   return (
     <Section title="我的小主人">
       <div className="flex items-center gap-4">
-        <PersonAvatar name={displayName} size="lg" url={avatarUrl} />
+        <PersonAvatar id={id} size="lg" url={avatarUrl} />
         <div>
           <p className="text-2xl font-bold wrap-anywhere">{displayName}</p>
           {name !== undefined && name !== displayName ? (

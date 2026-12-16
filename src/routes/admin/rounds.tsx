@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import { api } from "../../../convex/_generated/api";
 import { MAX_ROUNDS } from "../../../shared/limits";
-import { formatDateTime } from "../../../shared/time";
+import { formatShortDateTime } from "../../../shared/time";
 import { Confirm } from "../../components/confirm";
 import { Nothing, Section } from "../../components/layout";
 import { ListTable } from "../../components/list-table";
@@ -35,9 +35,10 @@ export function RoundsPage() {
   const columns: Column<Round>[] = [
     {
       cell: (round) => (
-        <span className="flex items-center gap-2 font-medium whitespace-nowrap">
-          第 {round.number} 輪 <RoundStatus round={round} />
-        </span>
+        <div className="font-medium">
+          <p>第 {round.number} 輪</p>
+          <RoundStatus round={round} />
+        </div>
       ),
       header: "輪次",
       id: "number",
@@ -45,9 +46,9 @@ export function RoundsPage() {
     },
     {
       cell: ({ endsAt, startsAt }) => (
-        <span className="whitespace-nowrap tabular-nums">
-          {formatDateTime(startsAt)}
-          <br />到 {formatDateTime(endsAt)}
+        <span className="tabular-nums">
+          {formatShortDateTime(startsAt)}
+          <br />到 {formatShortDateTime(endsAt)}
         </span>
       ),
       header: "時間",
@@ -55,10 +56,12 @@ export function RoundsPage() {
     },
     {
       cell: ({ pointsCorrect, pointsDecoy, pointsRecognised }) => (
-        <span className="whitespace-nowrap">
-          猜中本人 +{pointsCorrect}
+        <span className="tabular-nums">
+          猜中 +{pointsCorrect}
           <br />
-          被認出 +{pointsRecognised}，搶分 +{pointsDecoy}
+          被認出 +{pointsRecognised}
+          <br />
+          搶分 +{pointsDecoy}
         </span>
       ),
       header: "配分",
@@ -74,7 +77,7 @@ export function RoundsPage() {
                 ({ id }) => !guessedBy.includes(id)
               );
               return (
-                <div className="min-w-60 text-sm">
+                <div className="min-w-64 text-sm">
                   <p className="font-medium">
                     已猜 {done.length} / {present.length}
                   </p>
@@ -83,6 +86,7 @@ export function RoundsPage() {
                 </div>
               );
             },
+            grows: true,
             header: "完成度",
             id: "done",
           },
@@ -110,6 +114,7 @@ export function RoundsPage() {
             ),
             header: "操作",
             id: "actions",
+            isHeaderHidden: true,
           },
         ] satisfies Column<Round>[])
       : []),
@@ -130,7 +135,6 @@ export function RoundsPage() {
         <ListTable
           label="輪次"
           columns={columns}
-          className="min-w-180"
           rows={rounds}
           empty={<Nothing title="還沒有輪次" />}
         />

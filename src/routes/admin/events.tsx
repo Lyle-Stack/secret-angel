@@ -4,7 +4,7 @@ import { useNavigate } from "react-router";
 
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
-import { MAX_PLAYERS, TEXT_MAX } from "../../../shared/limits";
+import { TEXT_MAX } from "../../../shared/limits";
 import { FormModal } from "../../components/form-modal";
 import { Nothing, Section } from "../../components/layout";
 import { ListTable } from "../../components/list-table";
@@ -36,27 +36,31 @@ export function EventsPage() {
 
   const columns: Column<Event>[] = [
     {
-      cell: ({ name }) => <span className="font-medium">{name}</span>,
+      cell: (event) => (
+        <>
+          <p className="font-medium">{event.name}</p>
+          <EventStatus event={event} />
+        </>
+      ),
+      grows: true,
       header: "活動",
       id: "name",
       isRowHeader: true,
     },
     {
-      cell: (event) => <EventStatus event={event} />,
-      header: "狀態",
-      id: "status",
-    },
-    {
       cell: ({ players, rounds }) => (
-        <span className="whitespace-nowrap">
-          {players} / {MAX_PLAYERS} 人，{rounds} 輪
-        </span>
+        <>
+          {players} 人
+          <br />
+          {rounds} 輪
+        </>
       ),
       header: "規模",
       id: "size",
     },
     {
       cell: ({ admins }) => admins.join("、") || "沒有指派",
+      grows: true,
       header: "活動管理員",
       id: "admins",
     },
@@ -76,6 +80,7 @@ export function EventsPage() {
             ),
             header: "操作",
             id: "actions",
+            isHeaderHidden: true,
           },
         ] satisfies Column<Event>[])
       : []),
@@ -93,7 +98,6 @@ export function EventsPage() {
       title={`活動 ${data.events.length} 場`}
     >
       <ListTable
-        className="min-w-140"
         columns={columns}
         empty={<Nothing title="還沒有活動" />}
         hrefOf={({ id }) => `/admin/${id}/players`}

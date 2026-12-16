@@ -94,7 +94,7 @@ export function Section({
   return (
     <section
       aria-labelledby={id}
-      className="relative flex flex-col gap-3 bg-card px-5 pt-7 pb-5"
+      className="relative flex flex-col gap-3 bg-card px-3 pt-7 pb-5 sm:px-5"
     >
       <Frame
         title={

@@ -4,7 +4,9 @@ import type { ComponentProps } from "react";
 /** It scrolls sideways by itself where a phone is too narrow. */
 export function Table({ className, ...props }: ComponentProps<"table">) {
   return (
-    <div className="overflow-x-auto" data-slot="table-container">
+    // `relative`, else text for screen readers only would escape the scrolling
+    // and make the page wider.
+    <div className="relative overflow-x-auto" data-slot="table-container">
       <table className={cn("w-full", className)} data-slot="table" {...props} />
     </div>
   );
@@ -24,7 +26,7 @@ export function TableHead({ className, ...props }: ComponentProps<"th">) {
   return (
     <th
       className={cn(
-        "px-3 py-2 text-start text-sm font-medium whitespace-nowrap text-muted-foreground",
+        "px-2 py-2 text-start text-sm font-medium whitespace-nowrap text-muted-foreground",
         className
       )}
       data-slot="table-head"
@@ -34,7 +36,7 @@ export function TableHead({ className, ...props }: ComponentProps<"th">) {
   );
 }
 
-const CELL = "px-3 py-2 text-start align-middle font-normal";
+const CELL = "px-2 py-2 text-start align-middle font-normal";
 
 export function TableCell({ className, ...props }: ComponentProps<"td">) {
   return (

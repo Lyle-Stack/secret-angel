@@ -64,7 +64,11 @@ export function Photo({
         className="w-fit cursor-zoom-in outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         {isThumbnail ? (
-          <img alt={alt} className="size-12 object-cover" src={url} />
+          <img
+            alt={alt}
+            className="size-12 max-w-none object-cover"
+            src={url}
+          />
         ) : (
           <Picture alt={alt} imageClassName="max-h-80" url={url} />
         )}

@@ -13,7 +13,7 @@ import { Confirm } from "../../components/confirm";
 import { Notice } from "../../components/layout";
 import { ListTable } from "../../components/list-table";
 import type { Column } from "../../components/list-table";
-import { PersonAvatar } from "../../components/person";
+import { PersonAvatar, ShortName } from "../../components/person";
 import { Pick } from "../../components/pick";
 import type { Drop } from "../../components/sortable-rows";
 import { Badge } from "../../components/ui/badge";
@@ -98,11 +98,15 @@ export function PairingEditor({
 
   const columns: Column<Row>[] = [
     {
-      cell: ({ avatarUrl, hasLeft, name }) => (
-        <div className="flex items-center gap-2 whitespace-nowrap">
-          <PersonAvatar name={name} size="sm" url={avatarUrl} />
-          {name}
-          {hasLeft ? "（已離開）" : ""}
+      cell: ({ avatarUrl, hasLeft, id, name }) => (
+        <div className="flex items-center gap-2">
+          <PersonAvatar id={id} size="sm" url={avatarUrl} />
+          <div>
+            <ShortName name={name} />
+            {hasLeft ? (
+              <span className="text-xs text-muted-foreground">（已離開）</span>
+            ) : null}
+          </div>
         </div>
       ),
       header: "小天使",
@@ -111,23 +115,25 @@ export function PairingEditor({
     },
     {
       cell: ({ id, name }) => (
-        <Pick
-          choices={[
-            { id: NONE, text: "（還沒有小主人）" },
-            ...players
-              .filter((other) => other.id !== id)
-              .map((other) => ({ id: other.id, text: other.name })),
-          ]}
-          isBare
-          isDisabled={!isEditable}
-          label={`${name} 的小主人`}
-          onChange={(value) =>
-            setWards(
-              withWard(wards, id, value === NONE ? null : (value as PlayerId))
-            )
-          }
-          value={wards.get(id) ?? NONE}
-        />
+        <div className="w-40">
+          <Pick
+            choices={[
+              { id: NONE, text: "（還沒有小主人）" },
+              ...players
+                .filter((other) => other.id !== id)
+                .map((other) => ({ id: other.id, text: other.name })),
+            ]}
+            isBare
+            isDisabled={!isEditable}
+            label={`${name} 的小主人`}
+            onChange={(value) =>
+              setWards(
+                withWard(wards, id, value === NONE ? null : (value as PlayerId))
+              )
+            }
+            value={wards.get(id) ?? NONE}
+          />
+        </div>
       ),
       header: "守護的小主人",
       id: "ward",
@@ -154,12 +160,13 @@ export function PairingEditor({
           value={cards.get(id) ?? NONE}
         />
       ),
+      grows: true,
       header: "任務卡",
       id: "mission",
     },
     {
       cell: ({ chain, id }) => (
-        <div className="flex flex-wrap gap-1">
+        <div className="flex flex-col">
           {isLegal ? <Badge>第 {chain} 圈</Badge> : null}
           {wards.has(id) ? null : <Problem text="沒有小主人" />}
           {withoutAngel.includes(id) ? <Problem text="沒人守護" /> : null}
@@ -183,7 +190,6 @@ export function PairingEditor({
       <ListTable
         label="誰守護誰"
         columns={columns}
-        className="min-w-190"
         rows={rows}
         nameOf={({ name }) => name}
         onMove={isEditable ? move : undefined}

@@ -147,7 +147,7 @@ function GuessForm({ now, round }: { now: number; round: Round }) {
           >
             {people.map(({ avatarUrl, block, displayName, id }) => (
               <RadioCard disabled={block !== null} key={id} value={id}>
-                <PersonAvatar name={displayName} size="sm" url={avatarUrl} />
+                <PersonAvatar id={id} size="sm" url={avatarUrl} />
                 <span className="min-w-0 flex-1 wrap-anywhere">
                   {displayName}
                   {block === null ? null : (

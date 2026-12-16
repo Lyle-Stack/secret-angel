@@ -13,6 +13,7 @@ import { Confirm } from "../../components/confirm";
 import { Loading, Notice, Section } from "../../components/layout";
 import { ListTable } from "../../components/list-table";
 import type { Column } from "../../components/list-table";
+import { ShortName } from "../../components/person";
 import { RoundStatus } from "../../components/round-status";
 import { Button, buttonVariants } from "../../components/ui/button";
 import { formatDuration, useNow } from "../../lib/clock";
@@ -357,15 +358,20 @@ function Publish({
   const isUndecided = reveal.tiedForFirst.length > 0;
   const columns: Column<PublicReveal["board"][number] & { id: string }>[] = [
     {
-      cell: ({ person }) => nameOf(person),
+      cell: ({ person }) => <ShortName name={nameOf(person)} />,
       header: "姓名",
       id: "name",
       isRowHeader: true,
     },
     { cell: ({ total }) => total, header: "總分", id: "total" },
     {
-      cell: ({ namedCount, namedPeople }) =>
-        `${namedPeople} 人，${namedCount} 次`,
+      cell: ({ namedCount, namedPeople }) => (
+        <>
+          {namedPeople} 人
+          <br />
+          {namedCount} 次
+        </>
+      ),
       header: "被點名",
       id: "named",
     },
@@ -404,7 +410,6 @@ function Publish({
           <ListTable
             label="並列第一"
             columns={columns}
-            className="min-w-130"
             rows={reveal.board
               .filter(({ playerId }) => tied.includes(playerId))
               .map((row) => ({ ...row, id: row.playerId }))}

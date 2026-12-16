@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import type { ReactNode } from "react";
 import { useNavigate } from "react-router";
 
@@ -14,14 +15,20 @@ import {
 export interface Column<Row> {
   align?: "end" | "start";
   cell: (row: Row) => ReactNode;
+  /** For long text: it wraps, and takes the width that the others leave. */
+  grows?: boolean;
   header: string;
   id: string;
+  /** Read aloud only, where the cells speak for themselves. */
+  isHeaderHidden?: boolean;
   isRowHeader?: boolean;
 }
 
-/** A table of a list. It scrolls sideways where a phone is too narrow. */
+/**
+ * A table of a list. Every column is as wide as its content, on one line; only
+ * those that grow wrap. It scrolls sideways where a phone is too narrow.
+ */
 export function ListTable<Row extends { id: string }>({
-  className,
   columns,
   empty,
   hrefOf,
@@ -30,8 +37,6 @@ export function ListTable<Row extends { id: string }>({
   onMove,
   rows,
 }: {
-  /** How narrow it may get before it scrolls, as `min-w-*`. */
-  className?: string;
   columns: readonly Column<Row>[];
   /** Instead of the rows, when there are none. */
   empty?: ReactNode;
@@ -45,18 +50,30 @@ export function ListTable<Row extends { id: string }>({
   rows: readonly Row[];
 }) {
   const navigate = useNavigate();
+  const hasGrowing = columns.some(({ grows }) => grows);
   const cellsOf = (row: Row) =>
-    columns.map(({ align, cell, id, isRowHeader }) => {
+    columns.map(({ align, cell, grows, id, isRowHeader }) => {
       const Cell = isRowHeader ? TableRowHead : TableCell;
       return (
-        <Cell className={align === "end" ? "text-end" : undefined} key={id}>
-          {cell(row)}
+        <Cell
+          className={cn(
+            align === "end" && "text-end",
+            !grows && "whitespace-nowrap",
+            !grows && hasGrowing && "w-px"
+          )}
+          key={id}
+        >
+          {grows ? (
+            <div className="min-w-28 wrap-anywhere">{cell(row)}</div>
+          ) : (
+            cell(row)
+          )}
         </Cell>
       );
     });
 
   const table = (
-    <Table aria-label={label} className={className}>
+    <Table aria-label={label} className={hasGrowing ? undefined : "sm:w-fit"}>
       <thead>
         <TableRow className="last:border-b">
           {onMove ? (
@@ -64,12 +81,16 @@ export function ListTable<Row extends { id: string }>({
               <span className="sr-only">移動</span>
             </TableHead>
           ) : null}
-          {columns.map(({ align, header, id }) => (
+          {columns.map(({ align, header, id, isHeaderHidden }) => (
             <TableHead
               className={align === "end" ? "text-end" : undefined}
               key={id}
             >
-              {header}
+              {isHeaderHidden ? (
+                <span className="sr-only">{header}</span>
+              ) : (
+                header
+              )}
             </TableHead>
           ))}
         </TableRow>
