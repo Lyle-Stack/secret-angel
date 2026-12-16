@@ -1,5 +1,10 @@
-import { EllipsisVertical } from "@gravity-ui/icons";
-import { Button, Dropdown, Label } from "@heroui/react";
+import { Button } from "./ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "./ui/dropdown-menu";
 
 /** What can be done with one row of a list. */
 export function RowMenu<Action extends string>({
@@ -15,30 +20,25 @@ export function RowMenu<Action extends string>({
   onAction: (action: Action) => void;
 }) {
   return (
-    <Dropdown>
-      <Button
+    <DropdownMenu>
+      <DropdownMenuTrigger
         aria-label={label}
-        isDisabled={isDisabled}
-        isIconOnly
-        size="sm"
-        variant="ghost"
+        disabled={isDisabled}
+        render={<Button size="icon" variant="ghost" />}
       >
-        <EllipsisVertical />
-      </Button>
-      <Dropdown.Popover placement="bottom end">
-        <Dropdown.Menu onAction={(id) => onAction(id as Action)}>
-          {items.map(({ id, isDanger = false, text }) => (
-            <Dropdown.Item
-              id={id}
-              key={id}
-              textValue={text}
-              variant={isDanger ? "danger" : "default"}
-            >
-              <Label>{text}</Label>
-            </Dropdown.Item>
-          ))}
-        </Dropdown.Menu>
-      </Dropdown.Popover>
-    </Dropdown>
+        ⋮
+      </DropdownMenuTrigger>
+      <DropdownMenuContent>
+        {items.map(({ id, isDanger = false, text }) => (
+          <DropdownMenuItem
+            key={id}
+            onClick={() => onAction(id)}
+            variant={isDanger ? "destructive" : "default"}
+          >
+            {text}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

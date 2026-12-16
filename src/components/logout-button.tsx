@@ -1,6 +1,5 @@
-import { Button } from "@heroui/react";
-
 import { Confirm } from "./confirm";
+import { Button } from "./ui/button";
 
 export function LogoutButton({ onLogout }: { onLogout: () => void }) {
   return (
@@ -9,7 +8,7 @@ export function LogoutButton({ onLogout }: { onLogout: () => void }) {
       onConfirm={onLogout}
       title="要登出嗎？"
       trigger={
-        <Button size="sm" variant="tertiary">
+        <Button size="sm" variant="ghost">
           登出
         </Button>
       }

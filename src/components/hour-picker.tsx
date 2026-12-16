@@ -1,97 +1,60 @@
-import {
-  Calendar,
-  DateField,
-  DatePicker,
-  Description,
-  FieldError,
-  Label,
-  TimeField,
-} from "@heroui/react";
-import type { TimeValue } from "@heroui/react";
-import { fromAbsolute, now } from "@internationalized/date";
+import { useState } from "react";
 
-import { hourOf, TIME_ZONE } from "../../shared/time";
+import { dayAndHourOf, epochOf } from "../../shared/time";
+import { Pick } from "./pick";
+import { Field, FieldDescription, FieldError, FieldLabel } from "./ui/field";
+import { Input } from "./ui/input";
 
-/** A date typed into an empty field takes its time zone from here. */
-const PLACEHOLDER = now(TIME_ZONE);
+const HOURS = Array.from({ length: 24 }, (_, hour) => ({
+  id: String(hour),
+  text: `${String(hour).padStart(2, "0")}:00`,
+}));
 
 /** A whole hour of a day, in Taipei wherever the device is. */
 export function HourPicker({
   hint,
+  initial,
   label,
   onChange,
   problem = null,
-  value,
 }: {
   hint?: string;
+  initial: number;
   label: string;
   /** `null` while the date is not complete. */
   onChange: (value: number | null) => void;
   /** Why this hour cannot be. */
   problem?: string | null;
-  value: number | null;
 }) {
+  const [picked, setPicked] = useState(() => dayAndHourOf(initial));
+
+  const { day, hour } = picked;
+
+  function pick(next: { day: string; hour: number }) {
+    setPicked(next);
+    onChange(epochOf(next.day, next.hour));
+  }
+
   return (
-    <DatePicker
-      granularity="hour"
-      hideTimeZone
-      hourCycle={24}
-      isInvalid={problem !== null}
-      isRequired
-      onChange={(next) => onChange(next && hourOf(next.toDate().getTime()))}
-      placeholderValue={PLACEHOLDER}
-      shouldForceLeadingZeros
-      value={value === null ? null : fromAbsolute(value, TIME_ZONE)}
-    >
-      {({ state }) => (
-        <>
-          <Label>{label}</Label>
-          <DateField.Group fullWidth>
-            <DateField.Input>
-              {(segment) => <DateField.Segment segment={segment} />}
-            </DateField.Input>
-            <DateField.Suffix>
-              <DatePicker.Trigger>
-                <DatePicker.TriggerIndicator />
-              </DatePicker.Trigger>
-            </DateField.Suffix>
-          </DateField.Group>
-          {hint ? <Description>{hint}</Description> : null}
-          <FieldError>{problem}</FieldError>
-          <DatePicker.Popover className="flex flex-col gap-3">
-            <Calendar aria-label={label}>
-              <Calendar.Header>
-                <Calendar.Heading />
-                <Calendar.NavButton slot="previous" />
-                <Calendar.NavButton slot="next" />
-              </Calendar.Header>
-              <Calendar.Grid>
-                <Calendar.GridHeader>
-                  {(day) => <Calendar.HeaderCell>{day}</Calendar.HeaderCell>}
-                </Calendar.GridHeader>
-                <Calendar.GridBody>
-                  {(date) => <Calendar.Cell date={date} />}
-                </Calendar.GridBody>
-              </Calendar.Grid>
-            </Calendar>
-            <TimeField
-              granularity="hour"
-              hideTimeZone
-              hourCycle={24}
-              onChange={(time) => state.setTimeValue(time as TimeValue)}
-              shouldForceLeadingZeros
-              value={state.timeValue}
-            >
-              <Label>幾點</Label>
-              <TimeField.Group>
-                <TimeField.Input>
-                  {(segment) => <TimeField.Segment segment={segment} />}
-                </TimeField.Input>
-              </TimeField.Group>
-            </TimeField>
-          </DatePicker.Popover>
-        </>
-      )}
-    </DatePicker>
+    <Field invalid={problem !== null}>
+      <FieldLabel>{label}</FieldLabel>
+      <div className="grid grid-cols-[minmax(0,1fr)_7rem] gap-2">
+        {/* The device's own calendar, which everyone already knows. */}
+        <Input
+          onValueChange={(next) => pick({ day: next, hour })}
+          type="date"
+          value={day}
+        />
+        <Pick
+          choices={HOURS}
+          isBare
+          label={`${label}：幾點`}
+          onChange={(next) => pick({ day, hour: Number(next) })}
+          value={String(hour)}
+        />
+      </div>
+      {hint ? <FieldDescription>{hint}</FieldDescription> : null}
+      <FieldError match={problem !== null}>{problem}</FieldError>
+    </Field>
   );
 }

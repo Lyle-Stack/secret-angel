@@ -1,14 +1,12 @@
-import { Switch } from "@heroui/react";
+import { Switch } from "./ui/switch";
 
+/** A switch whose column already says what it is. `label` is read aloud. */
 export function Toggle({
-  isBare = false,
   isDisabled = false,
   isSelected,
   label,
   onChange,
 }: {
-  /** Where a column's heading already says it. `label` is read aloud. */
-  isBare?: boolean;
   isDisabled?: boolean;
   isSelected: boolean;
   label: string;
@@ -16,18 +14,10 @@ export function Toggle({
 }) {
   return (
     <Switch
-      aria-label={isBare ? label : undefined}
-      isDisabled={isDisabled}
-      isSelected={isSelected}
-      onChange={onChange}
-      size="sm"
-    >
-      <Switch.Content>
-        <Switch.Control>
-          <Switch.Thumb />
-        </Switch.Control>
-        {isBare ? null : label}
-      </Switch.Content>
-    </Switch>
+      aria-label={label}
+      checked={isSelected}
+      disabled={isDisabled}
+      onCheckedChange={onChange}
+    />
   );
 }

@@ -2,7 +2,7 @@
 // @ts-nocheck -- written without `noUncheckedIndexedAccess`
 import type { ComponentProps } from "react"
 
-import { cn } from "../../lib/cn"
+import { cn } from "cn"
 
 // Bit for each dot of a braille cell, indexed [row][column] on its 2×4 grid.
 const DOTS = [

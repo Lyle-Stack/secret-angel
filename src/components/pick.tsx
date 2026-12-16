@@ -1,4 +1,5 @@
-import { Label, ListBox, Select } from "@heroui/react";
+import { Field, LABEL } from "./ui/field";
+import { Select, SelectContent, SelectItem, SelectTrigger } from "./ui/select";
 
 export interface Choice {
   id: string;
@@ -22,28 +23,28 @@ export function Pick({
   value: string;
 }) {
   return (
-    <Select
-      aria-label={isBare ? label : undefined}
-      fullWidth
-      isDisabled={isDisabled}
-      onChange={(next) => onChange(String(next))}
-      value={value}
-    >
-      {isBare ? null : <Label>{label}</Label>}
-      <Select.Trigger>
-        <Select.Value />
-        <Select.Indicator />
-      </Select.Trigger>
-      <Select.Popover>
-        <ListBox>
+    <Field>
+      {isBare ? null : <span className={LABEL}>{label}</span>}
+      <Select
+        disabled={isDisabled}
+        // Else the trigger would show the id.
+        items={choices.map(({ id, text }) => ({ label: text, value: id }))}
+        onValueChange={(next) => {
+          if (next !== null) {
+            onChange(next);
+          }
+        }}
+        value={value}
+      >
+        <SelectTrigger aria-label={label} />
+        <SelectContent>
           {choices.map(({ id, text }) => (
-            <ListBox.Item id={id} key={id} textValue={text}>
+            <SelectItem key={id} value={id}>
               {text}
-              <ListBox.ItemIndicator />
-            </ListBox.Item>
+            </SelectItem>
           ))}
-        </ListBox>
-      </Select.Popover>
-    </Select>
+        </SelectContent>
+      </Select>
+    </Field>
   );
 }

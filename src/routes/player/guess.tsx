@@ -1,11 +1,3 @@
-import {
-  Button,
-  Description,
-  Form,
-  Label,
-  Radio,
-  RadioGroup,
-} from "@heroui/react";
 import { useMutation } from "convex/react";
 import { useState } from "react";
 
@@ -18,7 +10,10 @@ import { parseReason } from "../../../shared/text";
 import { formatDateTime } from "../../../shared/time";
 import { Notice, Section } from "../../components/layout";
 import { LEFT_NAME, PersonAvatar } from "../../components/person";
-import { FieldMessage, TextInput } from "../../components/text-input";
+import { TextInput } from "../../components/text-input";
+import { Button } from "../../components/ui/button";
+import { Field, FieldError, Form, LABEL } from "../../components/ui/field";
+import { RadioCard, RadioGroup } from "../../components/ui/radio-group";
 import { formatDuration, useNow } from "../../lib/clock";
 import { useRun } from "../../lib/use-run";
 import { usePlayerPage } from "./shell";
@@ -65,11 +60,11 @@ function OpenRound() {
       (round) => roundPhase(round, now) === "upcoming"
     );
     return next ? (
-      <Notice status="accent" title={`第 ${next.number} 輪還沒開始`}>
+      <Notice status="primary" title={`第 ${next.number} 輪還沒開始`}>
         {formatDateTime(next.startsAt)} 開始
       </Notice>
     ) : (
-      <Notice status="accent" title="所有輪次已結束，等待揭曉" />
+      <Notice status="primary" title="所有輪次已結束，等待揭曉" />
     );
   }
   return (
@@ -80,7 +75,7 @@ function OpenRound() {
           {open ? (
             <Button
               className="mt-2"
-              onPress={() => setKeptId(open.id)}
+              onClick={() => setKeptId(open.id)}
               size="sm"
             >
               前往第 {open.number} 輪
@@ -117,7 +112,7 @@ function GuessForm({ now, round }: { now: number; round: Round }) {
 
   return (
     <Section title={`第 ${round.number} 輪：誰是我的小天使？`}>
-      <p className="text-sm text-muted">
+      <p className="text-sm text-muted-foreground">
         {formatDateTime(round.endsAt)} 截止
         {isOpen ? `，還有 ${formatDuration(round.endsAt - now)}` : ""}
       </p>
@@ -136,46 +131,36 @@ function GuessForm({ now, round }: { now: number; round: Round }) {
           }
         }}
       >
-        <RadioGroup
-          isDisabled={!isOpen}
-          isRequired
+        <Field
+          disabled={!isOpen}
           name="target"
-          onChange={(value) => setTargetId(value as Id<"players">)}
-          value={targetId}
+          validate={(value) => (value ? null : "請選一個人")}
         >
-          <Label>我猜是</Label>
-          <div className="grid grid-cols-2 gap-2">
+          <span className={LABEL} id="target-label">
+            我猜是
+          </span>
+          <RadioGroup
+            aria-labelledby="target-label"
+            className="grid grid-cols-2 gap-2"
+            onValueChange={(value) => setTargetId(value as Id<"players">)}
+            value={targetId}
+          >
             {people.map(({ avatarUrl, block, displayName, id }) => (
-              <Radio
-                aria-label={
-                  block === null
-                    ? displayName
-                    : `${displayName}，${BLOCKS[block]}`
-                }
-                className="m-0 min-w-0"
-                isDisabled={block !== null}
-                key={id}
-                value={id}
-              >
-                <Radio.Content className="flex w-full min-w-0 flex-row items-center gap-2 border border-border bg-surface p-2 data-[selected=true]:border-accent data-[selected=true]:bg-accent-soft">
-                  <PersonAvatar name={displayName} size="sm" url={avatarUrl} />
-                  <span className="min-w-0 flex-1 wrap-anywhere">
-                    {displayName}
-                    {block === null ? null : (
-                      <Description className="block">
-                        {BLOCKS[block]}
-                      </Description>
-                    )}
-                  </span>
-                  <Radio.Control>
-                    <Radio.Indicator />
-                  </Radio.Control>
-                </Radio.Content>
-              </Radio>
+              <RadioCard disabled={block !== null} key={id} value={id}>
+                <PersonAvatar name={displayName} size="sm" url={avatarUrl} />
+                <span className="min-w-0 flex-1 wrap-anywhere">
+                  {displayName}
+                  {block === null ? null : (
+                    <span className="block text-sm text-muted-foreground">
+                      {BLOCKS[block]}
+                    </span>
+                  )}
+                </span>
+              </RadioCard>
             ))}
-          </div>
-          <FieldMessage missing="請選一個人" />
-        </RadioGroup>
+          </RadioGroup>
+          <FieldError />
+        </Field>
         <TextInput
           check={(text) => (parseReason(text) === null ? "至少 2 個字" : null)}
           hint="至少 2 個字"
@@ -189,7 +174,7 @@ function GuessForm({ now, round }: { now: number; round: Round }) {
           rows={4}
           value={reason}
         />
-        <Button isDisabled={!isOpen} isPending={isBusy} type="submit">
+        <Button disabled={!isOpen} isPending={isBusy} type="submit">
           {saved ? "更新猜測" : "送出猜測"}
         </Button>
       </Form>
@@ -219,12 +204,12 @@ function History() {
                       ? guess.target.displayName
                       : LEFT_NAME}
                   </p>
-                  <p className="text-sm whitespace-pre-line text-muted">
+                  <p className="text-sm whitespace-pre-line text-muted-foreground">
                     {guess.reason}
                   </p>
                 </>
               ) : (
-                <p className="text-sm text-muted">
+                <p className="text-sm text-muted-foreground">
                   {isOver ? "本輪未參與猜測" : "還沒猜"}
                 </p>
               )}

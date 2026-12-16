@@ -1,7 +1,7 @@
 // From asciicn, MIT (THIRD-PARTY-NOTICES.md), as published but for its imports.
 // @ts-nocheck -- written without `noUncheckedIndexedAccess`
 import { AsciiCanvas, type AsciiCanvasProps, type AsciiField } from "../../lib/ascii"
-import { cn } from "../../lib/cn"
+import { cn } from "cn"
 
 const fract = (v: number) => v - Math.floor(v)
 const smooth = (t: number) => t * t * (3 - 2 * t)

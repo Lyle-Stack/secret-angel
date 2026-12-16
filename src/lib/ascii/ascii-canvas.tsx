@@ -2,7 +2,7 @@
 // @ts-nocheck -- written without `noUncheckedIndexedAccess`
 import { useEffect, useEffectEvent, useImperativeHandle, useRef, type ComponentProps, type Ref } from "react"
 
-import { cn } from "../cn"
+import { cn } from "cn"
 
 import { resolveCharset, type CharsetName } from "./charsets"
 import {

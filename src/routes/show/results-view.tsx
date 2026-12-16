@@ -1,8 +1,8 @@
-import { Accordion, SearchField } from "@heroui/react";
 import { useState } from "react";
 
 import type { PublicResults, ResultRow } from "../../../shared/results";
 import { Nothing, Section } from "../../components/layout";
+import { Input } from "../../components/ui/input";
 import { nameOf } from "../../lib/people";
 import { DeedDetails, Portrait, PublicAvatar, Uncover } from "./parts";
 import { Verdict } from "./reveal-view";
@@ -16,11 +16,11 @@ export function ResultsView({ results }: { results: PublicResults }) {
     <div className="flex flex-col gap-4">
       <Podium isByVote={isByVote} rows={rows} />
       <Section title="積分表">
-        <Accordion allowsMultipleExpanded>
+        <div>
           {rows.map((row) => (
             <ScoreRow key={row.playerId} row={row} />
           ))}
-        </Accordion>
+        </div>
       </Section>
       <Section title="傳愛鏈">
         {chains.map((chain, index) => (
@@ -46,17 +46,14 @@ function Wall({ wall }: { wall: PublicResults["wall"] }) {
   return (
     <Section
       actions={
-        <SearchField
+        <Input
           aria-label="找人或任務"
-          onChange={setWanted}
+          className="w-60"
+          onValueChange={setWanted}
+          placeholder="找人或任務"
+          type="search"
           value={wanted}
-        >
-          <SearchField.Group>
-            <SearchField.SearchIcon />
-            <SearchField.Input className="w-40" placeholder="找人或任務" />
-            <SearchField.ClearButton />
-          </SearchField.Group>
-        </SearchField>
+        />
       }
       title="任務與冒險牆"
     >
@@ -64,7 +61,7 @@ function Wall({ wall }: { wall: PublicResults["wall"] }) {
       <ul className="grid items-start gap-2 sm:grid-cols-2">
         {shown.map((deed, index) => (
           <li key={index}>
-            <div className="flex flex-col gap-2 bg-surface-secondary p-4">
+            <div className="flex flex-col gap-2 bg-secondary p-4">
               <div className="flex items-center gap-2 font-medium">
                 <PublicAvatar person={deed.angel} size="sm" />
                 <span className="wrap-anywhere">
@@ -98,20 +95,22 @@ function Podium({
               key={playerId}
             >
               <span
-                className={`text-xl font-bold ${rank === 1 ? "text-accent" : ""}`}
+                className={`text-xl font-bold ${rank === 1 ? "text-primary" : ""}`}
               >
                 第 {rank} 名
               </span>
               <Portrait person={person} />
               <span className="text-xl font-bold tabular-nums">{total} 分</span>
-              <span className="text-center text-sm text-muted">
+              <span className="text-center text-sm text-muted-foreground">
                 被 {namedPeople} 人點名 {namedCount} 次
               </span>
             </li>
           ))}
       </ul>
       {isByVote ? (
-        <p className="text-center text-sm text-muted">經現場投票決出冠軍</p>
+        <p className="text-center text-sm text-muted-foreground">
+          經現場投票決出冠軍
+        </p>
       ) : null}
     </Section>
   );
@@ -119,82 +118,81 @@ function Podium({
 
 function ScoreRow({ row }: { row: ResultRow }) {
   return (
-    <Accordion.Item id={row.playerId}>
-      <Accordion.Heading>
-        <Accordion.Trigger className="gap-3">
-          <span className="w-6 text-end text-muted tabular-nums">
-            {row.rank}
-          </span>
-          <PublicAvatar person={row.person} size="sm" />
-          <span className="min-w-0 flex-1 text-start wrap-anywhere">
-            {nameOf(row.person)}
-          </span>
-          <span className="font-semibold tabular-nums">{row.total} 分</span>
-          <Accordion.Indicator className="ms-0" />
-        </Accordion.Trigger>
-      </Accordion.Heading>
-      <Accordion.Panel>
-        <Accordion.Body className="flex flex-col gap-4">
-          <dl className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-3">
-            <Fact
-              label="猜中"
-              value={`${row.correctCount} 次，+${row.correct}`}
-            />
-            <Fact
-              label="被認出"
-              value={`${row.recognisedCount} 次，+${row.recognised}`}
-            />
-            <Fact label="搶分" value={`${row.decoyCount} 次，+${row.decoy}`} />
-            <Fact
-              label="被點名"
-              value={`${row.namedPeople} 人，${row.namedCount} 次`}
-            />
-            <Fact label="真正的小天使" value={nameOf(row.angel)} />
-          </dl>
-          <div>
-            <p className="font-medium">誰猜了我</p>
-            {row.namedBy.length === 0 ? (
-              <p className="text-muted">沒有人</p>
-            ) : (
-              <ul>
-                {row.namedBy.map(({ person, rounds }, index) => (
-                  <li key={index}>
-                    {nameOf(person)}（第 {rounds.join("、")} 輪）
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-          <div>
-            <p className="font-medium">我猜了誰</p>
-            {row.guessed.length === 0 ? (
-              <p className="text-muted">沒有計分的猜測</p>
-            ) : (
-              <ul className="flex flex-col gap-2">
-                {row.guessed.map(({ isCorrect, reason, round, target }) => (
-                  <li key={round}>
-                    <p>
-                      第 {round} 輪：{nameOf(target)}{" "}
-                      <Verdict isCorrect={isCorrect} />
-                    </p>
-                    <div className="wrap-anywhere whitespace-pre-line text-muted">
-                      <Uncover covered={reason}>{(text) => text}</Uncover>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </Accordion.Body>
-      </Accordion.Panel>
-    </Accordion.Item>
+    <details className="group border-b border-border last:border-0">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 py-2 hover:bg-accent [&::-webkit-details-marker]:hidden">
+        <span className="w-6 text-end text-muted-foreground tabular-nums">
+          {row.rank}
+        </span>
+        <PublicAvatar person={row.person} size="sm" />
+        <span className="min-w-0 flex-1 text-start wrap-anywhere">
+          {nameOf(row.person)}
+        </span>
+        <span className="font-semibold tabular-nums">{row.total} 分</span>
+        <span aria-hidden className="w-[2ch] text-center text-primary">
+          <span className="group-open:hidden">+</span>
+          <span className="hidden group-open:inline">-</span>
+        </span>
+      </summary>
+      <div className="flex flex-col gap-4 pt-2 pb-5">
+        <dl className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-3">
+          <Fact
+            label="猜中"
+            value={`${row.correctCount} 次，+${row.correct}`}
+          />
+          <Fact
+            label="被認出"
+            value={`${row.recognisedCount} 次，+${row.recognised}`}
+          />
+          <Fact label="搶分" value={`${row.decoyCount} 次，+${row.decoy}`} />
+          <Fact
+            label="被點名"
+            value={`${row.namedPeople} 人，${row.namedCount} 次`}
+          />
+          <Fact label="真正的小天使" value={nameOf(row.angel)} />
+        </dl>
+        <div>
+          <p className="font-medium">誰猜了我</p>
+          {row.namedBy.length === 0 ? (
+            <p className="text-muted-foreground">沒有人</p>
+          ) : (
+            <ul>
+              {row.namedBy.map(({ person, rounds }, index) => (
+                <li key={index}>
+                  {nameOf(person)}（第 {rounds.join("、")} 輪）
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <div>
+          <p className="font-medium">我猜了誰</p>
+          {row.guessed.length === 0 ? (
+            <p className="text-muted-foreground">沒有計分的猜測</p>
+          ) : (
+            <ul className="flex flex-col gap-2">
+              {row.guessed.map(({ isCorrect, reason, round, target }) => (
+                <li key={round}>
+                  <p>
+                    第 {round} 輪：{nameOf(target)}{" "}
+                    <Verdict isCorrect={isCorrect} />
+                  </p>
+                  <div className="wrap-anywhere whitespace-pre-line text-muted-foreground">
+                    <Uncover covered={reason}>{(text) => text}</Uncover>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+    </details>
   );
 }
 
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-muted">{label}</dt>
+      <dt className="text-muted-foreground">{label}</dt>
       <dd className="font-medium wrap-anywhere">{value}</dd>
     </div>
   );

@@ -10,7 +10,7 @@ export function TopBar({
   title: ReactNode;
 }) {
   return (
-    <header className="sticky top-0 z-10 border-b border-border bg-surface">
+    <header className="sticky top-0 z-10 border-b border-border bg-card">
       <div className="mx-auto flex h-12 max-w-5xl items-center justify-between gap-3 px-4">
         <h1 className="min-w-0 truncate font-semibold">{title}</h1>
         {children ? (

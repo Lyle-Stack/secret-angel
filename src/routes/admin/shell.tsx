@@ -1,15 +1,14 @@
-import { ArrowLeft } from "@gravity-ui/icons";
-import { Button, Link } from "@heroui/react";
 import { useMutation, useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { useState } from "react";
-import { Outlet, useOutletContext, useParams } from "react-router";
+import { Link, Outlet, useOutletContext, useParams } from "react-router";
 
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { Loading } from "../../components/layout";
 import { PageTabs } from "../../components/nav";
 import { TopBar } from "../../components/top-bar";
+import { Button } from "../../components/ui/button";
 import { EventForm } from "./event-form";
 import { EventStatus } from "./event-status";
 
@@ -36,7 +35,7 @@ export function AnswersButton({
 }) {
   return (
     <Button
-      onPress={() => onChange(!isShown)}
+      onClick={() => onChange(!isShown)}
       size="sm"
       variant={isShown ? "secondary" : "outline"}
     >
@@ -80,8 +79,12 @@ export function EventArea({ token }: { token: string }) {
       <TopBar
         title={
           <span className="flex items-center gap-2">
-            <Link aria-label="活動總覽" href="/admin">
-              <ArrowLeft />
+            <Link
+              aria-label="活動總覽"
+              className="px-2 py-1 text-primary"
+              to="/admin"
+            >
+              {"<-"}
             </Link>
             <span className="truncate">{event.name}</span>
           </span>
@@ -89,7 +92,7 @@ export function EventArea({ token }: { token: string }) {
       >
         <EventStatus event={event} />
         {event.status === "finished" ? null : (
-          <Button onPress={() => setIsEditing(true)} size="sm" variant="ghost">
+          <Button onClick={() => setIsEditing(true)} size="sm" variant="ghost">
             編輯
           </Button>
         )}

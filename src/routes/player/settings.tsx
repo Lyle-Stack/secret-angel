@@ -1,4 +1,3 @@
-import { Button, Form, Input, Label, TextField } from "@heroui/react";
 import { useMutation } from "convex/react";
 import { useState } from "react";
 
@@ -10,6 +9,9 @@ import { Notice, Section } from "../../components/layout";
 import { LogoutButton } from "../../components/logout-button";
 import { PersonAvatar } from "../../components/person";
 import { TextInput } from "../../components/text-input";
+import { Button } from "../../components/ui/button";
+import { Field, FieldLabel, Form } from "../../components/ui/field";
+import { Input } from "../../components/ui/input";
 import { prepareAvatar } from "../../lib/image";
 import { useRun } from "../../lib/use-run";
 import { usePlayerPage } from "./shell";
@@ -32,12 +34,7 @@ export function SettingsPage() {
       {isEditable ? null : <Notice title="已經開始揭曉，名稱和頭像不能再改" />}
       <Section title="個人設定">
         <div className="flex items-center gap-4">
-          <PersonAvatar
-            className="size-24"
-            name={me.displayName}
-            size="lg"
-            url={me.avatarUrl}
-          />
+          <PersonAvatar name={me.displayName} size="lg" url={me.avatarUrl} />
           {isEditable ? (
             <div className="flex flex-wrap gap-2">
               <ImagePicker
@@ -47,12 +44,12 @@ export function SettingsPage() {
               />
               {me.avatarUrl === null ? null : (
                 <Button
-                  isDisabled={isBusy}
-                  onPress={() =>
+                  disabled={isBusy}
+                  onClick={() =>
                     run(() => setAvatar({ bytes: null, token }), "頭像已移除")
                   }
                   size="sm"
-                  variant="tertiary"
+                  variant="ghost"
                 >
                   移除頭像
                 </Button>
@@ -66,12 +63,12 @@ export function SettingsPage() {
             submitted.preventDefault();
             void run(() => saveDisplayName({ displayName, token }), "已儲存");
           }}
-          validationErrors={errors}
+          errors={errors}
         >
-          <TextField fullWidth isReadOnly value={me.name}>
-            <Label>真實姓名（由主辦人匯入，不可修改）</Label>
-            <Input />
-          </TextField>
+          <Field>
+            <FieldLabel>真實姓名（由主辦人匯入，不可修改）</FieldLabel>
+            <Input readOnly value={me.name} />
+          </Field>
           <TextInput
             hint="其他人會看到這個名稱"
             isDisabled={!isEditable}
@@ -84,7 +81,7 @@ export function SettingsPage() {
           />
           {isEditable ? (
             <Button
-              isDisabled={parsed === me.displayName}
+              disabled={parsed === me.displayName}
               isPending={isBusy}
               type="submit"
             >

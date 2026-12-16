@@ -1,7 +1,15 @@
-import { AlertDialog, Button } from "@heroui/react";
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 
-import { Frame } from "./frame";
+import {
+  AlertDialog,
+  AlertDialogClose,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "./ui/alert-dialog";
+import { Button } from "./ui/button";
+import { DialogFooter } from "./ui/dialog";
 
 /** Asks before doing something that cannot be taken back. */
 export function Confirm({
@@ -20,51 +28,37 @@ export function Confirm({
   onClose?: () => void;
   onConfirm: () => void;
   title: string;
-  /** A HeroUI button. */
-  trigger?: ReactNode;
+  /** A `Button`. */
+  trigger?: ReactElement;
 }) {
-  const overlay = onClose
+  const opened = onClose
     ? {
-        isOpen: true,
         onOpenChange: (isOpen: boolean) => {
           if (!isOpen) {
             onClose();
           }
         },
+        open: true,
       }
     : {};
-  const dialog = (
-    <AlertDialog.Backdrop {...overlay}>
-      <AlertDialog.Container>
-        <AlertDialog.Dialog className="sm:max-w-100">
-          <Frame className="text-accent" />
-          <AlertDialog.Header>
-            <AlertDialog.Icon status={isDanger ? "danger" : "accent"} />
-            <AlertDialog.Heading>{title}</AlertDialog.Heading>
-          </AlertDialog.Header>
-          <AlertDialog.Body>{children}</AlertDialog.Body>
-          <AlertDialog.Footer>
-            <Button slot="close" variant="tertiary">
-              取消
-            </Button>
-            <Button
-              onPress={onConfirm}
-              slot="close"
-              variant={isDanger ? "danger" : "primary"}
-            >
-              {action}
-            </Button>
-          </AlertDialog.Footer>
-        </AlertDialog.Dialog>
-      </AlertDialog.Container>
-    </AlertDialog.Backdrop>
-  );
-  return onClose ? (
-    dialog
-  ) : (
-    <AlertDialog>
-      {trigger}
-      {dialog}
+  return (
+    <AlertDialog {...opened}>
+      {trigger ? <AlertDialogTrigger render={trigger} /> : null}
+      <AlertDialogContent>
+        <AlertDialogTitle>{title}</AlertDialogTitle>
+        <AlertDialogDescription>{children}</AlertDialogDescription>
+        <DialogFooter>
+          <AlertDialogClose render={<Button variant="ghost" />}>
+            取消
+          </AlertDialogClose>
+          <AlertDialogClose
+            onClick={onConfirm}
+            render={<Button variant={isDanger ? "destructive" : "default"} />}
+          >
+            {action}
+          </AlertDialogClose>
+        </DialogFooter>
+      </AlertDialogContent>
     </AlertDialog>
   );
 }

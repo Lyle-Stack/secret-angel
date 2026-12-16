@@ -1,61 +1,57 @@
-/* Imports Tailwind as well. */
-@import "@heroui/styles/css";
+@import "tailwindcss";
 @import "@fontsource-variable/cascadia-mono";
 
 /*
  * The display of a machine. Everything is drawn from two hues, so a palette is
- * two lines: `--base` colours the surfaces, `--accent` what can be pressed.
- * Every level is clearly lighter than the one it lies on.
+ * two lines: `--base` colours the surfaces, `--primary` what can be pressed.
+ * Every level is clearly lighter than the one it lies on: background, card,
+ * secondary, accent.
+ *
+ * The names are shadcn/ui's, so its components and the copied ones fit in as
+ * they are. There `muted` and `accent` are surfaces, not colours of text.
  */
 :root {
-  --base: 250;
-  --accent: oklch(0.83 0.14 210);
-  --accent-foreground: oklch(0.2 0.07 250);
+  color-scheme: dark;
+
+  /* Green plays. */
+  --base: 160;
+  --primary: oklch(0.87 0.21 148);
+  --primary-foreground: oklch(0.2 0.06 160);
+  --destructive: oklch(0.7 0.2 20);
 
   --background: oklch(0.15 0.045 var(--base));
-  --surface: oklch(0.23 0.065 var(--base));
-  --surface-secondary: oklch(0.3 0.085 var(--base));
-  --surface-tertiary: oklch(0.38 0.11 var(--base));
-  --overlay: oklch(0.25 0.07 var(--base));
-  --foreground: oklch(0.95 0.015 var(--base));
-  --muted: oklch(0.76 0.05 var(--base));
-
-  --default: oklch(0.36 0.07 var(--base));
-  --default-foreground: var(--foreground);
-  --segment: var(--accent);
-  --segment-foreground: var(--accent-foreground);
-  --border: oklch(0.55 0.1 var(--base));
-  --separator: oklch(0.42 0.07 var(--base));
+  --card: oklch(0.23 0.065 var(--base));
+  --popover: oklch(0.25 0.07 var(--base));
+  --secondary: oklch(0.3 0.085 var(--base));
+  --muted: var(--secondary);
+  --accent: oklch(0.38 0.11 var(--base));
+  --field: oklch(0.12 0.035 var(--base));
   --backdrop: oklch(0.1 0.03 var(--base) / 75%);
 
-  --field-background: oklch(0.12 0.035 var(--base));
-  --field-foreground: var(--foreground);
-  --field-placeholder: oklch(0.64 0.05 var(--base));
-  --field-border: var(--border);
-  --field-border-width: 1px;
-
+  --foreground: oklch(0.95 0.015 var(--base));
+  --muted-foreground: oklch(0.76 0.05 var(--base));
+  --destructive-foreground: oklch(0.16 0.05 20);
   --success: oklch(0.82 0.18 150);
   --warning: oklch(0.86 0.16 90);
-  --danger: oklch(0.7 0.2 20);
-  --danger-foreground: oklch(0.16 0.05 20);
 
-  --radius: 0rem;
-  --field-radius: 0rem;
-  --surface-shadow: none;
-  --field-shadow: none;
+  /* Between rows, and around what is a box. */
+  --border: oklch(0.42 0.07 var(--base));
+  --input: oklch(0.55 0.1 var(--base));
+  --ring: var(--foreground);
 }
 
-[data-hud="green"] {
-  --base: 160;
-  --accent: oklch(0.87 0.21 148);
-  --accent-foreground: oklch(0.2 0.06 160);
+/* Blue sets up, red reveals. See `Hud`. */
+:root:has([data-hud="blue"]) {
+  --base: 250;
+  --primary: oklch(0.83 0.14 210);
+  --primary-foreground: oklch(0.2 0.07 250);
 }
 
-[data-hud="red"] {
+:root:has([data-hud="red"]) {
   --base: 15;
-  --accent: oklch(0.76 0.17 28);
-  --accent-foreground: oklch(0.19 0.06 15);
-  --danger: oklch(0.72 0.24 350);
+  --primary: oklch(0.76 0.17 28);
+  --primary-foreground: oklch(0.19 0.06 15);
+  --destructive: oklch(0.72 0.24 350);
 }
 
 @theme inline {
@@ -66,82 +62,55 @@
     "Microsoft JhengHei", monospace;
   --default-font-family: var(--font-mono);
 
-  /* What the copied components call our colours. */
-  --color-primary: var(--accent);
-  --color-muted-foreground: var(--muted);
-  --color-destructive: var(--danger);
-  --color-ring: var(--focus);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-field: var(--field);
+  --color-backdrop: var(--backdrop);
 }
 
 @layer base {
+  * {
+    border-color: var(--border);
+  }
+
   /* A space is as wide as a letter here, which is too much between Chinese. */
   body {
     word-spacing: -0.35ch;
   }
 }
 
-@layer components {
-  /* [ a button ], and [ a state ]. A toggle or an icon speaks for itself.
-     The second `content` keeps the brackets from being read aloud. */
-  .button:not(.button--icon-only)::before,
-  .chip::before {
+/* [ a button ], and [ a state ]. The second `content` keeps the brackets from
+   being read aloud. */
+@utility brackets {
+  &::before {
+    opacity: 0.6;
     content: "[";
     content: "[" / "";
   }
 
-  .button:not(.button--icon-only)::after,
-  .chip::after {
+  &::after {
+    opacity: 0.6;
     content: "]";
     content: "]" / "";
-  }
-
-  .button:not(.button--icon-only)::before,
-  .button:not(.button--icon-only)::after {
-    opacity: 0.6;
-  }
-
-  .chip {
-    background: none;
-    padding-inline: 0;
-  }
-
-  /* What floats, over what is drawn in the same colours. */
-  .toast,
-  .popover,
-  .select__popover,
-  .dropdown__popover,
-  .date-picker__popover {
-    border: 1px solid var(--accent);
-  }
-
-  /* The tab that is open: a lit key. */
-  .tabs__list-container {
-    border-bottom: 1px solid var(--border);
-    background: none;
-  }
-
-  .tabs__list {
-    padding: 0;
-  }
-
-  .alert {
-    border-inline-start: 0.5ch solid currentColor;
-  }
-
-  .alert--accent {
-    border-color: var(--accent);
-  }
-
-  .alert--danger {
-    border-color: var(--danger);
-  }
-
-  .alert--success {
-    border-color: var(--success);
-  }
-
-  .alert--warning {
-    border-color: var(--warning);
   }
 }
 
@@ -150,12 +119,19 @@
   --animate-appear: appear 0.5s ease-out both;
   --animate-resolve: resolve 0.9s steps(8, end) var(--resolve-delay, 0.5s) both;
   --animate-turn: turn 0.6s ease-in-out 1.2s backwards;
+  --animate-blink: blink 1s steps(2, jump-none) infinite;
   --animate-type: type 0.3s steps(8, end) 0.1s both;
 
   @keyframes appear {
     from {
       opacity: 0;
       transform: translateY(0.75rem) scale(0.98);
+    }
+  }
+
+  @keyframes blink {
+    to {
+      opacity: 0;
     }
   }
 

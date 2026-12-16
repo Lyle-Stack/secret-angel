@@ -1,9 +1,8 @@
-import { Modal } from "@heroui/react";
+import { cn } from "cn";
 import { useState } from "react";
 
 import { AsciiCanvas } from "../lib/ascii";
-import { cn } from "../lib/cn";
-import { Frame } from "./frame";
+import { Dialog, DialogBody, DialogContent, DialogTrigger } from "./ui/dialog";
 
 /** A picture that first appears in characters, then as it is. */
 export function Picture({
@@ -18,17 +17,21 @@ export function Picture({
   url: string;
 }) {
   const [image, setImage] = useState<HTMLImageElement | null>(null);
+  const [isPlain, setIsPlain] = useState(false);
   return (
     <span className={cn("relative block w-fit", className)}>
       <img
         alt={alt}
         className={cn("block max-w-full", imageClassName)}
-        // Its pixels are read to draw the characters.
-        crossOrigin="anonymous"
+        // Its pixels are read to draw the characters. Where that is refused,
+        // the picture is still shown.
+        crossOrigin={isPlain ? undefined : "anonymous"}
+        key={String(isPlain)}
+        onError={() => setIsPlain(true)}
         onLoad={(event) => setImage(event.currentTarget)}
         src={url}
       />
-      {image ? (
+      {image && !isPlain ? (
         <AsciiCanvas
           aria-hidden
           className="pointer-events-none absolute inset-0 animate-resolve bg-background motion-reduce:hidden"
@@ -55,29 +58,29 @@ export function Photo({
   url: string;
 }) {
   return (
-    <Modal>
-      <Modal.Trigger aria-label={`放大${alt}`} className="cursor-zoom-in">
+    <Dialog>
+      <DialogTrigger
+        aria-label={`放大${alt}`}
+        className="w-fit cursor-zoom-in outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
         {isThumbnail ? (
           <img alt={alt} className="size-12 object-cover" src={url} />
         ) : (
           <Picture alt={alt} imageClassName="max-h-80" url={url} />
         )}
-      </Modal.Trigger>
-      <Modal.Backdrop>
-        <Modal.Container size="cover">
-          <Modal.Dialog aria-label={alt}>
-            <Frame className="text-accent" />
-            <Modal.CloseTrigger />
-            <Modal.Body className="flex items-center justify-center">
-              <img
-                alt={alt}
-                className="max-h-full max-w-full object-contain"
-                src={url}
-              />
-            </Modal.Body>
-          </Modal.Dialog>
-        </Modal.Container>
-      </Modal.Backdrop>
-    </Modal>
+      </DialogTrigger>
+      <DialogContent
+        aria-label={alt}
+        className="w-fit max-w-[calc(100%-2rem)] pt-14"
+      >
+        <DialogBody className="flex items-center justify-center">
+          <img
+            alt={alt}
+            className="max-h-[calc(100dvh-9rem)] max-w-full object-contain"
+            src={url}
+          />
+        </DialogBody>
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -3,6 +3,8 @@ export const TIME_ZONE = "Asia/Taipei";
 
 export const HOUR_MS = 3_600_000;
 
+const TAIPEI_OFFSET_MS = 8 * HOUR_MS;
+
 /** Taipei is a whole number of hours from UTC, so its whole hours are UTC's. */
 export function isWholeHour(epoch: number): boolean {
   return Number.isInteger(epoch) && epoch % HOUR_MS === 0;
@@ -11,6 +13,25 @@ export function isWholeHour(epoch: number): boolean {
 /** The whole hour that `epoch` falls in. */
 export function hourOf(epoch: number): number {
   return Math.floor(epoch / HOUR_MS) * HOUR_MS;
+}
+
+/** Taipei's day, as `2026-12-18`, and its hour, 0 to 23. */
+export function dayAndHourOf(epoch: number): { day: string; hour: number } {
+  const there = new Date(epoch + TAIPEI_OFFSET_MS);
+  return {
+    day: there.toISOString().slice(0, 10),
+    hour: there.getUTCHours(),
+  };
+}
+
+/** The other way. `null` for a day that is not one, such as an empty field. */
+export function epochOf(day: string, hour: number): number | null {
+  const midnight = /^\d{4}-\d{2}-\d{2}$/u.test(day)
+    ? Date.parse(day)
+    : Number.NaN;
+  return Number.isNaN(midnight)
+    ? null
+    : midnight - TAIPEI_OFFSET_MS + hour * HOUR_MS;
 }
 
 let formatter: Intl.DateTimeFormat | undefined;

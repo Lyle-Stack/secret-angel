@@ -1,12 +1,3 @@
-import {
-  Button,
-  Chip,
-  Description,
-  Form,
-  Label,
-  TextArea,
-  TextField,
-} from "@heroui/react";
 import { useMutation } from "convex/react";
 import { useState } from "react";
 
@@ -14,6 +5,15 @@ import { api } from "../../../convex/_generated/api";
 import { parseRoster, rosterProblems } from "../../../shared/roster";
 import type { RosterProblem } from "../../../shared/roster";
 import { Notice, Section } from "../../components/layout";
+import { Badge } from "../../components/ui/badge";
+import { Button } from "../../components/ui/button";
+import {
+  Field,
+  FieldDescription,
+  FieldLabel,
+  Form,
+} from "../../components/ui/field";
+import { Textarea } from "../../components/ui/input";
 import { useRun } from "../../lib/use-run";
 import { useAdminPage } from "./shell";
 
@@ -72,26 +72,36 @@ export function ImportSection({ onImported }: { onImported: () => void }) {
           submit();
         }}
       >
-        <TextField fullWidth onChange={setText} value={text}>
-          <Label>每行一個人：「真實姓名」或「真實姓名, 顯示名稱」</Label>
-          <TextArea placeholder={"王大明\n李小美, 小美"} rows={5} />
-          <Description>主辦人也要玩的話，記得加上自己</Description>
-        </TextField>
+        <Field>
+          <FieldLabel>
+            每行一個人：「真實姓名」或「真實姓名, 顯示名稱」
+          </FieldLabel>
+          <Textarea
+            onValueChange={setText}
+            placeholder={"王大明\n李小美, 小美"}
+            rows={5}
+            value={text}
+          />
+          <FieldDescription>主辦人也要玩的話，記得加上自己</FieldDescription>
+        </Field>
         {rows.length > 0 ? (
-          <ul aria-label="預覽" className="flex flex-wrap gap-1">
+          <ul aria-label="預覽" className="flex flex-wrap gap-x-3 gap-y-1">
             {rows.map((row, index) => {
               const problem = problems.get(index);
               return (
                 // The same name may stand on two lines.
                 // oxlint-disable-next-line react/no-array-index-key, react-doctor/no-array-index-as-key
                 <li key={index}>
-                  <Chip color={problem ? "danger" : "default"} variant="soft">
+                  <Badge
+                    className="shrink wrap-anywhere whitespace-normal"
+                    variant={problem ? "destructive" : "default"}
+                  >
                     {row.name || "（空白）"}
                     {row.displayName === undefined
                       ? ""
                       : `（顯示為「${row.displayName}」）`}
                     {problem ? `：${PROBLEMS[problem]}` : ""}
-                  </Chip>
+                  </Badge>
                 </li>
               );
             })}
@@ -103,7 +113,7 @@ export function ImportSection({ onImported }: { onImported: () => void }) {
           </Notice>
         ) : null}
         <Button
-          isDisabled={rows.length === 0 || problems.size > 0}
+          disabled={rows.length === 0 || problems.size > 0}
           isPending={isBusy}
           type="submit"
         >

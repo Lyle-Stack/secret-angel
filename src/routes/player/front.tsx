@@ -1,6 +1,6 @@
-import { lazy, Suspense } from "react";
+import { lazy } from "react";
 
-import { Loading } from "../../components/layout";
+import { Hud } from "../../components/hud";
 import { HomePage } from "./home";
 import { usePlayerPage } from "./shell";
 
@@ -12,8 +12,8 @@ export function PlayerIndex() {
   return home.event.status === "active" ? (
     <HomePage />
   ) : (
-    <Suspense fallback={<Loading />}>
+    <Hud color="red">
       <Show eventId={home.event.id} meId={home.me.id} token={token} />
-    </Suspense>
+    </Hud>
   );
 }

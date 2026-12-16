@@ -1,4 +1,3 @@
-import { Button, Form, Input, Label, TextField } from "@heroui/react";
 import { useMutation, useQuery } from "convex/react";
 import { useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
@@ -10,6 +9,9 @@ import { CenteredCard, Loading } from "../../components/layout";
 import { LoginFailureNotice } from "../../components/login-failure";
 import type { LoginFailure } from "../../components/login-failure";
 import { PinInput } from "../../components/pin-input";
+import { Button } from "../../components/ui/button";
+import { Field, FieldLabel, Form } from "../../components/ui/field";
+import { Input } from "../../components/ui/input";
 import { storePlayer, useEventOfLink } from "../../lib/sessions";
 import { useRun } from "../../lib/use-run";
 
@@ -100,10 +102,15 @@ function LoginForm({ code, kind }: { code: string; kind: "event" | "player" }) {
       }}
     >
       {kind === "event" ? (
-        <TextField autoComplete="off" fullWidth onChange={setName} value={name}>
-          <Label>姓名</Label>
-          <Input placeholder="你的姓名或顯示名稱" />
-        </TextField>
+        <Field>
+          <FieldLabel>姓名</FieldLabel>
+          <Input
+            autoComplete="off"
+            onValueChange={setName}
+            placeholder="你的姓名或顯示名稱"
+            value={name}
+          />
+        </Field>
       ) : null}
       <PinInput
         isInvalid={failure?.result.reason === "wrong"}
@@ -119,8 +126,8 @@ function LoginForm({ code, kind }: { code: string; kind: "event" | "player" }) {
         />
       ) : null}
       <Button
-        fullWidth
-        isDisabled={!isReady || isWaiting}
+        className="w-full"
+        disabled={!isReady || isWaiting}
         isPending={isBusy}
         type="submit"
       >

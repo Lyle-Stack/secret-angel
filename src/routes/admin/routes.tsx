@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router";
 
 import { SessionBoundary } from "../../components/boundary";
+import { Hud } from "../../components/hud";
 import { storeAdmin, useAdminToken } from "../../lib/sessions";
 import { AccountsPage } from "./accounts";
 import { ContentPage } from "./content";
@@ -32,7 +33,14 @@ export default function AdminRoutes() {
           <Route element={<MissionsPage />} path="missions" />
           <Route element={<RoundsPage />} path="rounds" />
           <Route element={<ContentPage />} path="content" />
-          <Route element={<RevealPage />} path="reveal" />
+          <Route
+            element={
+              <Hud color="red">
+                <RevealPage />
+              </Hud>
+            }
+            path="reveal"
+          />
         </Route>
       </Routes>
     </SessionBoundary>

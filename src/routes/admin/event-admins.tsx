@@ -1,16 +1,10 @@
-import {
-  Checkbox,
-  CheckboxGroup,
-  Description,
-  Label,
-  Link,
-} from "@heroui/react";
 import { useMutation, useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { useState } from "react";
+import { Link } from "react-router";
 
 import { api } from "../../../convex/_generated/api";
-import type { Id } from "../../../convex/_generated/dataModel";
+import { CheckList } from "../../components/check-list";
 import { FormModal } from "../../components/form-modal";
 import { useRun } from "../../lib/use-run";
 import { useOverview } from "./overview";
@@ -67,29 +61,22 @@ function Choice({
       {helpers.length === 0 ? (
         <p>
           還沒有活動管理員。先到
-          <Link href="/admin/accounts">管理員</Link>
+          <Link className="text-primary underline" to="/admin/accounts">
+            管理員
+          </Link>
           頁新增，再回來指派。
         </p>
       ) : (
-        <CheckboxGroup
-          onChange={(next) => setAdminIds(next as Id<"admins">[])}
+        <CheckList
+          choices={helpers.map(({ id, isDisabled, name }) => ({
+            id,
+            text: isDisabled ? `${name}（已停用）` : name,
+          }))}
+          hint="看得到這場活動的全部內容，包含答案。最高管理員不用指派"
+          label="活動管理員"
+          onChange={setAdminIds}
           value={adminIds}
-        >
-          <Label>活動管理員</Label>
-          <Description>
-            看得到這場活動的全部內容，包含答案。最高管理員不用指派
-          </Description>
-          {helpers.map(({ id, isDisabled, name }) => (
-            <Checkbox key={id} value={id}>
-              <Checkbox.Content>
-                <Checkbox.Control>
-                  <Checkbox.Indicator />
-                </Checkbox.Control>
-                {isDisabled ? `${name}（已停用）` : name}
-              </Checkbox.Content>
-            </Checkbox>
-          ))}
-        </CheckboxGroup>
+        />
       )}
     </FormModal>
   );

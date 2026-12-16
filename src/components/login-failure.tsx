@@ -22,14 +22,14 @@ export function LoginFailureNotice({
   wrong: string;
 }) {
   if (failure.reason === "bad-link") {
-    return <Notice status="danger" title="這個連結無效" />;
+    return <Notice status="destructive" title="這個連結無效" />;
   }
   if (failure.reason === "closed") {
     return <Notice status="warning" title="活動已經關閉" />;
   }
   if (failure.reason === "wrong") {
     return (
-      <Notice status="danger" title={wrong}>
+      <Notice status="destructive" title={wrong}>
         還可以再試 {failure.remaining} 次
       </Notice>
     );

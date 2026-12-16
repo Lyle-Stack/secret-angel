@@ -1,4 +1,3 @@
-import { Button } from "@heroui/react";
 import { useMutation } from "convex/react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
@@ -12,6 +11,7 @@ import { ListTable } from "../../components/list-table";
 import type { Column } from "../../components/list-table";
 import { RowMenu } from "../../components/row-menu";
 import { TextInput } from "../../components/text-input";
+import { Button } from "../../components/ui/button";
 import { useRun } from "../../lib/use-run";
 import { EventAdmins } from "./event-admins";
 import { EventForm } from "./event-form";
@@ -85,7 +85,7 @@ export function EventsPage() {
     <Section
       actions={
         isSuper ? (
-          <Button onPress={() => setIsCreating(true)} size="sm">
+          <Button onClick={() => setIsCreating(true)} size="sm">
             建立活動
           </Button>
         ) : null

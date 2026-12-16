@@ -1,4 +1,3 @@
-import { Button, Chip } from "@heroui/react";
 import { useMutation } from "convex/react";
 import { useState } from "react";
 
@@ -13,9 +12,12 @@ import {
 import { Confirm } from "../../components/confirm";
 import { Notice } from "../../components/layout";
 import { ListTable } from "../../components/list-table";
-import type { Column, Drop } from "../../components/list-table";
+import type { Column } from "../../components/list-table";
 import { PersonAvatar } from "../../components/person";
 import { Pick } from "../../components/pick";
+import type { Drop } from "../../components/sortable-rows";
+import { Badge } from "../../components/ui/badge";
+import { Button } from "../../components/ui/button";
 import { useRun } from "../../lib/use-run";
 import { useAdminPage } from "./shell";
 import type { Answers, EventData } from "./shell";
@@ -158,11 +160,7 @@ export function PairingEditor({
     {
       cell: ({ chain, id }) => (
         <div className="flex flex-wrap gap-1">
-          {isLegal ? (
-            <Chip size="sm" variant="soft">
-              第 {chain} 圈
-            </Chip>
-          ) : null}
+          {isLegal ? <Badge>第 {chain} 圈</Badge> : null}
           {wards.has(id) ? null : <Problem text="沒有小主人" />}
           {withoutAngel.includes(id) ? <Problem text="沒人守護" /> : null}
           {mutual.some((pair) => pair.includes(id)) ? (
@@ -178,7 +176,7 @@ export function PairingEditor({
 
   return (
     <>
-      <p className="text-sm text-muted">
+      <p className="text-sm text-muted-foreground">
         每個人守護排在下面的那一位，一圈的最後一位守護第一位。
         {isEditable ? "拖拉左邊的把手可以換位置，也可以直接選小主人。" : ""}
       </p>
@@ -205,7 +203,7 @@ export function PairingEditor({
                 onConfirm={send}
                 title="已經有人猜過了"
                 trigger={
-                  <Button isDisabled={!isComplete} isPending={isBusy}>
+                  <Button disabled={!isComplete} isPending={isBusy}>
                     儲存
                   </Button>
                 }
@@ -214,14 +212,14 @@ export function PairingEditor({
               </Confirm>
             ) : (
               <Button
-                isDisabled={event.status === "active" && !isComplete}
+                disabled={event.status === "active" && !isComplete}
                 isPending={isBusy}
-                onPress={send}
+                onClick={send}
               >
                 儲存
               </Button>
             )}
-            <Button onPress={reset} variant="tertiary">
+            <Button onClick={reset} variant="ghost">
               放棄變更
             </Button>
           </div>
@@ -232,11 +230,7 @@ export function PairingEditor({
 }
 
 function Problem({ text }: { text: string }) {
-  return (
-    <Chip color="danger" size="sm" variant="soft">
-      {text}
-    </Chip>
-  );
+  return <Badge variant="destructive">{text}</Badge>;
 }
 
 function wardsOf(answers: Answers): Map<PlayerId, PlayerId> {

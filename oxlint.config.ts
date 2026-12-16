@@ -17,7 +17,7 @@ export default defineConfig({
     {
       files: ["src/**"],
       rules: {
-        // HeroUI ties a `Label` to the field around it.
+        // Base UI ties a label to the field around it.
         "jsx-a11y/label-has-associated-control": "off",
         // The page and the backend have different origins in development, and
         // a Convex client sends no cookie (docs/adr/0002).
@@ -25,6 +25,13 @@ export default defineConfig({
         // A ListTable column's `cell` is called as a function, so it is no
         // component and nothing remounts.
         "react/no-unstable-nested-components": "off",
+      },
+    },
+    {
+      files: ["src/components/ui/**"],
+      rules: {
+        // As shadcn/ui writes them: a component beside its variants.
+        "react-doctor/only-export-components": "off",
       },
     },
     {

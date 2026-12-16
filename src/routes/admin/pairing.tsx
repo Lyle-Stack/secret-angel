@@ -1,9 +1,10 @@
-import { Button, Chip } from "@heroui/react";
 import { useMutation } from "convex/react";
 
 import { api } from "../../../convex/_generated/api";
 import { Confirm } from "../../components/confirm";
 import { Loading, Nothing, Notice, Section } from "../../components/layout";
+import { Badge } from "../../components/ui/badge";
+import { Button } from "../../components/ui/button";
 import { useRun } from "../../lib/use-run";
 import { PairingEditor } from "./pairing-editor";
 import { useAdminPage, useAnswers } from "./shell";
@@ -52,8 +53,8 @@ function Summary() {
         event.status === "draft" ? (
           <>
             <Button
-              isDisabled={withoutWard === 0 || isBusy}
-              onPress={() =>
+              disabled={withoutWard === 0 || isBusy}
+              onClick={() =>
                 run(() => randomize({ ...call, mode: "fill" }), "配對完成")
               }
               size="sm"
@@ -61,10 +62,8 @@ function Summary() {
               隨機配對
             </Button>
             <Button
-              isDisabled={
-                withoutMission === 0 || missions.length === 0 || isBusy
-              }
-              onPress={() => run(() => deal(call), "發卡完成")}
+              disabled={withoutMission === 0 || missions.length === 0 || isBusy}
+              onClick={() => run(() => deal(call), "發卡完成")}
               size="sm"
             >
               隨機發卡
@@ -78,9 +77,9 @@ function Summary() {
               title="全部重抽配對？"
               trigger={
                 <Button
-                  isDisabled={players.length === 0 || isBusy}
+                  disabled={players.length === 0 || isBusy}
                   size="sm"
-                  variant="tertiary"
+                  variant="ghost"
                 >
                   全部重抽
                 </Button>
@@ -125,12 +124,11 @@ function Figure({
   value: number;
 }) {
   return (
-    <Chip
-      color={isProblem && value > 0 ? "danger" : "default"}
-      size="lg"
-      variant="soft"
+    <Badge
+      className="text-base"
+      variant={isProblem && value > 0 ? "destructive" : "default"}
     >
       {label} {value}
-    </Chip>
+    </Badge>
   );
 }

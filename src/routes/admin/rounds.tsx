@@ -1,4 +1,3 @@
-import { Button } from "@heroui/react";
 import { useMutation } from "convex/react";
 import { useState } from "react";
 
@@ -12,6 +11,7 @@ import type { Column } from "../../components/list-table";
 import { Pick } from "../../components/pick";
 import { RoundStatus } from "../../components/round-status";
 import { RowMenu } from "../../components/row-menu";
+import { Button } from "../../components/ui/button";
 import { useRun } from "../../lib/use-run";
 import { RoundForm } from "./round-form";
 import { useAdminPage } from "./shell";
@@ -120,7 +120,7 @@ export function RoundsPage() {
       <Section
         actions={
           isEditable && rounds.length < MAX_ROUNDS ? (
-            <Button onPress={() => setEdited("new")} size="sm">
+            <Button onClick={() => setEdited("new")} size="sm">
               新增輪次
             </Button>
           ) : null

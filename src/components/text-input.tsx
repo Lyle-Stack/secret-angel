@@ -1,13 +1,6 @@
-import {
-  Description,
-  FieldError,
-  Input,
-  Label,
-  TextArea,
-  TextField,
-} from "@heroui/react";
-
 import { countCharacters } from "../../shared/text";
+import { Field, FieldDescription, FieldError, FieldLabel } from "./ui/field";
+import { Input, Textarea } from "./ui/input";
 
 /** A text field that counts as the server counts, inside a `Form`. */
 export function TextInput({
@@ -39,57 +32,43 @@ export function TextInput({
   value: string;
 }) {
   const length = countCharacters(value.trim());
+  const input = { onValueChange: onChange, placeholder, value };
   return (
-    <TextField
-      fullWidth
-      isDisabled={isDisabled}
-      isRequired={isRequired}
+    <Field
+      disabled={isDisabled}
       name={name}
-      onChange={onChange}
       validate={(text) => {
-        const count = countCharacters(text.trim());
+        const typed = String(text ?? "");
+        const count = countCharacters(typed.trim());
         if (count > max) {
           return `最多 ${max} 個字`;
         }
         return isRequired && count === 0
           ? "請填寫這一欄"
-          : (check?.(text) ?? null);
+          : (check?.(typed) ?? null);
       }}
-      value={value}
     >
-      {({ isInvalid }) => (
-        <>
-          <Label>{label}</Label>
-          {rows === undefined ? (
-            <Input placeholder={placeholder} />
-          ) : (
-            <TextArea placeholder={placeholder} rows={rows} />
-          )}
-          {/* One line for both. A message that came and went would move the
-              button below away from under the finger. */}
-          <div className="flex items-start justify-between gap-4">
-            {isInvalid ? <FieldMessage /> : <Description>{hint}</Description>}
-            <span
-              className={`shrink-0 text-xs tabular-nums ${
-                length > max ? "text-danger" : "text-muted"
-              }`}
-            >
-              {length} / {max}
-            </span>
-          </div>
-        </>
+      <FieldLabel>{label}</FieldLabel>
+      {rows === undefined ? (
+        <Input {...input} />
+      ) : (
+        <Textarea {...input} rows={rows} />
       )}
-    </TextField>
-  );
-}
-
-/** Why a field is refused. An empty one in our words, not the browser's. */
-export function FieldMessage({ missing = "請填寫這一欄" }) {
-  return (
-    <FieldError>
-      {({ validationDetails, validationErrors }) =>
-        validationDetails.valueMissing ? missing : validationErrors.join("，")
-      }
-    </FieldError>
+      {/* One line for both. A message that came and went would move the
+          button below away from under the finger. */}
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <FieldDescription>{hint}</FieldDescription>
+          <FieldError />
+        </div>
+        <span
+          className={`shrink-0 text-sm tabular-nums ${
+            length > max ? "text-destructive" : "text-muted-foreground"
+          }`}
+        >
+          {length} / {max}
+        </span>
+      </div>
+    </Field>
   );
 }

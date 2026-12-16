@@ -2,7 +2,7 @@
 // @ts-nocheck -- written without `noUncheckedIndexedAccess`
 import { useEffect, useEffectEvent, useRef, useState, type ComponentProps } from "react"
 
-import { cn } from "../../lib/cn"
+import { cn } from "cn"
 
 export type AsciiDissolveProps = Omit<ComponentProps<"span">, "children"> & {
   text: string

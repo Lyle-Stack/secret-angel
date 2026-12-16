@@ -1,5 +1,5 @@
-import { toast } from "@heroui/react";
 import { useState } from "react";
+import { toast } from "sonner";
 
 import type { ErrorCode } from "../../shared/errors";
 import { codeOf, messageOf } from "./errors";
@@ -31,7 +31,7 @@ export function useRun(fields: Partial<Record<ErrorCode, string>> = {}) {
       if (field) {
         setErrors({ [field]: messageOf(error) });
       } else {
-        toast.danger(messageOf(error));
+        toast.error(messageOf(error));
       }
     }
     setIsBusy(false);

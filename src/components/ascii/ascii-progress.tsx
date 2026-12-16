@@ -2,7 +2,7 @@
 // @ts-nocheck -- written without `noUncheckedIndexedAccess`
 import type { ComponentProps } from "react"
 
-import { cn } from "../../lib/cn"
+import { cn } from "cn"
 
 const styles = {
   // Eighth blocks give eight steps of precision inside a single character.

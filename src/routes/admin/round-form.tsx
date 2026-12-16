@@ -1,4 +1,4 @@
-import { FieldError, Label, NumberField } from "@heroui/react";
+import { NumberField } from "@base-ui/react/number-field";
 import { useMutation } from "convex/react";
 import { useState } from "react";
 
@@ -10,6 +10,8 @@ import type { RoundPoints } from "../../../shared/rounds";
 import { HOUR_MS, hourOf } from "../../../shared/time";
 import { FormModal } from "../../components/form-modal";
 import { HourPicker } from "../../components/hour-picker";
+import { Field, FieldLabel } from "../../components/ui/field";
+import { Input } from "../../components/ui/input";
 import { useNow } from "../../lib/clock";
 import { useRun } from "../../lib/use-run";
 import { useAdminPage } from "./shell";
@@ -99,37 +101,38 @@ export function RoundForm({
         hint="台北時間，只能選整點"
         label="開始時間"
         onChange={setStartsAt}
-        value={startsAt}
+        initial={startsAt ?? now}
       />
       <HourPicker
         hint="這個整點起就不能再猜，下一輪可以從同一個整點開始"
         label="結束時間"
         onChange={setEndsAt}
         problem={timeProblem}
-        value={endsAt}
+        initial={endsAt ?? now}
       />
-      <div className="grid grid-cols-3 gap-2">
-        {POINTS.map(({ key: field, label }) => (
-          <NumberField
-            fullWidth
-            isInvalid={pointsProblem !== null}
-            isRequired
-            key={field}
-            maxValue={POINTS_MAX}
-            minValue={1}
-            onChange={(value) => setPoints({ ...points, [field]: value })}
-            step={1}
-            value={points[field]}
-          >
-            <Label>{label}</Label>
-            <NumberField.Group>
-              <NumberField.Input className="w-full" />
-            </NumberField.Group>
-            {field === "pointsRecognised" ? (
-              <FieldError>{pointsProblem}</FieldError>
-            ) : null}
-          </NumberField>
-        ))}
+      <div className="flex flex-col gap-1.5">
+        <div className="grid grid-cols-3 gap-2">
+          {POINTS.map(({ key: field, label }) => (
+            <Field invalid={pointsProblem !== null} key={field}>
+              <FieldLabel>{label}</FieldLabel>
+              <NumberField.Root
+                max={POINTS_MAX}
+                min={1}
+                onValueChange={(value) =>
+                  setPoints({ ...points, [field]: value ?? Number.NaN })
+                }
+                value={Number.isNaN(points[field]) ? null : points[field]}
+              >
+                <NumberField.Input render={<Input />} />
+              </NumberField.Root>
+            </Field>
+          ))}
+        </div>
+        {pointsProblem === null ? null : (
+          <p className="text-sm text-destructive" role="alert">
+            {pointsProblem}
+          </p>
+        )}
       </div>
     </FormModal>
   );

@@ -43,12 +43,12 @@ export function RevealView({
       <section
         aria-label="揭曉"
         aria-live="polite"
-        className={`relative flex min-h-80 min-w-0 flex-col bg-surface px-5 pt-8 pb-6 ${
+        className={`relative flex min-h-80 min-w-0 flex-col bg-card px-5 pt-8 pb-6 ${
           isProjected ? "min-h-0 text-xl" : ""
         }`}
       >
         <Frame
-          className="text-accent"
+          className="text-primary"
           title={
             <>
               <h2 className="inline font-bold">{titleOf(stage)}</h2>
@@ -121,12 +121,12 @@ function Announcement({ text, title }: { text: string; title: string }) {
   return (
     <div className="m-auto flex w-full max-w-md animate-appear flex-col items-center gap-4 text-center motion-reduce:animate-none">
       <AsciiText
-        className="text-accent"
+        className="text-primary"
         font='900 160px "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif'
         fontSize={7}
         text={title}
       />
-      <p className="text-muted">{text}</p>
+      <p className="text-muted-foreground">{text}</p>
     </div>
   );
 }
@@ -157,7 +157,7 @@ function GuessCard({
         <div className="animate-appear motion-reduce:animate-none">
           <Portrait person={guesser} />
         </div>
-        <div className="text-center font-bold text-accent">
+        <div className="text-center font-bold text-primary">
           猜
           <span
             aria-hidden
@@ -171,17 +171,17 @@ function GuessCard({
         </div>
       </div>
       <blockquote
-        className={`relative w-full animate-appear bg-surface-secondary px-6 py-5 wrap-anywhere whitespace-pre-line [animation-delay:0.35s] motion-reduce:animate-none ${
+        className={`relative w-full animate-appear bg-secondary px-6 py-5 wrap-anywhere whitespace-pre-line [animation-delay:0.35s] motion-reduce:animate-none ${
           isProjected && !isLong ? "text-2xl/relaxed" : "text-lg"
         }`}
       >
         <Frame />
         <Uncover covered={reason}>{(text) => `「${text}」`}</Uncover>
       </blockquote>
-      <p className="relative animate-appear bg-surface-tertiary px-7 py-4 text-center font-bold [animation-delay:0.5s] motion-reduce:animate-none">
-        <Frame className="text-accent" />
+      <p className="relative animate-appear bg-accent px-7 py-4 text-center font-bold [animation-delay:0.5s] motion-reduce:animate-none">
+        <Frame className="text-primary" />
         {nameOf(target)} 被點名！暫得{" "}
-        <span className="text-accent">+{points}</span>
+        <span className="text-primary">+{points}</span>
       </p>
     </div>
   );
@@ -219,7 +219,7 @@ function AllItems({
         const [title, detail] = linesOf(item);
         return (
           <li
-            className={`flex min-w-0 border-b border-separator ${
+            className={`flex min-w-0 border-b border-border ${
               isTall ? "flex-col justify-center gap-1" : "items-center gap-3"
             } ${isProjected ? "" : "py-3"}`}
             key={index}
@@ -232,7 +232,7 @@ function AllItems({
               {title}
             </p>
             <div
-              className={`text-muted ${
+              className={`text-muted-foreground ${
                 isProjected
                   ? "min-w-0 truncate *:truncate"
                   : "text-sm wrap-anywhere whitespace-pre-line"
@@ -257,7 +257,7 @@ function Name({
 }) {
   return (
     <span
-      className={`min-w-0 overflow-hidden text-ellipsis ${isAccent ? "text-accent" : ""}`}
+      className={`min-w-0 overflow-hidden text-ellipsis ${isAccent ? "text-primary" : ""}`}
     >
       {nameOf(person)}
     </span>
@@ -269,8 +269,9 @@ function linesOf(item: GuessItem | TruthItem): [ReactNode, ReactNode] {
     const { guesser, points, reason, target } = item;
     return [
       <>
-        <Name person={guesser} /> <span className="text-muted">猜</span>{" "}
-        <Name person={target} /> <span className="text-accent">+{points}</span>
+        <Name person={guesser} />{" "}
+        <span className="text-muted-foreground">猜</span>{" "}
+        <Name person={target} /> <span className="text-primary">+{points}</span>
       </>,
       <Uncover covered={reason} key="reason">
         {(text) => text}
@@ -281,7 +282,7 @@ function linesOf(item: GuessItem | TruthItem): [ReactNode, ReactNode] {
   return [
     <>
       <Name person={ward} />{" "}
-      <span className="shrink-0 text-muted">的小天使是</span>{" "}
+      <span className="shrink-0 text-muted-foreground">的小天使是</span>{" "}
       <Name isAccent person={angel} />
     </>,
     checks
@@ -305,22 +306,24 @@ function TruthCard({
     <div className="flex min-h-0 w-full flex-1 flex-col gap-4">
       <div className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
         <div className="flex min-w-0 items-center gap-3 max-sm:flex-col max-sm:text-center">
-          <PublicAvatar className="size-20" person={ward} />
+          <PublicAvatar className="size-20" person={ward} size="lg" />
           <span className="text-xl font-bold wrap-anywhere">
             {nameOf(ward)}
           </span>
         </div>
-        <span className="text-center text-base text-muted">的小天使是</span>
+        <span className="text-center text-base text-muted-foreground">
+          的小天使是
+        </span>
         <TurningCard>
           <PublicAvatar className="size-20" person={angel} />
-          <span className="text-xl font-bold wrap-anywhere text-accent">
+          <span className="text-xl font-bold wrap-anywhere text-primary">
             {nameOf(angel)}
           </span>
         </TurningCard>
       </div>
       <div className="flex min-h-0 flex-1 animate-appear flex-col gap-4 [--resolve-delay:2.4s] [animation-delay:1.8s] motion-reduce:animate-none">
         <ul
-          className={`grid shrink-0 gap-x-6 border-y border-separator py-2 ${
+          className={`grid shrink-0 gap-x-6 border-y border-border py-2 ${
             isProjected ? "text-lg" : "gap-y-2"
           } ${isProjected && checks.length > 2 ? "grid-cols-2" : ""}`}
         >
@@ -348,19 +351,17 @@ function TurningCard({ children }: { children: ReactNode }) {
       <div className="relative min-h-32 rotate-y-180 animate-turn transform-3d motion-reduce:animate-none">
         <div
           aria-hidden
-          className="absolute inset-0 flex items-center justify-center overflow-hidden bg-surface-tertiary text-accent backface-hidden"
+          className="absolute inset-0 flex items-center justify-center overflow-hidden bg-accent text-primary backface-hidden"
         >
           <AsciiSkeleton
             className="absolute inset-0 opacity-60"
             lines={9}
             variant="block"
           />
-          <span className="relative bg-surface-tertiary px-3 text-4xl font-bold">
-            ?
-          </span>
+          <span className="relative bg-accent px-3 text-4xl font-bold">?</span>
         </div>
-        <div className="relative flex min-h-32 rotate-y-180 items-center gap-3 bg-surface-tertiary p-4 backface-hidden max-sm:flex-col max-sm:text-center">
-          <Frame className="text-accent" />
+        <div className="relative flex min-h-32 rotate-y-180 items-center gap-3 bg-accent p-4 backface-hidden max-sm:flex-col max-sm:text-center">
+          <Frame className="text-primary" />
           {children}
         </div>
       </div>
@@ -381,7 +382,9 @@ function CheckLine({
 }) {
   if (!check) {
     return (
-      <span className="text-muted">第 {round} 輪：這一輪沒有計分的猜測</span>
+      <span className="text-muted-foreground">
+        第 {round} 輪：這一輪沒有計分的猜測
+      </span>
     );
   }
   const { isCorrect, pointsCorrect, pointsDecoy, pointsRecognised, target } =
@@ -405,7 +408,9 @@ function CheckLine({
 
 export function Verdict({ isCorrect }: { isCorrect: boolean }) {
   return (
-    <span className={isCorrect ? "font-bold text-success" : "text-muted"}>
+    <span
+      className={isCorrect ? "font-bold text-success" : "text-muted-foreground"}
+    >
       {isCorrect ? "[猜中！]" : "[猜錯]"}
     </span>
   );

@@ -3,7 +3,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react"
 
 import { AsciiCanvas, type AsciiCanvasProps } from "../../lib/ascii"
-import { cn } from "../../lib/cn"
+import { cn } from "cn"
 
 export type AsciiScrollRevealProps = Omit<AsciiCanvasProps, "source" | "fontSize" | "onProgress"> & {
   src: string

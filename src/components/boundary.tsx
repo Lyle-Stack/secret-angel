@@ -1,9 +1,9 @@
-import { Button } from "@heroui/react";
 import { Component } from "react";
 import type { ReactNode } from "react";
 
 import { codeOf, messageOf } from "../lib/errors";
 import { CenteredCard } from "./layout";
+import { Button } from "./ui/button";
 
 interface Props {
   children: ReactNode;
@@ -37,7 +37,7 @@ export class SessionBoundary extends Component<Props, { error: unknown }> {
       this.props.children
     ) : (
       <CenteredCard title={messageOf(error)}>
-        <Button onPress={() => window.location.reload()}>重新載入</Button>
+        <Button onClick={() => window.location.reload()}>重新載入</Button>
       </CenteredCard>
     );
   }

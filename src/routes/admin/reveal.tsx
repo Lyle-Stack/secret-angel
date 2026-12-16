@@ -1,8 +1,7 @@
-import { Button, buttonVariants, Link } from "@heroui/react";
 import { useMutation, useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { useState } from "react";
-import { Link as RouterLink } from "react-router";
+import { Link } from "react-router";
 
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
@@ -15,6 +14,7 @@ import { Loading, Notice, Section } from "../../components/layout";
 import { ListTable } from "../../components/list-table";
 import type { Column } from "../../components/list-table";
 import { RoundStatus } from "../../components/round-status";
+import { Button, buttonVariants } from "../../components/ui/button";
 import { formatDuration, useNow } from "../../lib/clock";
 import { nameOf } from "../../lib/people";
 import { useRun } from "../../lib/use-run";
@@ -42,14 +42,14 @@ export function RevealPage() {
 function ProjectorLink() {
   const { key } = useAdminPage();
   return (
-    <RouterLink
+    <Link
       className={buttonVariants({ size: "sm", variant: "outline" })}
       rel="noreferrer"
       target="_blank"
       to={`/stage/${key.eventId}`}
     >
       開啟投影頁
-    </RouterLink>
+    </Link>
   );
 }
 
@@ -90,7 +90,12 @@ function Preparation() {
             <ul className="list-disc ps-5">
               <li>
                 有沒有要隱藏的猜測理由或冒險紀錄：
-                <Link href={`/admin/${key.eventId}/content`}>內容審查</Link>
+                <Link
+                  className="text-primary underline"
+                  to={`/admin/${key.eventId}/content`}
+                >
+                  內容審查
+                </Link>
               </li>
               <li>
                 已離開的人：
@@ -117,7 +122,7 @@ function Preparation() {
             </div>
           </>
         ) : (
-          <Notice status="accent" title="最後一輪還沒結束">
+          <Notice status="primary" title="最後一輪還沒結束">
             {formatDateTime(endsAt)} 結束，還有 {formatDuration(endsAt - now)}
           </Notice>
         )}
@@ -143,7 +148,7 @@ function Running() {
       {view.reveal ? (
         <>
           <Controls reveal={view.reveal} />
-          <p className="text-sm text-muted">大家現在看到的畫面：</p>
+          <p className="text-sm text-muted-foreground">大家現在看到的畫面：</p>
           <RevealView reveal={view.reveal} />
         </>
       ) : null}
@@ -164,7 +169,7 @@ function Closing() {
           {data.event.isClosed ? (
             <Button
               isPending={isBusy}
-              onPress={() =>
+              onClick={() =>
                 run(() => setClosed({ ...key, isClosed: false }), "已重新開放")
               }
               size="sm"
@@ -180,7 +185,7 @@ function Closing() {
               }
               title="關閉活動？"
               trigger={
-                <Button isPending={isBusy} size="sm" variant="danger">
+                <Button isPending={isBusy} size="sm" variant="destructive">
                   關閉活動
                 </Button>
               }
@@ -232,7 +237,7 @@ function Controls({ reveal }: { reveal: PublicReveal }) {
               onConfirm={() => run(() => cancel(key), "已返回進行中")}
               title="返回進行中？"
               trigger={
-                <Button isDisabled={isBusy} size="sm" variant="tertiary">
+                <Button disabled={isBusy} size="sm" variant="ghost">
                   返回
                 </Button>
               }
@@ -260,23 +265,23 @@ function Controls({ reveal }: { reveal: PublicReveal }) {
       <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
         <Button
           className="col-span-2"
-          isDisabled={isDone || isBusy}
-          onPress={() => press("next")}
+          disabled={isDone || isBusy}
+          onClick={() => press("next")}
           size="lg"
         >
           揭曉下一筆
         </Button>
         <Button
-          isDisabled={isAtStart || isBusy}
-          onPress={() => press("back")}
+          disabled={isAtStart || isBusy}
+          onClick={() => press("back")}
           size="lg"
-          variant="tertiary"
+          variant="ghost"
         >
           回到上一筆
         </Button>
         <Button
-          isDisabled={isDone || isBusy}
-          onPress={() => press("all")}
+          disabled={isDone || isBusy}
+          onClick={() => press("all")}
           size="lg"
           variant="secondary"
         >
@@ -285,10 +290,10 @@ function Controls({ reveal }: { reveal: PublicReveal }) {
         {isSummary ? null : (
           <Button
             className="col-span-2"
-            isDisabled={!isDone || isBusy}
-            onPress={() => press("stage")}
+            disabled={!isDone || isBusy}
+            onClick={() => press("stage")}
             size="lg"
-            variant={isDone ? "primary" : "outline"}
+            variant={isDone ? "default" : "outline"}
           >
             進入下一階段
           </Button>
@@ -310,21 +315,21 @@ function Preview() {
   return (
     <div className="flex flex-col items-start gap-2">
       <Button
-        onPress={() => setIsShown(!isShown)}
+        onClick={() => setIsShown(!isShown)}
         size="sm"
         variant={isShown ? "secondary" : "outline"}
       >
         {isShown ? "隱藏下一筆" : "預覽下一筆（會暴雷）"}
       </Button>
       {isShown && next === null ? (
-        <p className="text-muted">這個階段已經全部揭曉</p>
+        <p className="text-muted-foreground">這個階段已經全部揭曉</p>
       ) : null}
       {isShown && next?.kind === "guess" ? (
         <div>
           <p>
             {nameOf(next.guesser)} 猜 {nameOf(next.target)}
           </p>
-          <div className="text-sm whitespace-pre-line text-muted">
+          <div className="text-sm whitespace-pre-line text-muted-foreground">
             <Uncover covered={next.reason}>{(text) => text}</Uncover>
           </div>
         </div>
@@ -370,8 +375,8 @@ function Publish({
         const isChampion = playerId === championId;
         return (
           <Button
-            isDisabled={isBusy}
-            onPress={() =>
+            disabled={isBusy}
+            onClick={() =>
               run(() =>
                 setChampion({
                   ...key,
@@ -380,7 +385,7 @@ function Publish({
               )
             }
             size="sm"
-            variant={isChampion ? "primary" : "outline"}
+            variant={isChampion ? "default" : "outline"}
           >
             {isChampion ? "總冠軍（按一下取消）" : "指定為總冠軍"}
           </Button>

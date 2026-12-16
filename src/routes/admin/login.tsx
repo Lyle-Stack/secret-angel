@@ -1,4 +1,3 @@
-import { Button, Form, Input, Label, TextField } from "@heroui/react";
 import { useMutation } from "convex/react";
 import { useState } from "react";
 
@@ -7,6 +6,9 @@ import { PIN_LENGTH } from "../../../shared/limits";
 import { CenteredCard } from "../../components/layout";
 import { LoginFailureNotice } from "../../components/login-failure";
 import type { LoginFailure } from "../../components/login-failure";
+import { Button } from "../../components/ui/button";
+import { Field, FieldLabel, Form } from "../../components/ui/field";
+import { Input } from "../../components/ui/input";
 import { storeAdmin } from "../../lib/sessions";
 import { useRun } from "../../lib/use-run";
 
@@ -43,22 +45,21 @@ export function AdminLogin() {
           });
         }}
       >
-        <TextField autoComplete="off" fullWidth onChange={setName} value={name}>
-          <Label>名稱</Label>
-          <Input />
-        </TextField>
-        <TextField
-          autoComplete="off"
-          fullWidth
-          inputMode="numeric"
-          maxLength={PIN_LENGTH}
-          onChange={setPin}
-          type="password"
-          value={pin}
-        >
-          <Label>4 碼密碼</Label>
-          <Input />
-        </TextField>
+        <Field>
+          <FieldLabel>名稱</FieldLabel>
+          <Input autoComplete="off" onValueChange={setName} value={name} />
+        </Field>
+        <Field>
+          <FieldLabel>4 碼密碼</FieldLabel>
+          <Input
+            autoComplete="off"
+            inputMode="numeric"
+            maxLength={PIN_LENGTH}
+            onValueChange={setPin}
+            type="password"
+            value={pin}
+          />
+        </Field>
         {failure ? (
           <LoginFailureNotice
             failure={failure.result}
@@ -68,8 +69,8 @@ export function AdminLogin() {
           />
         ) : null}
         <Button
-          fullWidth
-          isDisabled={!isReady || isWaiting}
+          className="w-full"
+          disabled={!isReady || isWaiting}
           isPending={isBusy}
           type="submit"
         >

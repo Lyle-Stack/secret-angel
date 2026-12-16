@@ -1,9 +1,11 @@
-import { cn } from "../lib/cn";
+import { cn } from "cn";
+
 import { hashString, identicon } from "./ascii/ascii-avatar";
+import { Picture } from "./photo";
 
 export const LEFT_NAME = "已離開的夥伴";
 
-const SIZES = { lg: "size-12", md: "size-10", sm: "size-8" } as const;
+const SIZES = { lg: "size-24", md: "size-10", sm: "size-8" } as const;
 
 /** Fewer blocks than this is no face. */
 const MIN_BLOCKS = 9;
@@ -31,6 +33,16 @@ export function PersonAvatar({
   url: string | null;
 }) {
   const box = cn("shrink-0 bg-field", SIZES[size], className);
+  if (url !== null && size === "lg") {
+    return (
+      <Picture
+        alt=""
+        className={box}
+        imageClassName="size-full object-cover"
+        url={url}
+      />
+    );
+  }
   if (url !== null) {
     return <img alt="" className={cn(box, "object-cover")} src={url} />;
   }
@@ -38,7 +50,10 @@ export function PersonAvatar({
     return (
       <span
         aria-hidden
-        className={cn(box, "flex items-center justify-center text-muted")}
+        className={cn(
+          box,
+          "flex items-center justify-center text-muted-foreground"
+        )}
       >
         ?
       </span>

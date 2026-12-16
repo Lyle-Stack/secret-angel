@@ -2,7 +2,7 @@
 // @ts-nocheck -- written without `noUncheckedIndexedAccess`
 import { useSyncExternalStore, type ComponentProps } from "react"
 
-import { cn } from "../../lib/cn"
+import { cn } from "cn"
 
 const shades = "░▒▓"
 // Wave crests repeat every PERIOD glyphs, so even a narrow skeleton sees one pass by regularly.

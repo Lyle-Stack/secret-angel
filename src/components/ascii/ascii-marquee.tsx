@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react"
 
 import { AsciiCanvas, type AsciiCanvasProps } from "../../lib/ascii"
-import { cn } from "../../lib/cn"
+import { cn } from "cn"
 
 type WordStyle = Pick<AsciiCanvasProps, "charset" | "fontSize" | "color" | "dither" | "opacity"> & {
   /** CSS font used to rasterise each word before it is filled with glyphs. */

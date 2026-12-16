@@ -2,7 +2,7 @@
 // @ts-nocheck -- written without `noUncheckedIndexedAccess`
 import { useEffect, useState, type ComponentProps } from "react"
 
-import { cn } from "../../lib/cn"
+import { cn } from "cn"
 
 export const spinners = {
   braille: { frames: "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏", interval: 80 },

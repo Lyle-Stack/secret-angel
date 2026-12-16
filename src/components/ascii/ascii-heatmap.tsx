@@ -3,7 +3,7 @@
 import { motion, useInView, useReducedMotion } from "motion/react"
 import { useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent } from "react"
 
-import { cn } from "../../lib/cn"
+import { cn } from "cn"
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]

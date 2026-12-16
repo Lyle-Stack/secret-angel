@@ -2,7 +2,7 @@
 // @ts-nocheck -- written without `noUncheckedIndexedAccess`
 import type { ComponentProps } from "react"
 
-import { cn } from "../../lib/cn"
+import { cn } from "cn"
 
 /** FNV-1a, 32-bit. Stable across runtimes, so server and client draw the same face. */
 export function hashString(s: string) {

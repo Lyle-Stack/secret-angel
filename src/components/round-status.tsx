@@ -1,8 +1,7 @@
-import { Chip } from "@heroui/react";
-
 import { roundPhase } from "../../shared/rounds";
 import type { RoundTime } from "../../shared/rounds";
 import { useNow } from "../lib/clock";
+import { Badge } from "./ui/badge";
 
 const PHASES = {
   closed: { color: "default", text: "已截止" },
@@ -13,9 +12,5 @@ const PHASES = {
 export function RoundStatus({ round }: { round: RoundTime }) {
   const now = useNow();
   const { color, text } = PHASES[roundPhase(round, now)];
-  return (
-    <Chip color={color} size="sm" variant="soft">
-      {text}
-    </Chip>
-  );
+  return <Badge variant={color}>{text}</Badge>;
 }

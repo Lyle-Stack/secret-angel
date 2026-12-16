@@ -1,9 +1,9 @@
-import { Button, toast } from "@heroui/react";
-import { useState } from "react";
-import { FileTrigger } from "react-aria-components";
+import { useRef, useState } from "react";
+import { toast } from "sonner";
 
 import { messageOf } from "../lib/errors";
 import { ImageError } from "../lib/image";
+import { Button } from "./ui/button";
 
 const IMAGE_ERRORS = {
   "cannot-read": "無法讀取這張圖片，請換一張",
@@ -20,6 +20,7 @@ export function ImagePicker({
   onSend: (bytes: ArrayBuffer) => Promise<unknown>;
   prepare: (file: File) => Promise<ArrayBuffer>;
 }) {
+  const input = useRef<HTMLInputElement>(null);
   const [step, setStep] = useState<"preparing" | "sending" | null>(null);
 
   async function send(file: File) {
@@ -30,7 +31,7 @@ export function ImagePicker({
       await onSend(bytes);
       toast.success("圖片已更新");
     } catch (error) {
-      toast.danger(
+      toast.error(
         error instanceof ImageError
           ? IMAGE_ERRORS[error.reason]
           : messageOf(error)
@@ -40,20 +41,32 @@ export function ImagePicker({
   }
 
   return (
-    <FileTrigger
-      acceptedFileTypes={["image/*"]}
-      onSelect={(files) => {
-        const file = files?.item(0);
-        if (file) {
-          void send(file);
-        }
-      }}
-    >
-      <Button isDisabled={step !== null} size="sm" variant="secondary">
+    <>
+      <input
+        accept="image/*"
+        aria-label={label}
+        hidden
+        onChange={(event) => {
+          const [file] = event.target.files ?? [];
+          // Else the same picture could not be chosen a second time.
+          event.target.value = "";
+          if (file) {
+            void send(file);
+          }
+        }}
+        ref={input}
+        type="file"
+      />
+      <Button
+        isPending={step !== null}
+        onClick={() => input.current?.click()}
+        size="sm"
+        variant="secondary"
+      >
         {step === null
           ? label
           : { preparing: "處理中…", sending: "上傳中…" }[step]}
       </Button>
-    </FileTrigger>
+    </>
   );
 }

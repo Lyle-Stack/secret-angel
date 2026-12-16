@@ -1,4 +1,3 @@
-import { Button } from "@heroui/react";
 import { useMutation } from "convex/react";
 import { useState } from "react";
 
@@ -14,6 +13,7 @@ import { PersonAvatar } from "../../components/person";
 import { RowMenu } from "../../components/row-menu";
 import { TextInput } from "../../components/text-input";
 import { Toggle } from "../../components/toggle";
+import { Button } from "../../components/ui/button";
 import { copy } from "../../lib/copy";
 import { allInvitesText, inviteText } from "../../lib/invites";
 import type { Invite } from "../../lib/invites";
@@ -49,7 +49,7 @@ export function PlayersPage() {
         actions={
           <>
             <Button
-              onPress={() =>
+              onClick={() =>
                 copy(`${window.location.origin}/e/${event.code}`, "活動連結")
               }
               size="sm"
@@ -59,9 +59,9 @@ export function PlayersPage() {
             </Button>
             {invites === null ? (
               <Button
-                isDisabled={players.length === 0}
+                disabled={players.length === 0}
                 isPending={isBusy}
-                onPress={() => run(load)}
+                onClick={() => run(load)}
                 size="sm"
                 variant="outline"
               >
@@ -70,7 +70,7 @@ export function PlayersPage() {
             ) : (
               <>
                 <Button
-                  onPress={() =>
+                  onClick={() =>
                     copy(
                       allInvitesText(event.name, [...invites.values()]),
                       "全員文案"
@@ -82,7 +82,7 @@ export function PlayersPage() {
                   複製全員文案
                 </Button>
                 <Button
-                  onPress={() => setInvites(null)}
+                  onClick={() => setInvites(null)}
                   size="sm"
                   variant="outline"
                 >
@@ -135,7 +135,9 @@ function Roster({
           <div>
             <p className="font-medium">{name}</p>
             {displayName === null || displayName === name ? null : (
-              <p className="text-xs text-muted">顯示為「{displayName}」</p>
+              <p className="text-xs text-muted-foreground">
+                顯示為「{displayName}」
+              </p>
             )}
           </div>
         </div>
@@ -161,7 +163,6 @@ function Roster({
           {
             cell: (player) => (
               <Toggle
-                isBare
                 isDisabled={
                   isBusy ||
                   (!isActive && player.hasLeft && !player.countsInScore)
@@ -179,13 +180,12 @@ function Roster({
               player.hasLeft ? (
                 <div className="flex items-center gap-2">
                   <Toggle
-                    isBare
                     isDisabled={isBusy || !isActive}
                     isSelected={player.countsInScore}
                     label={`${player.name} 納入計分`}
                     onChange={(counts) => change(player, true, counts)}
                   />
-                  <span className="text-xs text-muted">
+                  <span className="text-xs text-muted-foreground">
                     {player.countsInScore
                       ? `關掉的話，有 ${player.relatedGuesses ?? 0} 筆猜測會不計分`
                       : `有 ${player.relatedGuesses ?? 0} 筆猜測不計分`}
@@ -248,7 +248,7 @@ function inviteColumn(eventName: string, invites: Invites): Column<Player> {
         <div className="flex items-center gap-2">
           <span className="tabular-nums">{invite.pin}</span>
           <Button
-            onPress={() =>
+            onClick={() =>
               copy(inviteText(eventName, invite), `${name} 的文案`)
             }
             size="sm"

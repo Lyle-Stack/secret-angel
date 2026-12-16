@@ -3,7 +3,7 @@
 import { motion, useInView, useReducedMotion } from "motion/react"
 import { useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent } from "react"
 
-import { cn } from "../../lib/cn"
+import { cn } from "cn"
 
 const COLORS = ["text-primary", "text-amber-500", "text-sky-500", "text-destructive"]
 const EASE_OUT = [0.23, 1, 0.32, 1] as const

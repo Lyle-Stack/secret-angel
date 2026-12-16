@@ -1,7 +1,8 @@
-import { InputOTP, Label, REGEXP_ONLY_DIGITS } from "@heroui/react";
 import { useId } from "react";
 
 import { PIN_LENGTH } from "../../shared/limits";
+import { LABEL } from "./ui/field";
+import { InputOTP, InputOTPSlot } from "./ui/input-otp";
 
 export function PinInput({
   isInvalid,
@@ -14,23 +15,23 @@ export function PinInput({
 }) {
   const id = useId();
   return (
-    <div className="flex flex-col gap-1">
-      <Label htmlFor={id}>4 碼密碼</Label>
+    <div className="flex flex-col gap-1.5">
+      <label className={LABEL} htmlFor={id}>
+        4 碼密碼
+      </label>
       <InputOTP
+        aria-invalid={isInvalid}
         autoComplete="off"
         id={id}
-        isInvalid={isInvalid}
+        inputMode="numeric"
         maxLength={PIN_LENGTH}
         onChange={onChange}
-        pattern={REGEXP_ONLY_DIGITS}
+        pattern="^\d+$"
         value={value}
       >
-        <InputOTP.Group>
-          <InputOTP.Slot index={0} />
-          <InputOTP.Slot index={1} />
-          <InputOTP.Slot index={2} />
-          <InputOTP.Slot index={3} />
-        </InputOTP.Group>
+        {Array.from({ length: PIN_LENGTH }, (_, index) => (
+          <InputOTPSlot index={index} isInvalid={isInvalid} key={index} />
+        ))}
       </InputOTP>
     </div>
   );

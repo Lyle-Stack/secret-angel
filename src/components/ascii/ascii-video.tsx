@@ -3,7 +3,7 @@
 import { useEffect, useEffectEvent, useState } from "react"
 
 import { AsciiCanvas, type AsciiCanvasProps } from "../../lib/ascii"
-import { cn } from "../../lib/cn"
+import { cn } from "cn"
 
 export type AsciiVideoProps = Omit<AsciiCanvasProps, "source" | "mirror"> & {
   /** A video URL, a MediaStream, or "webcam" to ask for the user's camera. */

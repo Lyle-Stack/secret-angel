@@ -1,4 +1,3 @@
-import { Button, buttonVariants, Form } from "@heroui/react";
 import { useMutation } from "convex/react";
 import { useState } from "react";
 import { Link } from "react-router";
@@ -13,6 +12,8 @@ import { LEFT_NAME, PersonAvatar } from "../../components/person";
 import { Photo } from "../../components/photo";
 import { RoundStatus } from "../../components/round-status";
 import { TextInput } from "../../components/text-input";
+import { Button, buttonVariants } from "../../components/ui/button";
+import { Form } from "../../components/ui/field";
 import { formatDuration, useNow } from "../../lib/clock";
 import { preparePhoto } from "../../lib/image";
 import { useRun } from "../../lib/use-run";
@@ -62,7 +63,7 @@ function CurrentRound() {
           <Link
             className={buttonVariants({
               size: "sm",
-              variant: isFilled ? "secondary" : "primary",
+              variant: isFilled ? "secondary" : "default",
             })}
             to="guess"
           >
@@ -84,11 +85,11 @@ function CurrentRound() {
     (round) => roundPhase(round, now) === "upcoming"
   );
   return next ? (
-    <Notice status="accent" title={`第 ${next.number} 輪還沒開始`}>
+    <Notice status="primary" title={`第 ${next.number} 輪還沒開始`}>
       {formatDateTime(next.startsAt)} 開始
     </Notice>
   ) : (
-    <Notice status="accent" title="所有輪次已結束，等待揭曉" />
+    <Notice status="primary" title="所有輪次已結束，等待揭曉" />
   );
 }
 
@@ -101,16 +102,11 @@ function Ward() {
   return (
     <Section title="我的小主人">
       <div className="flex items-center gap-4">
-        <PersonAvatar
-          className="size-24"
-          name={displayName}
-          size="lg"
-          url={avatarUrl}
-        />
+        <PersonAvatar name={displayName} size="lg" url={avatarUrl} />
         <div>
           <p className="text-2xl font-bold wrap-anywhere">{displayName}</p>
           {name !== undefined && name !== displayName ? (
-            <p className="text-muted">{name}</p>
+            <p className="text-muted-foreground">{name}</p>
           ) : null}
         </div>
       </div>
@@ -130,7 +126,7 @@ function AdventureLog({ isEditable }: { isEditable: boolean }) {
   return (
     <Section title="我的冒險紀錄">
       {isEditable && game.log === null ? (
-        <p className="text-muted">
+        <p className="text-muted-foreground">
           完成任務後，上傳一張照片，寫下你的冒險心得吧！
         </p>
       ) : null}
@@ -145,12 +141,12 @@ function AdventureLog({ isEditable }: { isEditable: boolean }) {
             />
             {photoUrl === null ? null : (
               <Button
-                isDisabled={isBusy}
-                onPress={() =>
+                disabled={isBusy}
+                onClick={() =>
                   run(() => setLogPhoto({ bytes: null, token }), "照片已移除")
                 }
                 size="sm"
-                variant="tertiary"
+                variant="ghost"
               >
                 移除照片
               </Button>
@@ -173,7 +169,7 @@ function AdventureLog({ isEditable }: { isEditable: boolean }) {
               value={text}
             />
             <Button
-              isDisabled={text.trim() === saved}
+              disabled={text.trim() === saved}
               isPending={isBusy}
               type="submit"
             >
@@ -185,7 +181,7 @@ function AdventureLog({ isEditable }: { isEditable: boolean }) {
         <p className="whitespace-pre-line">{saved || "沒有留下心得"}</p>
       )}
       {game.log ? (
-        <p className="text-sm text-muted">
+        <p className="text-sm text-muted-foreground">
           最後更新：{formatDateTime(game.log.updatedAt)}
         </p>
       ) : null}
@@ -204,7 +200,7 @@ function Rules() {
             <p className="flex items-center gap-2 font-medium">
               第 {round.number} 輪 <RoundStatus round={round} />
             </p>
-            <p className="text-sm text-muted">
+            <p className="text-sm text-muted-foreground">
               {formatDateTime(round.startsAt)} 到 {formatDateTime(round.endsAt)}
             </p>
             <p className="text-sm">

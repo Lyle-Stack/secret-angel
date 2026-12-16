@@ -12,6 +12,12 @@ repository, says: "An ASCII engine and components for shadcn/ui. MIT licensed."
 (`app/page.tsx`), and describes the components as "open-source" and "yours to
 edit".
 
+## shadcn/ui
+
+`src/components/ui/` started as the Base UI version of
+[shadcn/ui](https://github.com/shadcn-ui/ui) by shadcn, MIT, fetched with its CLI
+4.24.1. It was cut down to what is used here and restyled.
+
 ## Cascadia Mono
 
 Installed as `@fontsource-variable/cascadia-mono`, SIL Open Font License 1.1.

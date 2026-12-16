@@ -1,4 +1,3 @@
-import { ToggleButton, ToggleButtonGroup } from "@heroui/react";
 import { useMutation, useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { useState } from "react";
@@ -9,6 +8,7 @@ import { ListTable } from "../../components/list-table";
 import type { Column } from "../../components/list-table";
 import { Photo } from "../../components/photo";
 import { Toggle } from "../../components/toggle";
+import { Button } from "../../components/ui/button";
 import { useRun } from "../../lib/use-run";
 import { AnswersButton, useAdminPage } from "./shell";
 
@@ -26,7 +26,7 @@ export function ContentPage() {
       actions={<AnswersButton isShown={isShown} onChange={setIsShown} />}
       title="內容審查"
     >
-      <p className="text-sm text-muted">
+      <p className="text-sm text-muted-foreground">
         隱藏後照常計分，大家看到的是「此內容已由主辦人隱藏」。隨時可以恢復。
       </p>
       {isShown ? null : (
@@ -77,7 +77,6 @@ function Texts({ content: { guesses, logs } }: { content: Content }) {
     {
       cell: ({ guesserId, id, isHidden }) => (
         <Toggle
-          isBare
           isDisabled={isBusy}
           isSelected={isHidden}
           label={`隱藏 ${nameOf(guesserId)} 的理由`}
@@ -119,7 +118,6 @@ function Texts({ content: { guesses, logs } }: { content: Content }) {
     {
       cell: ({ angelId, id, isHidden }) => (
         <Toggle
-          isBare
           isDisabled={isBusy}
           isSelected={isHidden}
           label={`隱藏 ${nameOf(angelId)} 的冒險紀錄`}
@@ -137,20 +135,24 @@ function Texts({ content: { guesses, logs } }: { content: Content }) {
 
   return (
     <>
-      <ToggleButtonGroup
-        aria-label="要看哪一種內容"
-        disallowEmptySelection
-        onSelectionChange={([next]) => setKind(next as typeof kind)}
-        selectedKeys={[kind]}
-        selectionMode="single"
-        size="sm"
-      >
-        <ToggleButton id="guesses">猜測理由 {guesses.length}</ToggleButton>
-        <ToggleButton id="logs">
-          <ToggleButtonGroup.Separator />
-          冒險紀錄 {logs.length}
-        </ToggleButton>
-      </ToggleButtonGroup>
+      <fieldset aria-label="要看哪一種內容" className="flex gap-2">
+        {(
+          [
+            ["guesses", `猜測理由 ${guesses.length}`],
+            ["logs", `冒險紀錄 ${logs.length}`],
+          ] as const
+        ).map(([each, text]) => (
+          <Button
+            aria-pressed={kind === each}
+            key={each}
+            onClick={() => setKind(each)}
+            size="sm"
+            variant={kind === each ? "default" : "ghost"}
+          >
+            {text}
+          </Button>
+        ))}
+      </fieldset>
       {kind === "guesses" ? (
         <ListTable
           label="猜測理由"

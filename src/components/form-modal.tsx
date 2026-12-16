@@ -1,12 +1,21 @@
-import { Button, Form, Modal } from "@heroui/react";
 import { useId } from "react";
-import type { ComponentProps, ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { Frame } from "./frame";
+import { Button } from "./ui/button";
+import {
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogContent,
+  DialogFooter,
+  DialogTitle,
+} from "./ui/dialog";
+import { Form } from "./ui/field";
 
 /**
  * A form over the page, mounted while it is open. It closes only once saving
- * worked, so a refusal never loses what was typed.
+ * worked, so a refusal never loses what was typed, and neither does a press
+ * beside it.
  */
 export function FormModal({
   action = "儲存",
@@ -21,7 +30,7 @@ export function FormModal({
   action?: string;
   children: ReactNode;
   /** What the server refused, by field name. */
-  errors?: ComponentProps<typeof Form>["validationErrors"];
+  errors?: Record<string, string>;
   isBusy: boolean;
   isDanger?: boolean;
   onClose: () => void;
@@ -37,49 +46,42 @@ export function FormModal({
   }
 
   return (
-    <Modal.Backdrop
-      isOpen
-      onOpenChange={(next) => {
-        if (!next) {
+    <Dialog
+      disablePointerDismissal
+      onOpenChange={(isOpen) => {
+        if (!isOpen) {
           onClose();
         }
       }}
+      open
     >
-      <Modal.Container>
-        <Modal.Dialog className="sm:max-w-120">
-          <Frame className="text-accent" />
-          <Modal.CloseTrigger />
-          <Modal.Header>
-            <Modal.Heading>{title}</Modal.Heading>
-          </Modal.Header>
-          <Modal.Body className="p-1">
-            <Form
-              className="flex flex-col gap-4"
-              id={id}
-              onSubmit={(event) => {
-                event.preventDefault();
-                void submit();
-              }}
-              validationErrors={errors}
-            >
-              {children}
-            </Form>
-          </Modal.Body>
-          <Modal.Footer>
-            <Button slot="close" variant="tertiary">
-              取消
-            </Button>
-            <Button
-              form={id}
-              isPending={isBusy}
-              type="submit"
-              variant={isDanger ? "danger" : "primary"}
-            >
-              {action}
-            </Button>
-          </Modal.Footer>
-        </Modal.Dialog>
-      </Modal.Container>
-    </Modal.Backdrop>
+      <DialogContent>
+        <DialogTitle>{title}</DialogTitle>
+        <DialogBody>
+          <Form
+            className="flex flex-col gap-4"
+            errors={errors}
+            id={id}
+            onSubmit={(event) => {
+              event.preventDefault();
+              void submit();
+            }}
+          >
+            {children}
+          </Form>
+        </DialogBody>
+        <DialogFooter>
+          <DialogClose render={<Button variant="ghost" />}>取消</DialogClose>
+          <Button
+            form={id}
+            isPending={isBusy}
+            type="submit"
+            variant={isDanger ? "destructive" : "default"}
+          >
+            {action}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

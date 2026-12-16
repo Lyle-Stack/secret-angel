@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 
 import { AsciiCanvas, type AsciiCanvasProps } from "../../lib/ascii"
-import { cn } from "../../lib/cn"
+import { cn } from "cn"
 
 export type AsciiImageProps = Omit<AsciiCanvasProps, "source"> & {
   src: string

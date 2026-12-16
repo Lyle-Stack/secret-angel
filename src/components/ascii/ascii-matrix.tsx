@@ -3,7 +3,7 @@
 import { useRef } from "react"
 
 import { AsciiCanvas, charsets, type AsciiCanvasProps, type AsciiFrame } from "../../lib/ascii"
-import { cn } from "../../lib/cn"
+import { cn } from "cn"
 
 export type AsciiMatrixProps = Omit<AsciiCanvasProps, "field" | "frame" | "source"> & {
   /** Characters the rain is made of. */

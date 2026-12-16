@@ -1,4 +1,3 @@
-import { Button } from "@heroui/react";
 import { useMutation } from "convex/react";
 import { useState } from "react";
 
@@ -13,6 +12,7 @@ import type { Column } from "../../components/list-table";
 import { Photo } from "../../components/photo";
 import { RowMenu } from "../../components/row-menu";
 import { TextInput } from "../../components/text-input";
+import { Button } from "../../components/ui/button";
 import { preparePhoto } from "../../lib/image";
 import { useRun } from "../../lib/use-run";
 import { useAdminPage, useAnswers } from "./shell";
@@ -50,7 +50,7 @@ export function MissionsPage() {
       cell: ({ body, title }) => (
         <div className="min-w-40">
           <p className="font-medium">{title}</p>
-          <p className="line-clamp-3 text-sm whitespace-pre-line text-muted">
+          <p className="line-clamp-3 text-sm whitespace-pre-line text-muted-foreground">
             {body}
           </p>
         </div>
@@ -124,8 +124,8 @@ export function MissionsPage() {
           {toggle}
           {isEditable ? (
             <Button
-              isDisabled={missions.length >= MAX_MISSIONS}
-              onPress={() => setEdited("new")}
+              disabled={missions.length >= MAX_MISSIONS}
+              onClick={() => setEdited("new")}
               size="sm"
             >
               新增任務卡

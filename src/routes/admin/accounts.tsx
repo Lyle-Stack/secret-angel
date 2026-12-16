@@ -1,12 +1,3 @@
-import {
-  AlertDialog,
-  Button,
-  Checkbox,
-  CheckboxGroup,
-  Chip,
-  Description,
-  Label,
-} from "@heroui/react";
 import { useMutation, useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { useState } from "react";
@@ -14,14 +5,23 @@ import { useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { TEXT_MAX } from "../../../shared/limits";
+import { CheckList } from "../../components/check-list";
 import { Confirm } from "../../components/confirm";
 import { FormModal } from "../../components/form-modal";
-import { Frame } from "../../components/frame";
 import { Loading, Section } from "../../components/layout";
 import { ListTable } from "../../components/list-table";
 import type { Column } from "../../components/list-table";
 import { RowMenu } from "../../components/row-menu";
 import { TextInput } from "../../components/text-input";
+import { Badge } from "../../components/ui/badge";
+import { Button } from "../../components/ui/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogFooter,
+  DialogTitle,
+} from "../../components/ui/dialog";
 import { copy } from "../../lib/copy";
 import { useRun } from "../../lib/use-run";
 import { useOverview } from "./overview";
@@ -61,13 +61,9 @@ export function AccountsPage() {
     },
     {
       cell: ({ role }) => (
-        <Chip
-          color={role === "super" ? "accent" : "default"}
-          size="sm"
-          variant="soft"
-        >
+        <Badge variant={role === "super" ? "primary" : "default"}>
           {role === "super" ? "最高管理員" : "活動管理員"}
-        </Chip>
+        </Badge>
       ),
       header: "身分",
       id: "role",
@@ -85,13 +81,9 @@ export function AccountsPage() {
     },
     {
       cell: ({ isDisabled }) => (
-        <Chip
-          color={isDisabled ? "danger" : "success"}
-          size="sm"
-          variant="soft"
-        >
+        <Badge variant={isDisabled ? "destructive" : "success"}>
           {isDisabled ? "已停用" : "可以登入"}
-        </Chip>
+        </Badge>
       ),
       header: "狀態",
       id: "status",
@@ -136,13 +128,13 @@ export function AccountsPage() {
   return (
     <Section
       actions={
-        <Button onPress={() => setIsCreating(true)} size="sm">
+        <Button onClick={() => setIsCreating(true)} size="sm">
           新增活動管理員
         </Button>
       }
       title={`管理員 ${accounts.length} 位`}
     >
-      <p className="text-sm text-muted">
+      <p className="text-sm text-muted-foreground">
         最高管理員管理全部活動和管理員。活動管理員只能進入被指派的活動，不能建立或刪除活動。
       </p>
       <ListTable
@@ -280,23 +272,13 @@ function EventChoice({
 }) {
   const { data } = useOverview();
   return (
-    <CheckboxGroup
-      onChange={(next) => onChange(next as Id<"events">[])}
+    <CheckList
+      choices={data.events.map(({ id, name }) => ({ id, text: name }))}
+      hint="這個人看得到這些活動的全部內容，包含答案"
+      label="負責的活動"
+      onChange={onChange}
       value={value}
-    >
-      <Label>負責的活動</Label>
-      <Description>這個人看得到這些活動的全部內容，包含答案</Description>
-      {data.events.map(({ id, name }) => (
-        <Checkbox key={id} value={id}>
-          <Checkbox.Content>
-            <Checkbox.Control>
-              <Checkbox.Indicator />
-            </Checkbox.Control>
-            {name}
-          </Checkbox.Content>
-        </Checkbox>
-      ))}
-    </CheckboxGroup>
+    />
   );
 }
 
@@ -308,41 +290,37 @@ function PinDialog({
   onClose: () => void;
 }) {
   return (
-    <AlertDialog.Backdrop
-      isOpen
+    // It cannot be read again, so a press beside it does not close it.
+    <Dialog
+      disablePointerDismissal
       onOpenChange={(isOpen) => {
         if (!isOpen) {
           onClose();
         }
       }}
+      open
     >
-      <AlertDialog.Container>
-        <AlertDialog.Dialog className="sm:max-w-100">
-          <Frame className="text-accent" />
-          <AlertDialog.Header>
-            <AlertDialog.Icon status="success" />
-            <AlertDialog.Heading>{name} 的密碼</AlertDialog.Heading>
-          </AlertDialog.Header>
-          <AlertDialog.Body className="flex flex-col gap-2">
-            <p className="text-3xl font-semibold tabular-nums">{pin}</p>
-            <p>只會顯示這一次，請現在就告訴本人。忘記的話只能重設。</p>
-          </AlertDialog.Body>
-          <AlertDialog.Footer>
-            <Button
-              onPress={() =>
-                copy(
-                  `管理後台：${window.location.origin}/admin\n名稱：${name}\n密碼：${pin}`,
-                  "登入資料"
-                )
-              }
-              variant="secondary"
-            >
-              複製登入資料
-            </Button>
-            <Button slot="close">關閉</Button>
-          </AlertDialog.Footer>
-        </AlertDialog.Dialog>
-      </AlertDialog.Container>
-    </AlertDialog.Backdrop>
+      <DialogContent className="max-w-100">
+        <DialogTitle>{name} 的密碼</DialogTitle>
+        <p className="text-3xl font-semibold text-primary tabular-nums">
+          {pin}
+        </p>
+        <p>只會顯示這一次，請現在就告訴本人。忘記的話只能重設。</p>
+        <DialogFooter>
+          <Button
+            onClick={() =>
+              copy(
+                `管理後台：${window.location.origin}/admin\n名稱：${name}\n密碼：${pin}`,
+                "登入資料"
+              )
+            }
+            variant="secondary"
+          >
+            複製登入資料
+          </Button>
+          <DialogClose render={<Button />}>完成</DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

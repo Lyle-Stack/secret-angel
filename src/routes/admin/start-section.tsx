@@ -1,12 +1,13 @@
-import { Button, Link } from "@heroui/react";
 import { useMutation } from "convex/react";
 import { useState } from "react";
+import { Link } from "react-router";
 
 import { api } from "../../../convex/_generated/api";
 import { MAX_PLAYERS, MIN_PLAYERS } from "../../../shared/limits";
 import type { StartProblem } from "../../../shared/start";
 import { Confirm } from "../../components/confirm";
 import { Notice, Section } from "../../components/layout";
+import { Button } from "../../components/ui/button";
 import { useRun } from "../../lib/use-run";
 import { useAdminPage } from "./shell";
 
@@ -53,7 +54,7 @@ export function StartSection() {
       }
       title="準備好了嗎？"
     >
-      <p className="text-sm text-muted">
+      <p className="text-sm text-muted-foreground">
         順序：匯入名單 → 任務卡 → 配對和發卡 → 輪次 → 啟動
       </p>
       {missing.length > 0 ? (
@@ -61,7 +62,10 @@ export function StartSection() {
           <ul className="list-disc ps-4">
             {missing.map(({ count, kind }) => (
               <li key={kind}>
-                <Link href={`/admin/${key.eventId}/${PROBLEMS[kind].page}`}>
+                <Link
+                  className="underline"
+                  to={`/admin/${key.eventId}/${PROBLEMS[kind].page}`}
+                >
                   {PROBLEMS[kind].text(count)}
                 </Link>
               </li>

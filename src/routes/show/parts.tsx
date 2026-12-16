@@ -30,7 +30,7 @@ export function PublicAvatar({
 export function Portrait({ person }: { person: PublicPerson }) {
   return (
     <div className="flex min-w-0 flex-col items-center gap-2 text-center">
-      <PublicAvatar className="size-20 sm:size-28" person={person} />
+      <PublicAvatar className="size-20 sm:size-28" person={person} size="lg" />
       <span className="text-xl font-bold wrap-anywhere">{nameOf(person)}</span>
     </div>
   );
@@ -48,7 +48,7 @@ export function Uncover<T>({
     return children(covered.content);
   }
   return (
-    <p className="text-muted">
+    <p className="text-muted-foreground">
       {covered.kind === "hidden"
         ? "此內容已由主辦人隱藏"
         : "這位夥伴已離開，內容不顯示"}
@@ -128,7 +128,7 @@ export function DeedDetails({
               url={card.imageUrl}
             >
               <p className="font-bold">任務：{card.title}</p>
-              <p className="wrap-anywhere whitespace-pre-line text-muted">
+              <p className="wrap-anywhere whitespace-pre-line text-muted-foreground">
                 {card.body}
               </p>
             </Illustrated>

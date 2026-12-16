@@ -2,7 +2,7 @@
 // @ts-nocheck -- written without `noUncheckedIndexedAccess`
 import { useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent } from "react"
 
-import { cn } from "../../lib/cn"
+import { cn } from "cn"
 
 /** Looks for the cells, five glyphs each from empty to densest. Same as the column chart's. */
 export const uptimeGlyphs = {

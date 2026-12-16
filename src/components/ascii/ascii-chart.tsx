@@ -3,7 +3,7 @@
 import { animate as tween, motion, useInView, useReducedMotion } from "motion/react"
 import { useEffect, useRef, useState, type ComponentProps } from "react"
 
-import { cn } from "../../lib/cn"
+import { cn } from "cn"
 
 const VERTICAL = " ▁▂▃▄▅▆▇█"
 const HORIZONTAL = " ▏▎▍▌▋▊▉█"

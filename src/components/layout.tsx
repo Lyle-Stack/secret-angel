@@ -1,10 +1,10 @@
-import { Alert } from "@heroui/react";
 import { useId } from "react";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 import { AsciiBackground } from "./ascii/ascii-background";
 import { AsciiSpinner } from "./ascii/ascii-spinner";
 import { Frame } from "./frame";
+import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
 
 /** One box in the middle: logins, and messages with nothing else to show. */
 export function CenteredCard({
@@ -19,17 +19,19 @@ export function CenteredCard({
   return (
     <main className="relative isolate flex min-h-dvh items-center justify-center p-4">
       <AsciiBackground
-        className="absolute inset-0 -z-10 text-accent/35"
+        className="absolute inset-0 -z-10 text-primary/35"
         fontSize={16}
         fps={12}
         speed={0.4}
         variant="topography"
       />
-      <div className="relative flex w-full max-w-md flex-col gap-4 bg-surface p-6">
-        <Frame className="text-accent" />
+      <div className="relative flex w-full max-w-md flex-col gap-4 bg-card p-6">
+        <Frame className="text-primary" />
         <h1 className="text-xl font-bold">{title}</h1>
         {description ? (
-          <p className="whitespace-pre-line text-muted">{description}</p>
+          <p className="whitespace-pre-line text-muted-foreground">
+            {description}
+          </p>
         ) : null}
         {children}
       </div>
@@ -40,7 +42,7 @@ export function CenteredCard({
 export function Loading() {
   return (
     <div className="flex min-h-40 items-center justify-center p-8">
-      <AsciiSpinner className="text-4xl text-accent" label="載入中" />
+      <AsciiSpinner className="text-4xl text-primary" label="載入中" />
     </div>
   );
 }
@@ -51,16 +53,13 @@ export function Notice({
   title,
 }: {
   children?: ReactNode;
-  status?: "accent" | "danger" | "default" | "success" | "warning";
+  status?: ComponentProps<typeof Alert>["variant"];
   title: string;
 }) {
   return (
-    <Alert status={status}>
-      <Alert.Indicator />
-      <Alert.Content>
-        <Alert.Title>{title}</Alert.Title>
-        {children ? <Alert.Description>{children}</Alert.Description> : null}
-      </Alert.Content>
+    <Alert variant={status}>
+      <AlertTitle>{title}</AlertTitle>
+      {children ? <AlertDescription>{children}</AlertDescription> : null}
     </Alert>
   );
 }
@@ -74,7 +73,7 @@ export function Nothing({
   title: string;
 }) {
   return (
-    <div className="p-4 text-muted">
+    <div className="p-4 text-muted-foreground">
       <p className="font-medium text-foreground">{title}</p>
       {children ? <p className="text-sm">{children}</p> : null}
     </div>
@@ -95,12 +94,12 @@ export function Section({
   return (
     <section
       aria-labelledby={id}
-      className="relative flex flex-col gap-3 bg-surface px-5 pt-7 pb-5"
+      className="relative flex flex-col gap-3 bg-card px-5 pt-7 pb-5"
     >
       <Frame
         title={
           <h2
-            className="max-w-[calc(100vw-6rem)] truncate font-bold text-accent"
+            className="max-w-[calc(100vw-6rem)] truncate font-bold text-primary"
             id={id}
           >
             {title}
