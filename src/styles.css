@@ -1,17 +1,5 @@
-/*
- * `@heroui/styles/css` already imports Tailwind. A HeroUI Pro component's sheet
- * is added here, one by one, when the component is first used. Pro's sheets are
- * unlayered, and without `layer` would beat every utility.
- */
+/* Imports Tailwind as well. */
 @import "@heroui/styles/css";
-@import "@heroui-pro/react/css/components/data-grid.css" layer(components);
-@import "@heroui-pro/react/css/components/drop-zone.css" layer(components);
-@import "@heroui-pro/react/css/components/empty-state.css" layer(components);
-@import "@heroui-pro/react/css/components/list-view.css" layer(components);
-@import "@heroui-pro/react/css/components/navbar.css" layer(components);
-@import "@heroui-pro/react/css/components/radio-button-group.css"
-  layer(components);
-@import "@heroui-pro/react/css/components/segment.css" layer(components);
 
 /*
  * HeroUI's own colours are all nearly white. Here every level has its own, so

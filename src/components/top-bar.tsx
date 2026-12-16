@@ -1,8 +1,6 @@
-import { Navbar } from "@heroui-pro/react";
-import { Typography } from "@heroui/react";
 import type { ReactNode } from "react";
 
-/** The bar at the top of every signed-in page. */
+/** The bar that stays at the top of every signed-in page. */
 export function TopBar({
   children,
   title,
@@ -12,21 +10,13 @@ export function TopBar({
   title: ReactNode;
 }) {
   return (
-    <Navbar
-      className="border-b border-border bg-surface"
-      maxWidth="xl"
-      position="static"
-      size="sm"
-    >
-      <Navbar.Header>
-        <Navbar.Brand className="min-w-0 shrink">
-          <Typography.Heading className="text-base" level={1} truncate>
-            {title}
-          </Typography.Heading>
-        </Navbar.Brand>
-        <Navbar.Spacer />
-        <Navbar.Content className="shrink-0">{children}</Navbar.Content>
-      </Navbar.Header>
-    </Navbar>
+    <header className="sticky top-0 z-10 border-b border-border bg-surface">
+      <div className="mx-auto flex h-12 max-w-5xl items-center justify-between gap-3 px-4">
+        <h1 className="min-w-0 truncate font-semibold">{title}</h1>
+        {children ? (
+          <div className="flex shrink-0 items-center gap-2">{children}</div>
+        ) : null}
+      </div>
+    </header>
   );
 }

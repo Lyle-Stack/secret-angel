@@ -1,5 +1,3 @@
-import { DataGrid } from "@heroui-pro/react";
-import type { DataGridColumn } from "@heroui-pro/react";
 import {
   Button,
   buttonVariants,
@@ -19,6 +17,8 @@ import { areRoundsOver } from "../../../shared/rounds";
 import { formatDateTime } from "../../../shared/time";
 import { Confirm } from "../../components/confirm";
 import { Loading, Notice, Section } from "../../components/layout";
+import { ListTable } from "../../components/list-table";
+import type { Column } from "../../components/list-table";
 import { RoundStatus } from "../../components/round-status";
 import { formatDuration, useNow } from "../../lib/clock";
 import { nameOf } from "../../lib/people";
@@ -359,14 +359,14 @@ function Publish({
   const finish = useMutation(api.admin.reveal.finish);
   const { isBusy, run } = useRun();
   const isUndecided = reveal.tiedForFirst.length > 0;
-  const columns: DataGridColumn<PublicReveal["board"][number]>[] = [
+  const columns: Column<PublicReveal["board"][number] & { id: string }>[] = [
     {
       cell: ({ person }) => nameOf(person),
       header: "姓名",
       id: "name",
       isRowHeader: true,
     },
-    { accessorKey: "total", header: "總分", id: "total" },
+    { cell: ({ total }) => total, header: "總分", id: "total" },
     {
       cell: ({ namedCount, namedPeople }) =>
         `${namedPeople} 人，${namedCount} 次`,
@@ -405,14 +405,13 @@ function Publish({
       {tied.length > 0 ? (
         <>
           <Notice status="warning" title="並列第一，請現場投票決定總冠軍" />
-          <DataGrid
-            aria-label="並列第一"
+          <ListTable
+            label="並列第一"
             columns={columns}
-            contentClassName="min-w-130"
-            data={reveal.board.filter(({ playerId }) =>
-              tied.includes(playerId)
-            )}
-            getRowId={({ playerId }) => playerId}
+            className="min-w-130"
+            rows={reveal.board
+              .filter(({ playerId }) => tied.includes(playerId))
+              .map((row) => ({ ...row, id: row.playerId }))}
           />
         </>
       ) : null}

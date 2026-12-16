@@ -1,5 +1,3 @@
-import { DataGrid } from "@heroui-pro/react";
-import type { DataGridColumn } from "@heroui-pro/react";
 import { Button } from "@heroui/react";
 import { useMutation } from "convex/react";
 import { useState } from "react";
@@ -10,6 +8,8 @@ import { Confirm } from "../../components/confirm";
 import { FormModal } from "../../components/form-modal";
 import { ImagePicker } from "../../components/image-picker";
 import { Nothing, Section } from "../../components/layout";
+import { ListTable } from "../../components/list-table";
+import type { Column } from "../../components/list-table";
 import { Photo } from "../../components/photo";
 import { RowMenu } from "../../components/row-menu";
 import { TextInput } from "../../components/text-input";
@@ -45,7 +45,7 @@ export function MissionsPage() {
       : `${mission.usedBy} 人使用`;
   }
 
-  const columns: DataGridColumn<Mission>[] = [
+  const columns: Column<Mission>[] = [
     {
       cell: ({ body, title }) => (
         <div className="min-w-40">
@@ -113,7 +113,7 @@ export function MissionsPage() {
             header: "操作",
             id: "actions",
           },
-        ] satisfies DataGridColumn<Mission>[])
+        ] satisfies Column<Mission>[])
       : []),
   ];
 
@@ -135,17 +135,16 @@ export function MissionsPage() {
       }
       title={`任務卡 ${missions.length} 張，${unused} 張沒人用`}
     >
-      <DataGrid
-        aria-label="任務卡"
+      <ListTable
+        label="任務卡"
         columns={columns}
-        contentClassName="min-w-140"
-        data={missions}
-        getRowId={({ id }) => id}
-        renderEmptyState={() => (
+        className="min-w-140"
+        rows={missions}
+        empty={
           <Nothing title="還沒有任務卡">
             建議至少和人數一樣多，每個人才會不同
           </Nothing>
-        )}
+        }
       />
       {edited ? (
         <MissionForm

@@ -1,11 +1,12 @@
-import { DataGrid, Segment } from "@heroui-pro/react";
-import type { DataGridColumn } from "@heroui-pro/react";
+import { ToggleButton, ToggleButtonGroup } from "@heroui/react";
 import { useMutation, useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { useState } from "react";
 
 import { api } from "../../../convex/_generated/api";
 import { Loading, Nothing, Section } from "../../components/layout";
+import { ListTable } from "../../components/list-table";
+import type { Column } from "../../components/list-table";
 import { Photo } from "../../components/photo";
 import { Toggle } from "../../components/toggle";
 import { useRun } from "../../lib/use-run";
@@ -50,7 +51,7 @@ function Texts({ content: { guesses, logs } }: { content: Content }) {
   const roundOf = (guess: Guess) =>
     data.rounds.find(({ id }) => id === guess.roundId)?.number ?? 0;
 
-  const guessColumns: DataGridColumn<Guess>[] = [
+  const guessColumns: Column<Guess>[] = [
     {
       cell: (guess) => (
         <span className="whitespace-nowrap">第 {roundOf(guess)} 輪</span>
@@ -91,7 +92,7 @@ function Texts({ content: { guesses, logs } }: { content: Content }) {
       id: "hidden",
     },
   ];
-  const logColumns: DataGridColumn<Log>[] = [
+  const logColumns: Column<Log>[] = [
     {
       cell: ({ angelId }) => (
         <span className="whitespace-nowrap">{nameOf(angelId)}</span>
@@ -136,34 +137,35 @@ function Texts({ content: { guesses, logs } }: { content: Content }) {
 
   return (
     <>
-      <Segment
+      <ToggleButtonGroup
         aria-label="要看哪一種內容"
-        className="self-start"
-        onSelectionChange={(next) => setKind(next as typeof kind)}
-        selectedKey={kind}
+        disallowEmptySelection
+        onSelectionChange={([next]) => setKind(next as typeof kind)}
+        selectedKeys={[kind]}
+        selectionMode="single"
+        size="sm"
       >
-        <Segment.Item id="guesses">猜測理由 {guesses.length}</Segment.Item>
-        <Segment.Item id="logs">冒險紀錄 {logs.length}</Segment.Item>
-      </Segment>
+        <ToggleButton id="guesses">猜測理由 {guesses.length}</ToggleButton>
+        <ToggleButton id="logs">
+          <ToggleButtonGroup.Separator />
+          冒險紀錄 {logs.length}
+        </ToggleButton>
+      </ToggleButtonGroup>
       {kind === "guesses" ? (
-        <DataGrid
-          aria-label="猜測理由"
+        <ListTable
+          label="猜測理由"
           columns={guessColumns}
-          contentClassName="min-w-160"
-          data={guesses.toSorted((a, b) => roundOf(a) - roundOf(b))}
-          getRowId={({ id }) => id}
-          renderEmptyState={() => <Nothing title="還沒有人猜" />}
-          verticalAlign="top"
+          className="min-w-160"
+          rows={guesses.toSorted((a, b) => roundOf(a) - roundOf(b))}
+          empty={<Nothing title="還沒有人猜" />}
         />
       ) : (
-        <DataGrid
-          aria-label="冒險紀錄"
+        <ListTable
+          label="冒險紀錄"
           columns={logColumns}
-          contentClassName="min-w-160"
-          data={logs}
-          getRowId={({ id }) => id}
-          renderEmptyState={() => <Nothing title="還沒有人寫" />}
-          verticalAlign="top"
+          className="min-w-160"
+          rows={logs}
+          empty={<Nothing title="還沒有人寫" />}
         />
       )}
     </>

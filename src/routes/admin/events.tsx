@@ -1,4 +1,3 @@
-import { ListView } from "@heroui-pro/react";
 import { Button } from "@heroui/react";
 import { useMutation } from "convex/react";
 import { useState } from "react";
@@ -9,6 +8,8 @@ import type { Id } from "../../../convex/_generated/dataModel";
 import { MAX_PLAYERS, TEXT_MAX } from "../../../shared/limits";
 import { FormModal } from "../../components/form-modal";
 import { Nothing, Section } from "../../components/layout";
+import { ListTable } from "../../components/list-table";
+import type { Column } from "../../components/list-table";
 import { RowMenu } from "../../components/row-menu";
 import { TextInput } from "../../components/text-input";
 import { useRun } from "../../lib/use-run";
@@ -33,6 +34,53 @@ export function EventsPage() {
   const isSuper = data.admin.role === "super";
   const chosen = data.events.find(({ id }) => id === asked?.id);
 
+  const columns: Column<Event>[] = [
+    {
+      cell: ({ name }) => <span className="font-medium">{name}</span>,
+      header: "活動",
+      id: "name",
+      isRowHeader: true,
+    },
+    {
+      cell: (event) => <EventStatus event={event} />,
+      header: "狀態",
+      id: "status",
+    },
+    {
+      cell: ({ players, rounds }) => (
+        <span className="whitespace-nowrap">
+          {players} / {MAX_PLAYERS} 人，{rounds} 輪
+        </span>
+      ),
+      header: "規模",
+      id: "size",
+    },
+    {
+      cell: ({ admins }) => admins.join("、") || "沒有指派",
+      header: "活動管理員",
+      id: "admins",
+    },
+    ...(isSuper
+      ? ([
+          {
+            align: "end",
+            cell: ({ id, name }) => (
+              <RowMenu
+                items={[
+                  { id: "admins", text: "指派管理員" },
+                  { id: "remove", isDanger: true, text: "刪除活動" },
+                ]}
+                label={`「${name}」的操作`}
+                onAction={(what) => setAsked({ id, what })}
+              />
+            ),
+            header: "操作",
+            id: "actions",
+          },
+        ] satisfies Column<Event>[])
+      : []),
+  ];
+
   return (
     <Section
       actions={
@@ -44,40 +92,15 @@ export function EventsPage() {
       }
       title={`活動 ${data.events.length} 場`}
     >
-      <ListView
-        aria-label="活動"
-        items={data.events}
-        renderEmptyState={() => <Nothing title="還沒有活動" />}
-        selectionMode="none"
-      >
-        {(event) => (
-          <ListView.Item
-            href={`/admin/${event.id}/players`}
-            id={event.id}
-            textValue={event.name}
-          >
-            <ListView.ItemContent>
-              <div className="flex min-w-0 flex-col">
-                <ListView.Title>{event.name}</ListView.Title>
-                <ListView.Description>{detailsOf(event)}</ListView.Description>
-              </div>
-            </ListView.ItemContent>
-            <ListView.ItemAction className="flex items-center gap-2">
-              <EventStatus event={event} />
-              {isSuper ? (
-                <RowMenu
-                  items={[
-                    { id: "admins", text: "指派管理員" },
-                    { id: "remove", isDanger: true, text: "刪除活動" },
-                  ]}
-                  label={`「${event.name}」的操作`}
-                  onAction={(what) => setAsked({ id: event.id, what })}
-                />
-              ) : null}
-            </ListView.ItemAction>
-          </ListView.Item>
-        )}
-      </ListView>
+      <ListTable
+        className="min-w-140"
+        columns={columns}
+        empty={<Nothing title="還沒有活動" />}
+        hrefOf={({ id }) => `/admin/${id}/players`}
+        label="活動"
+        nameOf={({ name }) => name}
+        rows={data.events}
+      />
       {isCreating ? (
         <EventForm
           initial={{ description: "", name: "" }}
@@ -97,12 +120,6 @@ export function EventsPage() {
       ) : null}
     </Section>
   );
-}
-
-function detailsOf({ admins, players, rounds }: Event): string {
-  return `${players} / ${MAX_PLAYERS} 人，${rounds} 輪，活動管理員：${
-    admins.join("、") || "沒有指派"
-  }`;
 }
 
 /** The name is typed in full, so that it is never the wrong one of two. */

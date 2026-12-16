@@ -1,5 +1,3 @@
-import { DataGrid } from "@heroui-pro/react";
-import type { DataGridColumn } from "@heroui-pro/react";
 import { Button } from "@heroui/react";
 import { useMutation } from "convex/react";
 import { useState } from "react";
@@ -9,6 +7,8 @@ import { MAX_ROUNDS } from "../../../shared/limits";
 import { formatDateTime } from "../../../shared/time";
 import { Confirm } from "../../components/confirm";
 import { Nothing, Section } from "../../components/layout";
+import { ListTable } from "../../components/list-table";
+import type { Column } from "../../components/list-table";
 import { Pick } from "../../components/pick";
 import { RoundStatus } from "../../components/round-status";
 import { RowMenu } from "../../components/row-menu";
@@ -32,7 +32,7 @@ export function RoundsPage() {
   const isEditable = event.status === "draft" || event.status === "active";
   const present = players.filter(({ hasLeft }) => !hasLeft);
 
-  const columns: DataGridColumn<Round>[] = [
+  const columns: Column<Round>[] = [
     {
       cell: (round) => (
         <span className="flex items-center gap-2 font-medium whitespace-nowrap">
@@ -86,7 +86,7 @@ export function RoundsPage() {
             header: "完成度",
             id: "done",
           },
-        ] satisfies DataGridColumn<Round>[])),
+        ] satisfies Column<Round>[])),
     ...(isEditable
       ? ([
           {
@@ -111,7 +111,7 @@ export function RoundsPage() {
             header: "操作",
             id: "actions",
           },
-        ] satisfies DataGridColumn<Round>[])
+        ] satisfies Column<Round>[])
       : []),
   ];
 
@@ -127,14 +127,12 @@ export function RoundsPage() {
         }
         title={`輪次 ${rounds.length} / ${MAX_ROUNDS}`}
       >
-        <DataGrid
-          aria-label="輪次"
+        <ListTable
+          label="輪次"
           columns={columns}
-          contentClassName="min-w-180"
-          data={rounds}
-          getRowId={({ id }) => id}
-          renderEmptyState={() => <Nothing title="還沒有輪次" />}
-          verticalAlign="top"
+          className="min-w-180"
+          rows={rounds}
+          empty={<Nothing title="還沒有輪次" />}
         />
       </Section>
       <GuessLimit isEditable={isEditable} />

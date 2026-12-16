@@ -1,4 +1,3 @@
-import { EmptyState } from "@heroui-pro/react";
 import { Alert, Card, Separator, Spinner, Typography } from "@heroui/react";
 import { useId } from "react";
 import type { ReactNode } from "react";
@@ -71,14 +70,10 @@ export function Nothing({
   title: string;
 }) {
   return (
-    <EmptyState size="sm">
-      <EmptyState.Header>
-        <EmptyState.Title>{title}</EmptyState.Title>
-        {children ? (
-          <EmptyState.Description>{children}</EmptyState.Description>
-        ) : null}
-      </EmptyState.Header>
-    </EmptyState>
+    <div className="p-4 text-muted">
+      <p className="font-medium text-foreground">{title}</p>
+      {children ? <p className="text-sm">{children}</p> : null}
+    </div>
   );
 }
 

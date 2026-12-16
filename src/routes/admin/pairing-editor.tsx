@@ -1,5 +1,3 @@
-import { DataGrid } from "@heroui-pro/react";
-import type { DataGridColumn } from "@heroui-pro/react";
 import { Button, Chip } from "@heroui/react";
 import { useMutation } from "convex/react";
 import { useState } from "react";
@@ -14,6 +12,8 @@ import {
 } from "../../../shared/pairing";
 import { Confirm } from "../../components/confirm";
 import { Notice } from "../../components/layout";
+import { ListTable } from "../../components/list-table";
+import type { Column, Drop } from "../../components/list-table";
 import { PersonAvatar } from "../../components/person";
 import { Pick } from "../../components/pick";
 import { useRun } from "../../lib/use-run";
@@ -62,6 +62,16 @@ export function PairingEditor({
       (cards.get(angelId) ?? null) !== missionId
   );
 
+  function move({ id, position, targetId }: Drop) {
+    const others = rows.map((row) => row.id).filter((each) => each !== id);
+    const at = others.indexOf(targetId as PlayerId);
+    others.splice(position === "before" ? at : at + 1, 0, id as PlayerId);
+    setOrder(others);
+    setWards(
+      movedInChain(wards, id as PlayerId, targetId as PlayerId, position)
+    );
+  }
+
   function reset() {
     setOrder(ids);
     setWards(wardsOf(answers));
@@ -84,7 +94,7 @@ export function PairingEditor({
     );
   }
 
-  const columns: DataGridColumn<Row>[] = [
+  const columns: Column<Row>[] = [
     {
       cell: ({ avatarUrl, hasLeft, name }) => (
         <div className="flex items-center gap-2 whitespace-nowrap">
@@ -119,7 +129,6 @@ export function PairingEditor({
       ),
       header: "守護的小主人",
       id: "ward",
-      minWidth: 170,
     },
     {
       cell: ({ id, name }) => (
@@ -145,7 +154,6 @@ export function PairingEditor({
       ),
       header: "任務卡",
       id: "mission",
-      minWidth: 170,
     },
     {
       cell: ({ chain, id }) => (
@@ -174,30 +182,13 @@ export function PairingEditor({
         每個人守護排在下面的那一位，一圈的最後一位守護第一位。
         {isEditable ? "拖拉左邊的把手可以換位置，也可以直接選小主人。" : ""}
       </p>
-      <DataGrid
-        aria-label="誰守護誰"
+      <ListTable
+        label="誰守護誰"
         columns={columns}
-        contentClassName="min-w-190"
-        data={rows}
-        getRowId={({ id }) => id}
-        onReorder={
-          isEditable
-            ? ({ keys, reorderedData, target }) => {
-                const [moved] = [...keys] as PlayerId[];
-                if (moved) {
-                  setOrder(reorderedData.map(({ id }) => id));
-                  setWards(
-                    movedInChain(
-                      wards,
-                      moved,
-                      target.key as PlayerId,
-                      target.dropPosition
-                    )
-                  );
-                }
-              }
-            : undefined
-        }
+        className="min-w-190"
+        rows={rows}
+        nameOf={({ name }) => name}
+        onMove={isEditable ? move : undefined}
       />
       {isEditable && isChanged ? (
         <>

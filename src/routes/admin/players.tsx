@@ -1,5 +1,3 @@
-import { DataGrid } from "@heroui-pro/react";
-import type { DataGridColumn } from "@heroui-pro/react";
 import { Button } from "@heroui/react";
 import { useMutation } from "convex/react";
 import { useState } from "react";
@@ -10,6 +8,8 @@ import { MAX_PLAYERS, TEXT_MAX } from "../../../shared/limits";
 import { Confirm } from "../../components/confirm";
 import { FormModal } from "../../components/form-modal";
 import { Nothing, Section } from "../../components/layout";
+import { ListTable } from "../../components/list-table";
+import type { Column } from "../../components/list-table";
 import { PersonAvatar } from "../../components/person";
 import { RowMenu } from "../../components/row-menu";
 import { TextInput } from "../../components/text-input";
@@ -127,7 +127,7 @@ function Roster({
     );
   }
 
-  const columns: DataGridColumn<Player>[] = [
+  const columns: Column<Player>[] = [
     {
       cell: ({ avatarUrl, displayName, name }) => (
         <div className="flex items-center gap-2">
@@ -143,7 +143,6 @@ function Roster({
       header: "姓名",
       id: "name",
       isRowHeader: true,
-      minWidth: 140,
     },
     ...(invites ? [inviteColumn(event.name, invites)] : []),
     ...(event.status === "draft"
@@ -198,7 +197,7 @@ function Roster({
             header: "納入計分",
             id: "counts",
           },
-        ] satisfies DataGridColumn<Player>[])),
+        ] satisfies Column<Player>[])),
     {
       align: "end",
       cell: (player) => (
@@ -221,15 +220,12 @@ function Roster({
 
   return (
     <>
-      <DataGrid
-        aria-label="名單"
+      <ListTable
+        label="名單"
         columns={columns}
-        contentClassName="min-w-200"
-        data={players}
-        getRowId={({ id }) => id}
-        renderEmptyState={() => (
-          <Nothing title="還沒有人">先從上面匯入名單</Nothing>
-        )}
+        className="min-w-200"
+        rows={players}
+        empty={<Nothing title="還沒有人">先從上面匯入名單</Nothing>}
       />
       {asked ? (
         <PlayerDialog
@@ -244,10 +240,7 @@ function Roster({
   );
 }
 
-function inviteColumn(
-  eventName: string,
-  invites: Invites
-): DataGridColumn<Player> {
+function inviteColumn(eventName: string, invites: Invites): Column<Player> {
   return {
     cell: ({ id, name }) => {
       const invite = invites.get(id);

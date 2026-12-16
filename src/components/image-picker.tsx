@@ -1,6 +1,6 @@
-import { DropZone } from "@heroui-pro/react";
-import { toast } from "@heroui/react";
+import { Button, toast } from "@heroui/react";
 import { useState } from "react";
+import { FileTrigger } from "react-aria-components";
 
 import { messageOf } from "../lib/errors";
 import { ImageError } from "../lib/image";
@@ -40,21 +40,20 @@ export function ImagePicker({
   }
 
   return (
-    <DropZone>
-      <DropZone.Input
-        accept="image/*"
-        aria-label={label}
-        onSelect={([file]) => {
-          if (file) {
-            void send(file);
-          }
-        }}
-      />
-      <DropZone.Trigger className="mt-0 h-8 md:h-8" isDisabled={step !== null}>
+    <FileTrigger
+      acceptedFileTypes={["image/*"]}
+      onSelect={(files) => {
+        const file = files?.item(0);
+        if (file) {
+          void send(file);
+        }
+      }}
+    >
+      <Button isDisabled={step !== null} size="sm" variant="secondary">
         {step === null
           ? label
           : { preparing: "處理中…", sending: "上傳中…" }[step]}
-      </DropZone.Trigger>
-    </DropZone>
+      </Button>
+    </FileTrigger>
   );
 }

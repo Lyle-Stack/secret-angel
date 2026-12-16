@@ -1,5 +1,11 @@
-import { RadioButtonGroup } from "@heroui-pro/react";
-import { Button, Description, Form, Label } from "@heroui/react";
+import {
+  Button,
+  Description,
+  Form,
+  Label,
+  Radio,
+  RadioGroup,
+} from "@heroui/react";
 import { useMutation } from "convex/react";
 import { useState } from "react";
 
@@ -130,44 +136,46 @@ function GuessForm({ now, round }: { now: number; round: Round }) {
           }
         }}
       >
-        <RadioButtonGroup
-          className="grid-cols-2 gap-2"
+        <RadioGroup
           isDisabled={!isOpen}
           isRequired
-          layout="grid"
           name="target"
           onChange={(value) => setTargetId(value as Id<"players">)}
           value={targetId}
         >
-          <Label className="col-span-full">我猜是</Label>
-          {people.map(({ avatarUrl, block, displayName, id }) => (
-            <RadioButtonGroup.Item
-              aria-label={
-                block === null
-                  ? displayName
-                  : `${displayName}，${BLOCKS[block]}`
-              }
-              className="p-2"
-              isDisabled={block !== null}
-              key={id}
-              value={id}
-            >
-              <RadioButtonGroup.Indicator />
-              <RadioButtonGroup.ItemContent className="flex-row items-center gap-2">
-                <PersonAvatar name={displayName} size="sm" url={avatarUrl} />
-                <span className="min-w-0 pe-6 wrap-anywhere">
-                  {displayName}
-                  {block === null ? null : (
-                    <Description className="block">{BLOCKS[block]}</Description>
-                  )}
-                </span>
-              </RadioButtonGroup.ItemContent>
-            </RadioButtonGroup.Item>
-          ))}
-          <div className="col-span-full">
-            <FieldMessage missing="請選一個人" />
+          <Label>我猜是</Label>
+          <div className="grid grid-cols-2 gap-2">
+            {people.map(({ avatarUrl, block, displayName, id }) => (
+              <Radio
+                aria-label={
+                  block === null
+                    ? displayName
+                    : `${displayName}，${BLOCKS[block]}`
+                }
+                className="m-0 min-w-0"
+                isDisabled={block !== null}
+                key={id}
+                value={id}
+              >
+                <Radio.Content className="flex w-full min-w-0 flex-row items-center gap-2 border border-border bg-surface p-2 data-[selected=true]:border-accent data-[selected=true]:bg-accent-soft">
+                  <PersonAvatar name={displayName} size="sm" url={avatarUrl} />
+                  <span className="min-w-0 flex-1 wrap-anywhere">
+                    {displayName}
+                    {block === null ? null : (
+                      <Description className="block">
+                        {BLOCKS[block]}
+                      </Description>
+                    )}
+                  </span>
+                  <Radio.Control>
+                    <Radio.Indicator />
+                  </Radio.Control>
+                </Radio.Content>
+              </Radio>
+            ))}
           </div>
-        </RadioButtonGroup>
+          <FieldMessage missing="請選一個人" />
+        </RadioGroup>
         <TextInput
           check={(text) => (parseReason(text) === null ? "至少 2 個字" : null)}
           hint="至少 2 個字"

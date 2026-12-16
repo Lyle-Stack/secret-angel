@@ -1,5 +1,3 @@
-import { DataGrid } from "@heroui-pro/react";
-import type { DataGridColumn } from "@heroui-pro/react";
 import {
   AlertDialog,
   Button,
@@ -19,6 +17,8 @@ import { TEXT_MAX } from "../../../shared/limits";
 import { Confirm } from "../../components/confirm";
 import { FormModal } from "../../components/form-modal";
 import { Loading, Section } from "../../components/layout";
+import { ListTable } from "../../components/list-table";
+import type { Column } from "../../components/list-table";
 import { RowMenu } from "../../components/row-menu";
 import { TextInput } from "../../components/text-input";
 import { copy } from "../../lib/copy";
@@ -51,7 +51,7 @@ export function AccountsPage() {
     return <Loading />;
   }
   const close = () => setAsked(null);
-  const columns: DataGridColumn<Account>[] = [
+  const columns: Column<Account>[] = [
     {
       cell: ({ isMe, name }) => (isMe ? `${name}（你）` : name),
       header: "登入名稱",
@@ -81,7 +81,6 @@ export function AccountsPage() {
               .join("、") || "（沒有）",
       header: "負責的活動",
       id: "events",
-      minWidth: 160,
     },
     {
       cell: ({ isDisabled }) => (
@@ -145,12 +144,11 @@ export function AccountsPage() {
       <p className="text-sm text-muted">
         最高管理員管理全部活動和管理員。活動管理員只能進入被指派的活動，不能建立或刪除活動。
       </p>
-      <DataGrid
-        aria-label="管理員"
+      <ListTable
+        label="管理員"
         columns={columns}
-        contentClassName="min-w-140"
-        data={accounts}
-        getRowId={({ id }) => id}
+        className="min-w-140"
+        rows={accounts}
       />
       {isCreating ? (
         <CreateForm
