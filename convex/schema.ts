@@ -98,6 +98,8 @@ export default defineSchema({
     displayName: v.optional(v.string()),
     eventId: v.id("events"),
     hasLeft: v.boolean(),
+    /** Manages the event as well, signed in as the player they are. */
+    isOrganizer: v.optional(v.boolean()),
     linkCode: v.string(),
     name: v.string(),
     nameKey: v.string(),

@@ -46,7 +46,7 @@ export const setImage = adminMutation({
   args: { bytes: v.union(v.null(), v.bytes()), missionId: v.id("missions") },
   handler: async (ctx, { bytes, missionId }) => {
     requireStatus(ctx.event, "draft", "active");
-    await limitRate(ctx, "image", ctx.admin._id);
+    await limitRate(ctx, "image", ctx.admin.id);
     const mission = await requireMission(ctx, ctx.event, missionId);
     await ctx.db.patch("missions", missionId, {
       imageId: await replaceImage(ctx, mission.imageId, bytes),

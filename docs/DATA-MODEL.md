@@ -42,6 +42,7 @@ players: {
   linkCode: v.string(),             // /j/<code>，7 碼
   pinCipher: v.string(),            // AES-GCM，iv + 密文，base64
   hasLeft: v.boolean(),             // 預設 false
+  isOrganizer: v.optional(v.boolean()),     // 也是這場活動的管理員
   countsInScore: v.boolean(),       // 預設 true；只有 hasLeft 時才可為 false
 }
   .index("by_event", ["eventId"])
@@ -194,7 +195,7 @@ Convex 沒有唯一鍵、外鍵或 CHECK。以下規則只靠 mutation 維持。
 
 內容審查的查詢（`admin.content.list`）含誰猜了誰和冒險紀錄，所以和答案一樣，要按「顯示答案」才訂閱。管理員帳號只有 Super Admin 讀得到，而且永遠不含密碼。
 
-Event Admin 不在該活動的 `eventAdmins` 內時，一律回「找不到活動」，不透露它存在。
+Event Admin 不在該活動的 `eventAdmins` 內，或 `isOrganizer` 的組員要看別場活動時，一律回「找不到活動」，不透露它存在。
 
 ## 容易漏掉的洩漏
 

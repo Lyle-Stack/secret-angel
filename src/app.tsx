@@ -84,13 +84,20 @@ function FrontDoor() {
   return page ? (
     <Navigate replace to={page} />
   ) : (
-    <CenteredCard description="請使用主辦人給你的連結" title="神秘小天使">
-      <p className="flex items-center gap-3 text-muted-foreground">
-        或
-        <Link className={buttonVariants({ variant: "outline" })} to="/admin">
+    <CenteredCard
+      description="請使用主辦人給你的連結"
+      footer={
+        <Link
+          className={buttonVariants({
+            className: "bg-background",
+            variant: "ghost",
+          })}
+          to="/admin"
+        >
           以管理員登入
         </Link>
-      </p>
-    </CenteredCard>
+      }
+      title="神秘小天使"
+    />
   );
 }

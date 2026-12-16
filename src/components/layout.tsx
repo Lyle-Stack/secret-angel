@@ -10,10 +10,13 @@ import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
 export function CenteredCard({
   children,
   description,
+  footer,
   title,
 }: {
   children?: ReactNode;
   description?: ReactNode;
+  /** Below the box, at its end: for the few who are in the wrong place. */
+  footer?: ReactNode;
   title: string;
 }) {
   return (
@@ -25,15 +28,18 @@ export function CenteredCard({
         speed={0.4}
         variant="topography"
       />
-      <div className="relative flex w-full max-w-md flex-col gap-4 bg-card p-6">
-        <Frame className="text-primary" />
-        <h1 className="text-xl font-bold">{title}</h1>
-        {description ? (
-          <p className="whitespace-pre-line text-muted-foreground">
-            {description}
-          </p>
-        ) : null}
-        {children}
+      <div className="flex w-full max-w-md flex-col gap-2">
+        <div className="relative flex flex-col gap-4 bg-card p-6">
+          <Frame className="text-primary" />
+          <h1 className="text-xl font-bold">{title}</h1>
+          {description ? (
+            <p className="whitespace-pre-line text-muted-foreground">
+              {description}
+            </p>
+          ) : null}
+          {children}
+        </div>
+        {footer ? <div className="flex justify-end">{footer}</div> : null}
       </div>
     </main>
   );

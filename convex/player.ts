@@ -7,12 +7,18 @@ import { roundPhase } from "../shared/rounds";
 import { nameKey, parseName, parseReason, parseText } from "../shared/text";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
-import { playerMutation, playerQuery } from "./functions";
+import {
+  findManager,
+  mayManage,
+  playerMutation,
+  playerQuery,
+} from "./functions";
 import { fail, requireStatus } from "./lib/fail";
 import { replaceImage } from "./lib/images";
 import { requireFreeName } from "./lib/names";
 import { limitRate } from "./lib/rateLimits";
 import { assignmentOf, imageUrl, listPlayers, listRounds } from "./lib/rows";
+import { startSession } from "./lib/sessions";
 import schema from "./schema";
 
 /** Someone as this player sees them. From the reveal on, who left has no id. */
@@ -97,6 +103,7 @@ export const home = playerQuery({
         displayName: player.displayName ?? player.name,
         hasLeft: player.hasLeft,
         id: player._id,
+        isOrganizer: player.isOrganizer === true,
         name: player.name,
       },
     };
@@ -115,9 +122,31 @@ export const home = playerQuery({
       displayName: v.string(),
       hasLeft: v.boolean(),
       id: v.id("players"),
+      isOrganizer: v.boolean(),
       name: v.string(),
     }),
   }),
+});
+
+/**
+ * For an organizer: a session for the admin pages, apart from the one they play
+ * with, so that each can be signed out alone. Null when the browser is already
+ * signed in by `adminToken` as someone who manages this event.
+ */
+export const openAdmin = playerMutation({
+  args: { adminToken: v.union(v.null(), v.string()) },
+  handler: async (ctx, { adminToken }) => {
+    const { event, player } = ctx;
+    if (!player.isOrganizer) {
+      fail("not-found");
+    }
+    await limitRate(ctx, "adminWrite", player._id);
+    const manager = adminToken && (await findManager(ctx, adminToken));
+    return manager && (await mayManage(ctx, manager, event._id))
+      ? null
+      : await startSession(ctx, { playerId: player._id });
+  },
+  returns: v.union(v.null(), v.string()),
 });
 
 /** One guess per round, changed as often as they like until the round ends. */

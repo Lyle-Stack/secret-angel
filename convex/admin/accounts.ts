@@ -7,6 +7,7 @@ import { superMutation, superQuery } from "../functions";
 import { adminByKey, isOnAnyRoster, sealPin } from "../lib/admins";
 import { fail } from "../lib/fail";
 import { newPin } from "../lib/pins";
+import { listPlayers } from "../lib/rows";
 import { endSessions } from "../lib/sessions";
 import schema from "../schema";
 
@@ -27,7 +28,7 @@ export const list = superQuery({
           eventIds: (await linksOf(ctx, admin._id)).map((l) => l.eventId),
           id: admin._id,
           isDisabled: admin.disabledAt !== undefined,
-          isMe: admin._id === ctx.admin._id,
+          isMe: admin._id === ctx.admin.id,
           name: admin.name,
           role: admin.role,
         }))
@@ -110,10 +111,17 @@ export const setEvents = superMutation({
   returns: v.null(),
 });
 
-/** The same from the event's side: who manages it, as a whole list. */
+/**
+ * The same from the event's side: who manages it, as a whole list. Players of
+ * the event can be among them. They need no account of their own.
+ */
 export const setOfEvent = superMutation({
-  args: { adminIds: v.array(v.id("admins")), eventId: v.id("events") },
-  handler: async (ctx, { adminIds, eventId }) => {
+  args: {
+    adminIds: v.array(v.id("admins")),
+    eventId: v.id("events"),
+    playerIds: v.array(v.id("players")),
+  },
+  handler: async (ctx, { adminIds, eventId, playerIds }) => {
     if (!(await ctx.db.get("events", eventId))) {
       fail("not-found");
     }
@@ -128,7 +136,18 @@ export const setOfEvent = superMutation({
       await requireEventAdmin(ctx, adminId);
       await ctx.db.insert("eventAdmins", { adminId, eventId });
     }
-    return null;
+    const players = await listPlayers(ctx, eventId);
+    const chosen = new Set(playerIds);
+    for (const { _id, isOrganizer = false } of players) {
+      const isChosen = chosen.delete(_id);
+      if (isChosen !== isOrganizer) {
+        await ctx.db.patch("players", _id, {
+          isOrganizer: isChosen || undefined,
+        });
+      }
+    }
+    // Who is left belongs to another event.
+    return chosen.size === 0 ? null : fail("not-found");
   },
   returns: v.null(),
 });

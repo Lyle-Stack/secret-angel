@@ -6,6 +6,7 @@ import { startProblems } from "../../shared/start";
 import { parseText } from "../../shared/text";
 import type { Doc, Id } from "../_generated/dataModel";
 import type { QueryCtx } from "../_generated/server";
+import type { Manager } from "../functions";
 import {
   accountQuery,
   adminMutation,
@@ -37,13 +38,16 @@ export const list = accountQuery({
       admin: { name: ctx.admin.name, role: ctx.admin.role },
       events: await Promise.all(
         events.map(async (event) => {
-          const [admins, players, rounds] = await Promise.all([
+          const [accounts, players, rounds] = await Promise.all([
             adminNames(ctx, event._id),
             listPlayers(ctx, event._id),
             listRounds(ctx, event._id),
           ]);
           return {
-            admins,
+            admins: [
+              ...accounts,
+              ...players.filter((p) => p.isOrganizer).map((p) => p.name),
+            ],
             id: event._id,
             isClosed: event.closedAt !== undefined,
             name: event.name,
@@ -62,7 +66,7 @@ export const list = accountQuery({
     }),
     events: v.array(
       v.object({
-        /** The event admins it is assigned to. Super admins manage them all. */
+        /** The event admins it is assigned to, and its organizers. Super admins manage them all. */
         admins: v.array(v.string()),
         id: v.id("events"),
         isClosed: v.boolean(),
@@ -195,6 +199,7 @@ export const get = adminQuery({
           displayName: player.displayName ?? null,
           hasLeft: player.hasLeft,
           id: player._id,
+          isOrganizer: player.isOrganizer === true,
           name: player.name,
           relatedGuesses: player.hasLeft
             ? guesses.filter(
@@ -263,6 +268,7 @@ export const get = adminQuery({
         displayName: v.union(v.null(), v.string()),
         hasLeft: v.boolean(),
         id: v.id("players"),
+        isOrganizer: v.boolean(),
         name: v.string(),
         /**
          * Guesses by and about this person: what leaving the score drops.
@@ -357,14 +363,18 @@ async function adminNames(
 
 async function managedEvents(
   ctx: QueryCtx,
-  admin: Doc<"admins">
+  manager: Manager
 ): Promise<Doc<"events">[]> {
-  if (admin.role === "super") {
+  if (manager.role === "super") {
     return await ctx.db.query("events").order("desc").take(100);
+  }
+  if (manager.eventId !== null) {
+    const event = await ctx.db.get("events", manager.eventId);
+    return event ? [event] : [];
   }
   const links = await ctx.db
     .query("eventAdmins")
-    .withIndex("by_admin", (q) => q.eq("adminId", admin._id))
+    .withIndex("by_admin", (q) => q.eq("adminId", manager.id as Id<"admins">))
     .order("desc")
     .take(100);
   const events = await Promise.all(

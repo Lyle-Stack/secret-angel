@@ -8,7 +8,8 @@ import type { Id } from "../../../convex/_generated/dataModel";
 import { Loading } from "../../components/layout";
 import { PageTabs } from "../../components/nav";
 import { TopBar } from "../../components/top-bar";
-import { Button } from "../../components/ui/button";
+import { Button, buttonVariants } from "../../components/ui/button";
+import { usePlayerSession } from "../../lib/sessions";
 import { EventForm } from "./event-form";
 import { EventStatus } from "./event-status";
 
@@ -69,6 +70,8 @@ export function EventArea({ token }: { token: string }) {
   const update = useMutation(api.admin.events.update);
   const [isEditing, setIsEditing] = useState(false);
 
+  const isPlaying = usePlayerSession(data?.event.code ?? "") !== null;
+
   if (data === undefined) {
     return <Loading />;
   }
@@ -91,6 +94,14 @@ export function EventArea({ token }: { token: string }) {
         }
       >
         <EventStatus event={event} />
+        {isPlaying ? (
+          <Link
+            className={buttonVariants({ size: "sm", variant: "ghost" })}
+            to={`/e/${event.code}`}
+          >
+            遊戲
+          </Link>
+        ) : null}
         {event.status === "finished" ? null : (
           <Button onClick={() => setIsEditing(true)} size="sm" variant="ghost">
             編輯

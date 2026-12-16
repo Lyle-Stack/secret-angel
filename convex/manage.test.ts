@@ -349,7 +349,12 @@ describe("event admins", () => {
       { eventIds: [eventId], isMe: false, name: "小幫手", role: "event" },
     ]);
     const assign = (adminIds: Id<"admins">[]) =>
-      t.mutation(api.admin.accounts.setOfEvent, { adminIds, eventId, token });
+      t.mutation(api.admin.accounts.setOfEvent, {
+        adminIds,
+        eventId,
+        playerIds: [],
+        token,
+      });
     await assign([]);
     await expect(read(t, theirs)).rejects.toThrow("not-found");
     await assign([adminId, adminId]);
@@ -387,6 +392,7 @@ describe("event admins", () => {
         t.mutation(api.admin.accounts.setOfEvent, {
           adminIds: [adminId],
           eventId,
+          playerIds: [],
           token,
         }),
       () =>
@@ -445,5 +451,120 @@ describe("event admins", () => {
         token,
       })
     ).rejects.toThrow("not-found");
+  });
+});
+
+describe("an organizer, who is a player too", () => {
+  async function withOrganizer() {
+    const game = await runningGame();
+    const { key, person, t } = game;
+    const { eventId } = key;
+    const who = person("甲");
+    const choose = (playerIds: Id<"players">[]) =>
+      t.mutation(api.admin.accounts.setOfEvent, {
+        ...key,
+        adminIds: [],
+        playerIds,
+      });
+    const open = (token: string, adminToken: string | null = null) =>
+      t.mutation(api.player.openAdmin, { adminToken, token });
+    await choose([who.id]);
+    const token = must(await open(who.token));
+    return { ...game, choose, mine: { eventId, token }, open, who };
+  }
+
+  it("manages their event without another login, and only theirs", async () => {
+    const { key, mine, t, who } = await withOrganizer();
+    expect((await read(t, mine)).event.name).toBe("聖誕");
+    const other = await t.mutation(api.admin.events.create, {
+      description: "",
+      name: "另一場",
+      token: key.token,
+    });
+    await expect(read(t, { ...mine, eventId: other })).rejects.toThrow(
+      "not-found"
+    );
+    const list = await t.query(api.admin.events.list, { token: mine.token });
+    expect(list).toMatchObject({
+      admin: { name: "甲", role: "event" },
+      events: [{ admins: ["甲"], name: "聖誕" }],
+    });
+    const { me } = await t.query(api.player.home, { token: who.token });
+    expect(me.isOrganizer).toBe(true);
+    await t.mutation(api.admin.events.update, {
+      ...mine,
+      description: "",
+      name: "改名",
+    });
+  });
+
+  it("cannot do what is a super admin's", async () => {
+    const { mine, t, who } = await withOrganizer();
+    await expect(
+      t.query(api.admin.accounts.list, { token: mine.token })
+    ).rejects.toThrow("not-found");
+    await expect(
+      t.mutation(api.admin.accounts.setOfEvent, {
+        ...mine,
+        adminIds: [],
+        playerIds: [who.id],
+      })
+    ).rejects.toThrow("not-found");
+  });
+
+  it("is chosen one by one: the others manage nothing", async () => {
+    const { key, mine, open, person, t } = await withOrganizer();
+    const { token } = person("乙");
+    await expect(open(token)).rejects.toThrow("not-found");
+    await expect(read(t, { ...key, token })).rejects.toThrow("signed-out");
+    const { me } = await t.query(api.player.home, { token });
+    expect(me.isOrganizer).toBe(false);
+    expect((await read(t, mine)).players.map((p) => p.isOrganizer)).toEqual([
+      true,
+      false,
+      false,
+      false,
+    ]);
+  });
+
+  it("stops at once, and still plays", async () => {
+    const { choose, mine, t, who } = await withOrganizer();
+    await choose([]);
+    await expect(read(t, mine)).rejects.toThrow("signed-out");
+    const { me } = await t.query(api.player.home, { token: who.token });
+    expect(me.isOrganizer).toBe(false);
+  });
+
+  it("keeps the admin login that the browser has, if it is enough", async () => {
+    const { key, mine, open, person, who } = await withOrganizer();
+    expect(await open(who.token, key.token)).toBeNull();
+    expect(await open(who.token, mine.token)).toBeNull();
+    expect(await open(who.token, person("乙").token)).not.toBeNull();
+    expect(await open(who.token, "nobody")).not.toBeNull();
+  });
+
+  it("is signed out everywhere by a new PIN", async () => {
+    const { key, mine, t, who } = await withOrganizer();
+    await t.mutation(api.admin.players.resetPin, { ...key, playerId: who.id });
+    await expect(read(t, mine)).rejects.toThrow("signed-out");
+  });
+
+  it("is never someone from another event", async () => {
+    const { choose, key, mine, t, who } = await withOrganizer();
+    const other = await t.mutation(api.admin.events.create, {
+      description: "",
+      name: "另一場",
+      token: key.token,
+    });
+    await expect(
+      t.mutation(api.admin.accounts.setOfEvent, {
+        adminIds: [],
+        eventId: other,
+        playerIds: [who.id],
+        token: key.token,
+      })
+    ).rejects.toThrow("not-found");
+    await choose([who.id]);
+    expect((await read(t, mine)).event.name).toBe("聖誕");
   });
 });

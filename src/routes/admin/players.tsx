@@ -9,10 +9,11 @@ import { FormModal } from "../../components/form-modal";
 import { Nothing, Section } from "../../components/layout";
 import { ListTable } from "../../components/list-table";
 import type { Column } from "../../components/list-table";
-import { PersonAvatar, ShortName } from "../../components/person";
+import { PersonAvatar } from "../../components/person";
 import { RowMenu } from "../../components/row-menu";
 import { TextInput } from "../../components/text-input";
 import { Toggle } from "../../components/toggle";
+import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
 import { copy } from "../../lib/copy";
 import { allInvitesText, inviteText } from "../../lib/invites";
@@ -128,17 +129,18 @@ function Roster({
 
   const columns: Column<Player>[] = [
     {
-      cell: ({ avatarUrl, displayName, id, name }) => (
+      cell: ({ avatarUrl, displayName, id, isOrganizer, name }) => (
         <div className="flex items-center gap-2">
           <PersonAvatar id={id} size="sm" url={avatarUrl} />
-          <div>
-            <ShortName className="font-medium" name={name} />
+          {/* In full: nowhere else can the organizer read the second one. */}
+          <div className="max-w-[18rem] min-w-24 wrap-anywhere whitespace-normal">
+            <p className="font-medium">{name}</p>
             {displayName === null || displayName === name ? null : (
-              <ShortName
-                className="text-xs text-muted-foreground"
-                name={`顯示為「${displayName}」`}
-              />
+              <p className="text-xs text-muted-foreground">
+                顯示為「{displayName}」
+              </p>
             )}
+            {isOrganizer ? <Badge>活動管理員</Badge> : null}
           </div>
         </div>
       ),

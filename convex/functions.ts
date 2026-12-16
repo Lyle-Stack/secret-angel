@@ -33,7 +33,16 @@ export const playerMutation = customMutation(mutation, {
   }),
 });
 
-/** An admin, and an event they may manage. */
+/** Who manages an event: an admin, or a player who was made its organizer. */
+export interface Manager {
+  /** An organizer's only event. */
+  eventId: Id<"events"> | null;
+  id: Id<"admins"> | Id<"players">;
+  name: string;
+  role: Doc<"admins">["role"];
+}
+
+/** A manager, and an event of theirs. */
 export const adminQuery = customQuery(query, {
   args: { eventId: v.id("events"), token: v.string() },
   input: async (ctx, { eventId, token }) => ({
@@ -46,7 +55,7 @@ export const adminMutation = customMutation(mutation, {
   args: { eventId: v.id("events"), token: v.string() },
   input: async (ctx, { eventId, token }) => {
     const found = await readEventAdmin(ctx, token, eventId);
-    await limitRate(ctx, "adminWrite", found.admin._id);
+    await limitRate(ctx, "adminWrite", found.admin.id);
     return { args: {}, ctx: found };
   },
 });
@@ -60,12 +69,12 @@ export const viewerQuery = customQuery(query, {
   }),
 });
 
-/** Any admin, for what is about them and not about one event. */
+/** Any manager, for what is about them and not about one event. */
 export const accountQuery = customQuery(query, {
   args: { token: v.string() },
   input: async (ctx, { token }) => ({
     args: {},
-    ctx: { admin: await readAdmin(ctx, token) },
+    ctx: { admin: await readManager(ctx, token) },
   }),
 });
 
@@ -82,7 +91,7 @@ export const superMutation = customMutation(mutation, {
   args: { token: v.string() },
   input: async (ctx, { token }) => {
     const admin = await readSuperAdmin(ctx, token);
-    await limitRate(ctx, "adminWrite", admin._id);
+    await limitRate(ctx, "adminWrite", admin.id);
     return { args: {}, ctx: { admin } };
   },
 });
@@ -99,24 +108,42 @@ async function readPlayer(
     return fail("signed-out");
   }
   // The one place that shuts the players out. Their sessions stay, so that
-  // whoever was signed in still is when the event opens again.
-  return event.closedAt === undefined
+  // whoever was signed in still is when the event opens again. An organizer
+  // stays, like every manager, or could not open it.
+  return event.closedAt === undefined || player.isOrganizer
     ? { event, player }
     : fail("event-closed");
 }
 
-async function readAdmin(ctx: QueryCtx, token: string): Promise<Doc<"admins">> {
+/** Null for a player who manages nothing, as for a token of nobody. */
+export async function findManager(
+  ctx: QueryCtx,
+  token: string
+): Promise<Manager | null> {
   const session = await findSession(ctx, token);
   const admin =
     session?.adminId && (await ctx.db.get("admins", session.adminId));
-  return admin && admin.disabledAt === undefined ? admin : fail("signed-out");
+  if (admin && admin.disabledAt === undefined) {
+    return { eventId: null, id: admin._id, name: admin.name, role: admin.role };
+  }
+  const player =
+    session?.playerId && (await ctx.db.get("players", session.playerId));
+  return player && player.isOrganizer
+    ? {
+        eventId: player.eventId,
+        id: player._id,
+        name: player.name,
+        role: "event",
+      }
+    : null;
 }
 
-async function readSuperAdmin(
-  ctx: QueryCtx,
-  token: string
-): Promise<Doc<"admins">> {
-  const admin = await readAdmin(ctx, token);
+async function readManager(ctx: QueryCtx, token: string): Promise<Manager> {
+  return (await findManager(ctx, token)) ?? fail("signed-out");
+}
+
+async function readSuperAdmin(ctx: QueryCtx, token: string): Promise<Manager> {
+  const admin = await readManager(ctx, token);
   return admin.role === "super" ? admin : fail("not-found");
 }
 
@@ -124,8 +151,8 @@ async function readEventAdmin(
   ctx: QueryCtx,
   token: string,
   eventId: Id<"events">
-): Promise<{ admin: Doc<"admins">; event: Doc<"events"> }> {
-  const admin = await readAdmin(ctx, token);
+): Promise<{ admin: Manager; event: Doc<"events"> }> {
+  const admin = await readManager(ctx, token);
   const event = await ctx.db.get("events", eventId);
   // The same answer for both, so that an event's existence is not told.
   return event && (await mayManage(ctx, admin, eventId))
@@ -145,18 +172,21 @@ async function readViewedEvent(
   return event._id === eventId ? event : fail("not-found");
 }
 
-async function mayManage(
+export async function mayManage(
   ctx: QueryCtx,
-  admin: Doc<"admins">,
+  manager: Manager,
   eventId: Id<"events">
 ): Promise<boolean> {
-  if (admin.role === "super") {
+  if (manager.role === "super") {
     return true;
+  }
+  if (manager.eventId !== null) {
+    return manager.eventId === eventId;
   }
   const link = await ctx.db
     .query("eventAdmins")
     .withIndex("by_event", (q) =>
-      q.eq("eventId", eventId).eq("adminId", admin._id)
+      q.eq("eventId", eventId).eq("adminId", manager.id as Id<"admins">)
     )
     .unique();
   return link !== null;
