@@ -26,6 +26,7 @@
 | 納入計分 | `countsInScore` | 關掉後，和那個人有關的猜測全部失效 |
 | 已隱藏 | `isHidden` | 主辦人遮住某段內容。**和「已離開」不同**，那是遮住一個人 |
 | 避雷模式 | `showAnswers: false` | 後台不載入答案 |
+| 關閉活動 | `closedAt` | 已結束的活動不再給組員看。可以重新開放，**和刪除不同** |
 | 開始揭曉 | `beginReveal` | Active → Reveal。最後一輪結束後才能按，之後資料不能再改 |
 | 返回 | `cancelReveal` | Reveal → Active。只在還沒揭曉第一筆時可用 |
 | 登入鎖定 | `loginGuard` | 輸錯 5 次密碼後等 1 分鐘。**文件裡的「鎖定」只指這個** |

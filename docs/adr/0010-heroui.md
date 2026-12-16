@@ -4,22 +4,30 @@
 
 ## 決定
 
-畫面盡量直接使用 HeroUI 元件，第一版不自訂視覺風格。
+畫面直接用 HeroUI 和 HeroUI Pro 的元件，不自己造元件，也不自訂元件的樣式。寫之前先查文件有沒有現成的。
 
 | 用途 | 元件 |
 | --- | --- |
 | 組員 4 碼密碼 | `InputOTP`，4 格，只收數字。它沒有遮蔽選項，所以數字會顯示出來 |
 | 管理員 4 碼密碼 | `TextField`，`type="password"`、`inputMode="numeric"`，避免投影時被看到 |
-| 表單 | `TextField`、`TextArea`、`Select`、`Switch`、`NumberField`；日期用瀏覽器內建的欄位 |
-| 選猜測對象 | `RadioGroup` 卡片，或 `ListBox` |
-| 名單與積分表 | 桌機 `Table`／`DataGrid`，手機用卡片 |
+| 表單 | `Form` 包住欄位，錯誤用欄位裡的 `FieldError`，伺服器的拒絕用 `validationErrors`。`ErrorMessage` 只能放在 `TagGroup` 這類元件裡，放在表單會讓畫面壞掉 |
+| 日期和整點 | `DatePicker` 加 `TimeField` |
+| 選猜測對象 | `RadioButtonGroup` |
+| 後台的清單 | `DataGrid`；活動總覽用 `ListView`；積分表用 `Accordion` |
+| 一列的操作 | `Dropdown` |
 | 確認 | `AlertDialog` |
-| 後台導覽 | `Tabs` 或 `Sidebar` |
-| 配對拖拉【完整版】 | `Kanban` 的做法，底層是 React Aria 的拖放 |
+| 導覽 | `Navbar` 加 `Tabs`，分頁是真的連結 |
+| 配對拖拉 | `DataGrid` 的 `onReorder`，底層是 React Aria 的拖放 |
+| 上傳圖片 | `DropZone` |
+| 沒有資料、提示 | `EmptyState`、`Alert` |
+
+區塊只用標題加 `Separator` 分開，不用 `Card`。`Card` 只留給登入和單獨一則訊息。
+
+顏色只改 HeroUI 的變數，集中在 `src/styles.css`：頁面灰、第一層白、第二層藍、第三層紫。`index.html` 的 `light` 主題和 `bg-background text-foreground` 不能拿掉，否則整頁會變成白底。
 
 ## 理由
 
-你其他專案已在使用，元件也已處理鍵盤操作和螢幕閱讀器。草稿版的時間應該花在規則和揭曉流程。
+你其他專案已在使用，元件也已處理鍵盤操作和螢幕閱讀器。時間應該花在規則和揭曉流程。
 
 React Aria 的拖放支援鍵盤操作，所以不另外引入 dnd-kit。
 

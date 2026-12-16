@@ -30,7 +30,9 @@
 
 ## 做事方式
 
-- 介面文字用繁體中文，用語對照 CONTEXT。介面優先用 HeroUI v3 元件，寫之前先用 HeroUI MCP 查文件。
+- 介面文字用繁體中文，用語對照 CONTEXT。
+- **介面一律先用 HeroUI 和 HeroUI Pro 現成的元件、`Form`、`FieldError`，不自己造元件或樣式。** 寫之前先用 HeroUI MCP 查文件，對照表在 `docs/adr/0010-heroui.md`。
+- 區塊用標題和格線分組，不要預設用 `Card`。顏色只改 `src/styles.css` 裡的 HeroUI 變數。
 - Convex 的用法以 `node_modules/convex/docs/` 為準。
 - 計分、揭曉、配對先寫測試再寫程式。
 - 部署到正式環境前，先說明目標環境並取得同意。活動進行中更要確認。

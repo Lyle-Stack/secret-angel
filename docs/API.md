@@ -17,7 +17,9 @@
 | `/admin/:eventId/pairing` | 4 | 管理員 |
 | `/admin/:eventId/missions` | 5 | 管理員 |
 | `/admin/:eventId/rounds` | 6 | 管理員 |
+| `/admin/:eventId/content` | 6 的內容審查 | 管理員 |
 | `/admin/:eventId/reveal` | 7 | 管理員 |
+| `/admin/accounts` | 2 的管理員列表 | Super Admin |
 | `/stage/:eventId` | 12 或 13 的投影版，沒有任何控制項 | 管理員 |
 
 `/j/` 和 `/e/` 的代碼先用格式檢查（剛好 7 碼、都在字母表內），不符就直接顯示連結無效，不查資料庫。
@@ -27,7 +29,7 @@
 ## 共用規則
 
 - 除了登入和連結查詢，每個公開函式都有 `token` 引數，並由共用的包裝函式換成身分。handler 只能從包裝後的 `ctx` 取得「我是誰」，**不接受用戶端傳來的玩家 ID 當身分**。
-- 包裝有七種：`playerQuery`、`playerMutation`；`viewerQuery` 給揭曉頁，這場活動的組員和管理員都能用；`adminQuery`、`adminMutation` 需帶 `eventId` 並檢查權限；`accountQuery` 給不屬於單一活動的資料（活動清單）；`superMutation` 再多檢查角色。組員和管理員的寫入都有限流。
+- 包裝有八種：`playerQuery`、`playerMutation`；`viewerQuery` 給揭曉頁，這場活動的組員和管理員都能用；`adminQuery`、`adminMutation` 需帶 `eventId` 並檢查權限；`accountQuery` 給不屬於單一活動的資料（活動清單）；`superQuery`、`superMutation` 再多檢查角色。活動關閉後，組員的包裝一律回 `event-closed`，登入狀態保留。組員和管理員的寫入都有限流。
 - 所有公開函式都寫 `args` 和 `returns` 驗證。
 - 時間判斷只在 mutation 裡做。query 不使用 `Date.now()`。
 - 登入失敗要**回傳結果，不能丟出錯誤**。丟出錯誤會讓整筆交易復原，錯誤次數就不會被記住，登入鎖定形同虛設。
@@ -38,7 +40,7 @@
 
 | 函式 | 說明 |
 | --- | --- |
-| `auth.lookup({ kind, code })` query | 活動名稱和說明，或 `null` |
+| `auth.lookup({ kind, code })` query | 活動名稱、說明和 `isClosed`，或 `null` |
 | `auth.loginByName({ eventCode, name, pin })` | 組員，活動連結 |
 | `auth.loginByLink({ linkCode, pin })` | 組員，個人連結 |
 | `auth.loginAdmin({ name, pin })` | 管理員 |
@@ -54,6 +56,7 @@
 | { ok: false, reason: "locked", retryAfterMs: number }
 | { ok: false, reason: "busy", retryAfterMs: number }   // 來源限流
 | { ok: false, reason: "bad-link" }                     // 連結的代碼不存在
+| { ok: false, reason: "closed" }                       // 活動已關閉
 ```
 
 ### `player`（組員）
@@ -75,18 +78,20 @@
 
 ### `admin`
 
-依畫面分檔，下表省略開頭的 `admin.`，例如 `events.list` 就是 `admin.events.list`。標【完整版】的還沒有做。
+依畫面分檔，下表省略開頭的 `admin.`，例如 `events.list` 就是 `admin.events.list`。
 
 | 函式 | 可用狀態 |
 | --- | --- |
 | `events.list()`、`events.get({ showAnswers })` query | 全部 |
 | `events.create({ name, description })`（Super） | — |
 | `events.update({ name, description })` | Finished 之前 |
+| `events.setClosed({ isClosed })`：關閉或重新開放 | Finished |
+| `events.remove({ name })`（Super）：`name` 要和活動名稱相同 | 全部 |
 | `players.importRows({ rows: [{ name, displayName? }] })` | Draft |
 | `players.rename({ playerId, name })` | Reveal 之前 |
 | `players.resetPin({ playerId })`：換新密碼，並登出那個人的所有裝置 | 全部 |
 | `players.credentials()` mutation：解密並回傳姓名、連結代碼、密碼 | 全部 |
-| `players.remove({ playerId })` | Draft；【完整版】Active：沒有任何猜測紀錄、剩下至少 3 人，並自動接好配對 |
+| `players.remove({ playerId })` | Draft；Active 時要沒有任何猜測紀錄、剩下至少 3 人，並自動接好配對 |
 | `players.setLeft({ playerId, hasLeft, countsInScore })` | Active、Reveal、Finished。`countsInScore` 只在 Active 可改；不納入計分的人在 Active 之後不能改回沒離開 |
 | `missions.save({ missionId \| null, title, body })`、`missions.setImage({ missionId, bytes \| null })`、`missions.remove({ missionId })` | Reveal 之前 |
 | `pairing.save({ expectedVersion, rows: [{ angelId, wardId, missionId }] })` | Draft（可不完整）、Active（每人都有小主人和任務卡，而且合法） |
@@ -101,8 +106,9 @@
 | `reveal.preview()` query：下一筆 | Reveal，要按顯示答案才訂閱 |
 | `reveal.setChampion({ playerId \| null })` | Reveal 的結算總覽 |
 | `reveal.finish()` | Reveal 的結算總覽 |
-| 【完整版】隱藏內容的開關。草稿版是下方的內部函式 `admin.content.setHidden` | 全部 |
-| 【完整版】`admin.saveEventAdmin(…)`、`assignEventAdmin(…)`、`deleteEvent(…)`（Super） | — |
+| `content.list()` query：全部猜測理由和冒險紀錄，要按顯示答案才訂閱 | 全部 |
+| `content.setHidden({ isHidden, target })`：`target` 是 `{ guessId }` 或 `{ logId }`，所有畫面立即生效 | 全部 |
+| `accounts.list()` query、`accounts.create({ name, eventIds })`、`accounts.resetPin({ adminId })`、`accounts.setDisabled({ adminId, isDisabled })`、`accounts.setEvents({ adminId, eventIds })`（Super）。新增和重設會回傳新密碼，之後不能再讀取 | — |
 
 `events.get` 給已離開的組員帶上相關猜測筆數（猜過和被猜的合計），給關閉「納入計分」前的提醒使用。**只有已離開的人才有**，否則主辦人能從數字看出誰被猜了幾次。
 
@@ -112,7 +118,6 @@
 | --- | --- |
 | `bootstrap.createSuperAdmin({ name, pin })` | 建立第一位管理員，只能從 CLI 或 Dashboard 執行 |
 | `bootstrap.resetAdminPin({ name, pin })` | 管理員忘記密碼時 |
-| `admin.content.setHidden({ isHidden, target })` | 隱藏或恢復一筆猜測理由（`target: { guessId }`）或一份冒險紀錄（`target: { logId }`），所有畫面立即生效 |
 | `dev.seed({ players, rounds, isOver })` | 只在開發環境建立測試活動；正式環境直接拒絕。`isOver: true` 時輪次已結束、猜測和紀錄都填好，可以直接揭曉 |
 
 ## 錯誤
@@ -123,6 +128,7 @@
 | --- | --- |
 | `signed-out` | 登入已失效，請重新登入 |
 | `not-found` | 找不到這個頁面 |
+| `event-closed` | 活動已經關閉 |
 | `wrong-state` | 活動狀態已改變，請重新整理 |
 | `round-closed` | 這一輪已經截止 |
 | `round-not-open` | 這一輪還沒開始 |
@@ -147,4 +153,7 @@
 | `no-missions` | 還沒有任務卡，請先新增 |
 | `limit-reached` | 數量已達上限 |
 | `in-use` | 正在使用中，不能刪除 |
+| `has-guesses` | 這個人猜過別人或被猜過，不能刪除，請改用「已離開」 |
+| `too-few-players` | 至少要留下 3 位組員 |
+| `name-mismatch` | 輸入的名稱和活動名稱不同 |
 | `too-fast` | 操作太頻繁，請 X 秒後再試 |
