@@ -13,11 +13,20 @@ function siteUrl(env: Record<string, string>): string {
   );
 }
 
-/** A wrong one would only show after the links were sent to everybody. */
+/**
+ * Optional: without it, copied links use the address that is open. A wrong one
+ * stops the build, else it would show only after the links were sent.
+ */
 function checkLinkUrl(env: Record<string, string>): void {
-  const url = env.VITE_LINK_URL;
-  if (url && !/^https:\/\/[^\s#]+$/u.test(url)) {
-    throw new Error(`VITE_LINK_URL 要以 https:// 開頭：${url}`);
+  const link = env.VITE_LINK_URL;
+  if (!link) {
+    return;
+  }
+  const url = URL.parse(link);
+  if (url?.protocol !== "https:" || url.hash !== "") {
+    throw new Error(
+      `VITE_LINK_URL 要是 https:// 開頭的完整網址，不能有 #：${link}`
+    );
   }
 }
 
