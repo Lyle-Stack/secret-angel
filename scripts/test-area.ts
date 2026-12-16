@@ -23,7 +23,8 @@ if (output("git", ["status", "--porcelain"]) !== "") {
 }
 
 const { CONVEX_DEPLOY_KEY: _, ...inherited } = process.env;
-const env = { ...inherited, CONVEX_DEPLOYMENT: target };
+// `SITE_URL` may be the domain of production.
+const env = { ...inherited, CONVEX_DEPLOYMENT: target, SITE_URL: "" };
 const commit = output("git", ["log", "-1", "--format=%h %s"]);
 console.log(`測試區 ${target} ← ${commit}`);
 
