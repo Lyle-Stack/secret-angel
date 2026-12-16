@@ -8,7 +8,8 @@ import { IMAGE_MAX_BYTES } from "../../shared/limits";
  * and with it where a photo was taken.
  */
 
-const AVATAR_SIDE = 300;
+/** Twice the size that it is shown in, for sharp screens. */
+const AVATAR_SIDE = 200;
 const PHOTO_SIDE = 1200;
 /** Below this a photo is no longer worth sending. */
 const MIN_SIDE = 320;

@@ -27,7 +27,7 @@ export const DEFAULT_POINTS = {
 export const TEXT_MAX = {
   eventDescription: 500,
   eventName: 40,
-  logText: 1000,
+  logText: 500,
   missionBody: 1000,
   missionTitle: 40,
   name: 20,
