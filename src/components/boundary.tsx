@@ -8,7 +8,7 @@ import { Button } from "./ui/button";
 interface Props {
   children: ReactNode;
   /** Forgets the token. What is around this then shows the login. */
-  onSignedOut: () => void;
+  onSignedOut?: () => void;
 }
 
 /**
@@ -27,7 +27,7 @@ export class SessionBoundary extends Component<Props, { error: unknown }> {
 
   override componentDidCatch(error: unknown) {
     if (codeOf(error) === "signed-out") {
-      this.props.onSignedOut();
+      this.props.onSignedOut?.();
     }
   }
 

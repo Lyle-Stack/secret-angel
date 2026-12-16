@@ -96,11 +96,19 @@ export const superMutation = customMutation(mutation, {
   },
 });
 
+type Session = Doc<"sessions"> | null;
+
 async function readPlayer(
   ctx: QueryCtx,
   token: string
 ): Promise<{ event: Doc<"events">; player: Doc<"players"> }> {
-  const session = await findSession(ctx, token);
+  return await playerOf(ctx, await findSession(ctx, token));
+}
+
+async function playerOf(
+  ctx: QueryCtx,
+  session: Session
+): Promise<{ event: Doc<"events">; player: Doc<"players"> }> {
   const player =
     session?.playerId && (await ctx.db.get("players", session.playerId));
   const event = player && (await ctx.db.get("events", player.eventId));
@@ -120,7 +128,13 @@ export async function findManager(
   ctx: QueryCtx,
   token: string
 ): Promise<Manager | null> {
-  const session = await findSession(ctx, token);
+  return await managerOf(ctx, await findSession(ctx, token));
+}
+
+async function managerOf(
+  ctx: QueryCtx,
+  session: Session
+): Promise<Manager | null> {
   const admin =
     session?.adminId && (await ctx.db.get("admins", session.adminId));
   if (admin && admin.disabledAt === undefined) {
@@ -152,7 +166,15 @@ async function readEventAdmin(
   token: string,
   eventId: Id<"events">
 ): Promise<{ admin: Manager; event: Doc<"events"> }> {
-  const admin = await readManager(ctx, token);
+  return await eventAdminOf(ctx, await findSession(ctx, token), eventId);
+}
+
+async function eventAdminOf(
+  ctx: QueryCtx,
+  session: Session,
+  eventId: Id<"events">
+): Promise<{ admin: Manager; event: Doc<"events"> }> {
+  const admin = (await managerOf(ctx, session)) ?? fail("signed-out");
   const event = await ctx.db.get("events", eventId);
   // The same answer for both, so that an event's existence is not told.
   return event && (await mayManage(ctx, admin, eventId))
@@ -167,8 +189,8 @@ async function readViewedEvent(
 ): Promise<Doc<"events">> {
   const session = await findSession(ctx, token);
   const { event } = session?.playerId
-    ? await readPlayer(ctx, token)
-    : await readEventAdmin(ctx, token, eventId);
+    ? await playerOf(ctx, session)
+    : await eventAdminOf(ctx, session, eventId);
   return event._id === eventId ? event : fail("not-found");
 }
 

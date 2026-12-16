@@ -18,6 +18,8 @@ import type * as admin_reveal from "../admin/reveal.js";
 import type * as admin_rounds from "../admin/rounds.js";
 import type * as auth from "../auth.js";
 import type * as bootstrap from "../bootstrap.js";
+import type * as cleanup from "../cleanup.js";
+import type * as crons from "../crons.js";
 import type * as dev from "../dev.js";
 import type * as functions from "../functions.js";
 import type * as lib_admins from "../lib/admins.js";
@@ -55,6 +57,8 @@ declare const fullApi: ApiFromModules<{
   "admin/rounds": typeof admin_rounds;
   auth: typeof auth;
   bootstrap: typeof bootstrap;
+  cleanup: typeof cleanup;
+  crons: typeof crons;
   dev: typeof dev;
   functions: typeof functions;
   "lib/admins": typeof lib_admins;
