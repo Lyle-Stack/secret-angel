@@ -1,3 +1,5 @@
+import { siteLink } from "./site-link";
+
 export interface Invite {
   linkCode: string;
   name: string;
@@ -9,7 +11,7 @@ export function inviteText(eventName: string, invite: Invite): string {
   return [
     `【${eventName}】`,
     `${invite.name}，這是你的專屬連結：`,
-    `${window.location.origin}/j/${invite.linkCode}`,
+    siteLink(`/j/${invite.linkCode}`),
     `密碼：${invite.pin}`,
     "連結和密碼只給你一個人，請不要轉傳。",
   ].join("\n");

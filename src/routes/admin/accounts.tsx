@@ -24,6 +24,7 @@ import {
   DialogTitle,
 } from "../../components/ui/dialog";
 import { copy } from "../../lib/copy";
+import { siteLink } from "../../lib/site-link";
 import { useRun } from "../../lib/use-run";
 import { useOverview } from "./overview";
 
@@ -311,7 +312,7 @@ function PinDialog({
           <Button
             onClick={() =>
               copy(
-                `管理後台：${window.location.origin}/admin\n名稱：${name}\n密碼：${pin}`,
+                `管理後台：${siteLink("/admin")}\n名稱：${name}\n密碼：${pin}`,
                 "登入資料"
               )
             }

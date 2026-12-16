@@ -17,6 +17,7 @@ import { Button } from "../../components/ui/button";
 import { copy } from "../../lib/copy";
 import { allInvitesText, inviteText } from "../../lib/invites";
 import type { Invite } from "../../lib/invites";
+import { siteLink } from "../../lib/site-link";
 import { useRun } from "../../lib/use-run";
 import { ImportSection } from "./import-section";
 import { useAdminPage } from "./shell";
@@ -49,9 +50,7 @@ export function PlayersPage() {
         actions={
           <>
             <Button
-              onClick={() =>
-                copy(`${window.location.origin}/e/${event.code}`, "活動連結")
-              }
+              onClick={() => copy(siteLink(`/e/${event.code}`), "活動連結")}
               size="sm"
               variant="outline"
             >
