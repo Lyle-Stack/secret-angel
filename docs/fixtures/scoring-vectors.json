@@ -1,0 +1,1889 @@
+[
+  {
+    "title": "基本：2 輪、配分 2/3/2",
+    "left": [],
+    "notCounted": [],
+    "pairing": {
+      "小明": "小美",
+      "小美": "阿宏",
+      "阿宏": "小明",
+      "佳佳": "大衛",
+      "大衛": "小雨",
+      "小雨": "佳佳"
+    },
+    "rounds": [
+      {
+        "n": 1,
+        "A": 2,
+        "B": 3,
+        "C": 2
+      },
+      {
+        "n": 2,
+        "A": 2,
+        "B": 3,
+        "C": 2
+      }
+    ],
+    "guesses": [
+      {
+        "id": "r1-1",
+        "round": 1,
+        "by": "小明",
+        "target": "阿宏"
+      },
+      {
+        "id": "r1-2",
+        "round": 1,
+        "by": "小美",
+        "target": "佳佳"
+      },
+      {
+        "id": "r1-3",
+        "round": 1,
+        "by": "阿宏",
+        "target": "佳佳"
+      },
+      {
+        "id": "r1-4",
+        "round": 1,
+        "by": "佳佳",
+        "target": "小雨"
+      },
+      {
+        "id": "r1-5",
+        "round": 1,
+        "by": "大衛",
+        "target": "阿宏"
+      },
+      {
+        "id": "r1-6",
+        "round": 1,
+        "by": "小雨",
+        "target": "小明"
+      },
+      {
+        "id": "r2-1",
+        "round": 2,
+        "by": "小明",
+        "target": "阿宏"
+      },
+      {
+        "id": "r2-2",
+        "round": 2,
+        "by": "小美",
+        "target": "小明"
+      },
+      {
+        "id": "r2-3",
+        "round": 2,
+        "by": "阿宏",
+        "target": "佳佳"
+      },
+      {
+        "id": "r2-4",
+        "round": 2,
+        "by": "佳佳",
+        "target": "小明"
+      },
+      {
+        "id": "r2-5",
+        "round": 2,
+        "by": "大衛",
+        "target": "佳佳"
+      },
+      {
+        "id": "r2-6",
+        "round": 2,
+        "by": "小雨",
+        "target": "大衛"
+      }
+    ],
+    "voided": [],
+    "truthOrder": [
+      "小明",
+      "小美",
+      "阿宏",
+      "佳佳",
+      "大衛",
+      "小雨"
+    ],
+    "checkpoints": [
+      {
+        "at": "第 1 輪揭曉完",
+        "cursor": 6,
+        "board": [
+          {
+            "rank": 1,
+            "name": "佳佳",
+            "total": 4,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 4,
+            "namedCount": 2,
+            "namedPeople": 2
+          },
+          {
+            "rank": 1,
+            "name": "阿宏",
+            "total": 4,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 4,
+            "namedCount": 2,
+            "namedPeople": 2
+          },
+          {
+            "rank": 3,
+            "name": "小明",
+            "total": 2,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 2,
+            "namedCount": 1,
+            "namedPeople": 1
+          },
+          {
+            "rank": 3,
+            "name": "小雨",
+            "total": 2,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 2,
+            "namedCount": 1,
+            "namedPeople": 1
+          },
+          {
+            "rank": 5,
+            "name": "大衛",
+            "total": 0,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 0,
+            "namedCount": 0,
+            "namedPeople": 0
+          },
+          {
+            "rank": 5,
+            "name": "小美",
+            "total": 0,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 0,
+            "namedCount": 0,
+            "namedPeople": 0
+          }
+        ]
+      },
+      {
+        "at": "第 2 輪揭曉完",
+        "cursor": 12,
+        "board": [
+          {
+            "rank": 1,
+            "name": "佳佳",
+            "total": 8,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 8,
+            "namedCount": 4,
+            "namedPeople": 3
+          },
+          {
+            "rank": 2,
+            "name": "小明",
+            "total": 6,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 6,
+            "namedCount": 3,
+            "namedPeople": 3
+          },
+          {
+            "rank": 3,
+            "name": "阿宏",
+            "total": 6,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 6,
+            "namedCount": 3,
+            "namedPeople": 2
+          },
+          {
+            "rank": 4,
+            "name": "大衛",
+            "total": 2,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 2,
+            "namedCount": 1,
+            "namedPeople": 1
+          },
+          {
+            "rank": 4,
+            "name": "小雨",
+            "total": 2,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 2,
+            "namedCount": 1,
+            "namedPeople": 1
+          },
+          {
+            "rank": 6,
+            "name": "小美",
+            "total": 0,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 0,
+            "namedCount": 0,
+            "namedPeople": 0
+          }
+        ]
+      },
+      {
+        "at": "真相揭曉 3 位後",
+        "cursor": 15,
+        "board": [
+          {
+            "rank": 1,
+            "name": "小明",
+            "total": 11,
+            "correct": 4,
+            "recognised": 3,
+            "decoy": 4,
+            "namedCount": 3,
+            "namedPeople": 3
+          },
+          {
+            "rank": 2,
+            "name": "佳佳",
+            "total": 8,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 8,
+            "namedCount": 4,
+            "namedPeople": 3
+          },
+          {
+            "rank": 3,
+            "name": "阿宏",
+            "total": 8,
+            "correct": 0,
+            "recognised": 6,
+            "decoy": 2,
+            "namedCount": 3,
+            "namedPeople": 2
+          },
+          {
+            "rank": 4,
+            "name": "大衛",
+            "total": 2,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 2,
+            "namedCount": 1,
+            "namedPeople": 1
+          },
+          {
+            "rank": 4,
+            "name": "小雨",
+            "total": 2,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 2,
+            "namedCount": 1,
+            "namedPeople": 1
+          },
+          {
+            "rank": 6,
+            "name": "小美",
+            "total": 2,
+            "correct": 2,
+            "recognised": 0,
+            "decoy": 0,
+            "namedCount": 0,
+            "namedPeople": 0
+          }
+        ]
+      },
+      {
+        "at": "全部揭曉",
+        "cursor": 18,
+        "board": [
+          {
+            "rank": 1,
+            "name": "佳佳",
+            "total": 11,
+            "correct": 2,
+            "recognised": 3,
+            "decoy": 6,
+            "namedCount": 4,
+            "namedPeople": 3
+          },
+          {
+            "rank": 2,
+            "name": "小明",
+            "total": 11,
+            "correct": 4,
+            "recognised": 3,
+            "decoy": 4,
+            "namedCount": 3,
+            "namedPeople": 3
+          },
+          {
+            "rank": 3,
+            "name": "阿宏",
+            "total": 8,
+            "correct": 0,
+            "recognised": 6,
+            "decoy": 2,
+            "namedCount": 3,
+            "namedPeople": 2
+          },
+          {
+            "rank": 4,
+            "name": "大衛",
+            "total": 5,
+            "correct": 2,
+            "recognised": 3,
+            "decoy": 0,
+            "namedCount": 1,
+            "namedPeople": 1
+          },
+          {
+            "rank": 4,
+            "name": "小雨",
+            "total": 5,
+            "correct": 2,
+            "recognised": 3,
+            "decoy": 0,
+            "namedCount": 1,
+            "namedPeople": 1
+          },
+          {
+            "rank": 6,
+            "name": "小美",
+            "total": 2,
+            "correct": 2,
+            "recognised": 0,
+            "decoy": 0,
+            "namedCount": 0,
+            "namedPeople": 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "大衛投完兩輪後離開，納入計分",
+    "left": [
+      "大衛"
+    ],
+    "notCounted": [],
+    "pairing": {
+      "小明": "小美",
+      "小美": "阿宏",
+      "阿宏": "小明",
+      "佳佳": "大衛",
+      "大衛": "小雨",
+      "小雨": "佳佳"
+    },
+    "rounds": [
+      {
+        "n": 1,
+        "A": 2,
+        "B": 3,
+        "C": 2
+      },
+      {
+        "n": 2,
+        "A": 2,
+        "B": 3,
+        "C": 2
+      }
+    ],
+    "guesses": [
+      {
+        "id": "r1-1",
+        "round": 1,
+        "by": "小明",
+        "target": "阿宏"
+      },
+      {
+        "id": "r1-2",
+        "round": 1,
+        "by": "小美",
+        "target": "佳佳"
+      },
+      {
+        "id": "r1-3",
+        "round": 1,
+        "by": "阿宏",
+        "target": "佳佳"
+      },
+      {
+        "id": "r1-4",
+        "round": 1,
+        "by": "佳佳",
+        "target": "小雨"
+      },
+      {
+        "id": "r1-5",
+        "round": 1,
+        "by": "大衛",
+        "target": "阿宏"
+      },
+      {
+        "id": "r1-6",
+        "round": 1,
+        "by": "小雨",
+        "target": "小明"
+      },
+      {
+        "id": "r2-1",
+        "round": 2,
+        "by": "小明",
+        "target": "阿宏"
+      },
+      {
+        "id": "r2-2",
+        "round": 2,
+        "by": "小美",
+        "target": "小明"
+      },
+      {
+        "id": "r2-3",
+        "round": 2,
+        "by": "阿宏",
+        "target": "佳佳"
+      },
+      {
+        "id": "r2-4",
+        "round": 2,
+        "by": "佳佳",
+        "target": "小明"
+      },
+      {
+        "id": "r2-5",
+        "round": 2,
+        "by": "大衛",
+        "target": "佳佳"
+      },
+      {
+        "id": "r2-6",
+        "round": 2,
+        "by": "小雨",
+        "target": "大衛"
+      }
+    ],
+    "voided": [],
+    "truthOrder": [
+      "小明",
+      "小美",
+      "阿宏",
+      "佳佳",
+      "大衛",
+      "小雨"
+    ],
+    "checkpoints": [
+      {
+        "at": "第 1 輪揭曉完",
+        "cursor": 6,
+        "board": [
+          {
+            "rank": 1,
+            "name": "佳佳",
+            "total": 4,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 4,
+            "namedCount": 2,
+            "namedPeople": 2
+          },
+          {
+            "rank": 1,
+            "name": "阿宏",
+            "total": 4,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 4,
+            "namedCount": 2,
+            "namedPeople": 2
+          },
+          {
+            "rank": 3,
+            "name": "小明",
+            "total": 2,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 2,
+            "namedCount": 1,
+            "namedPeople": 1
+          },
+          {
+            "rank": 3,
+            "name": "小雨",
+            "total": 2,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 2,
+            "namedCount": 1,
+            "namedPeople": 1
+          },
+          {
+            "rank": 5,
+            "name": "小美",
+            "total": 0,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 0,
+            "namedCount": 0,
+            "namedPeople": 0
+          }
+        ]
+      },
+      {
+        "at": "第 2 輪揭曉完",
+        "cursor": 12,
+        "board": [
+          {
+            "rank": 1,
+            "name": "佳佳",
+            "total": 8,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 8,
+            "namedCount": 4,
+            "namedPeople": 3
+          },
+          {
+            "rank": 2,
+            "name": "小明",
+            "total": 6,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 6,
+            "namedCount": 3,
+            "namedPeople": 3
+          },
+          {
+            "rank": 3,
+            "name": "阿宏",
+            "total": 6,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 6,
+            "namedCount": 3,
+            "namedPeople": 2
+          },
+          {
+            "rank": 4,
+            "name": "小雨",
+            "total": 2,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 2,
+            "namedCount": 1,
+            "namedPeople": 1
+          },
+          {
+            "rank": 5,
+            "name": "小美",
+            "total": 0,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 0,
+            "namedCount": 0,
+            "namedPeople": 0
+          }
+        ]
+      },
+      {
+        "at": "真相揭曉 3 位後",
+        "cursor": 15,
+        "board": [
+          {
+            "rank": 1,
+            "name": "小明",
+            "total": 11,
+            "correct": 4,
+            "recognised": 3,
+            "decoy": 4,
+            "namedCount": 3,
+            "namedPeople": 3
+          },
+          {
+            "rank": 2,
+            "name": "佳佳",
+            "total": 8,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 8,
+            "namedCount": 4,
+            "namedPeople": 3
+          },
+          {
+            "rank": 3,
+            "name": "阿宏",
+            "total": 8,
+            "correct": 0,
+            "recognised": 6,
+            "decoy": 2,
+            "namedCount": 3,
+            "namedPeople": 2
+          },
+          {
+            "rank": 4,
+            "name": "小雨",
+            "total": 2,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 2,
+            "namedCount": 1,
+            "namedPeople": 1
+          },
+          {
+            "rank": 5,
+            "name": "小美",
+            "total": 2,
+            "correct": 2,
+            "recognised": 0,
+            "decoy": 0,
+            "namedCount": 0,
+            "namedPeople": 0
+          }
+        ]
+      },
+      {
+        "at": "全部揭曉",
+        "cursor": 18,
+        "board": [
+          {
+            "rank": 1,
+            "name": "佳佳",
+            "total": 11,
+            "correct": 2,
+            "recognised": 3,
+            "decoy": 6,
+            "namedCount": 4,
+            "namedPeople": 3
+          },
+          {
+            "rank": 2,
+            "name": "小明",
+            "total": 11,
+            "correct": 4,
+            "recognised": 3,
+            "decoy": 4,
+            "namedCount": 3,
+            "namedPeople": 3
+          },
+          {
+            "rank": 3,
+            "name": "阿宏",
+            "total": 8,
+            "correct": 0,
+            "recognised": 6,
+            "decoy": 2,
+            "namedCount": 3,
+            "namedPeople": 2
+          },
+          {
+            "rank": 4,
+            "name": "小雨",
+            "total": 5,
+            "correct": 2,
+            "recognised": 3,
+            "decoy": 0,
+            "namedCount": 1,
+            "namedPeople": 1
+          },
+          {
+            "rank": 5,
+            "name": "小美",
+            "total": 2,
+            "correct": 2,
+            "recognised": 0,
+            "decoy": 0,
+            "namedCount": 0,
+            "namedPeople": 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "大衛投完兩輪後離開，不納入計分",
+    "left": [
+      "大衛"
+    ],
+    "notCounted": [
+      "大衛"
+    ],
+    "pairing": {
+      "小明": "小美",
+      "小美": "阿宏",
+      "阿宏": "小明",
+      "佳佳": "大衛",
+      "大衛": "小雨",
+      "小雨": "佳佳"
+    },
+    "rounds": [
+      {
+        "n": 1,
+        "A": 2,
+        "B": 3,
+        "C": 2
+      },
+      {
+        "n": 2,
+        "A": 2,
+        "B": 3,
+        "C": 2
+      }
+    ],
+    "guesses": [
+      {
+        "id": "r1-1",
+        "round": 1,
+        "by": "小明",
+        "target": "阿宏"
+      },
+      {
+        "id": "r1-2",
+        "round": 1,
+        "by": "小美",
+        "target": "佳佳"
+      },
+      {
+        "id": "r1-3",
+        "round": 1,
+        "by": "阿宏",
+        "target": "佳佳"
+      },
+      {
+        "id": "r1-4",
+        "round": 1,
+        "by": "佳佳",
+        "target": "小雨"
+      },
+      {
+        "id": "r1-5",
+        "round": 1,
+        "by": "大衛",
+        "target": "阿宏"
+      },
+      {
+        "id": "r1-6",
+        "round": 1,
+        "by": "小雨",
+        "target": "小明"
+      },
+      {
+        "id": "r2-1",
+        "round": 2,
+        "by": "小明",
+        "target": "阿宏"
+      },
+      {
+        "id": "r2-2",
+        "round": 2,
+        "by": "小美",
+        "target": "小明"
+      },
+      {
+        "id": "r2-3",
+        "round": 2,
+        "by": "阿宏",
+        "target": "佳佳"
+      },
+      {
+        "id": "r2-4",
+        "round": 2,
+        "by": "佳佳",
+        "target": "小明"
+      },
+      {
+        "id": "r2-5",
+        "round": 2,
+        "by": "大衛",
+        "target": "佳佳"
+      },
+      {
+        "id": "r2-6",
+        "round": 2,
+        "by": "小雨",
+        "target": "大衛"
+      }
+    ],
+    "voided": [
+      "r1-5",
+      "r2-5",
+      "r2-6"
+    ],
+    "truthOrder": [
+      "小明",
+      "小美",
+      "阿宏",
+      "佳佳",
+      "大衛",
+      "小雨"
+    ],
+    "checkpoints": [
+      {
+        "at": "第 1 輪揭曉完",
+        "cursor": 5,
+        "board": [
+          {
+            "rank": 1,
+            "name": "佳佳",
+            "total": 4,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 4,
+            "namedCount": 2,
+            "namedPeople": 2
+          },
+          {
+            "rank": 2,
+            "name": "小明",
+            "total": 2,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 2,
+            "namedCount": 1,
+            "namedPeople": 1
+          },
+          {
+            "rank": 2,
+            "name": "小雨",
+            "total": 2,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 2,
+            "namedCount": 1,
+            "namedPeople": 1
+          },
+          {
+            "rank": 2,
+            "name": "阿宏",
+            "total": 2,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 2,
+            "namedCount": 1,
+            "namedPeople": 1
+          },
+          {
+            "rank": 5,
+            "name": "小美",
+            "total": 0,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 0,
+            "namedCount": 0,
+            "namedPeople": 0
+          }
+        ]
+      },
+      {
+        "at": "第 2 輪揭曉完",
+        "cursor": 9,
+        "board": [
+          {
+            "rank": 1,
+            "name": "小明",
+            "total": 6,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 6,
+            "namedCount": 3,
+            "namedPeople": 3
+          },
+          {
+            "rank": 2,
+            "name": "佳佳",
+            "total": 6,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 6,
+            "namedCount": 3,
+            "namedPeople": 2
+          },
+          {
+            "rank": 3,
+            "name": "阿宏",
+            "total": 4,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 4,
+            "namedCount": 2,
+            "namedPeople": 1
+          },
+          {
+            "rank": 4,
+            "name": "小雨",
+            "total": 2,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 2,
+            "namedCount": 1,
+            "namedPeople": 1
+          },
+          {
+            "rank": 5,
+            "name": "小美",
+            "total": 0,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 0,
+            "namedCount": 0,
+            "namedPeople": 0
+          }
+        ]
+      },
+      {
+        "at": "真相揭曉 3 位後",
+        "cursor": 12,
+        "board": [
+          {
+            "rank": 1,
+            "name": "小明",
+            "total": 11,
+            "correct": 4,
+            "recognised": 3,
+            "decoy": 4,
+            "namedCount": 3,
+            "namedPeople": 3
+          },
+          {
+            "rank": 2,
+            "name": "佳佳",
+            "total": 6,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 6,
+            "namedCount": 3,
+            "namedPeople": 2
+          },
+          {
+            "rank": 3,
+            "name": "阿宏",
+            "total": 6,
+            "correct": 0,
+            "recognised": 6,
+            "decoy": 0,
+            "namedCount": 2,
+            "namedPeople": 1
+          },
+          {
+            "rank": 4,
+            "name": "小雨",
+            "total": 2,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 2,
+            "namedCount": 1,
+            "namedPeople": 1
+          },
+          {
+            "rank": 5,
+            "name": "小美",
+            "total": 2,
+            "correct": 2,
+            "recognised": 0,
+            "decoy": 0,
+            "namedCount": 0,
+            "namedPeople": 0
+          }
+        ]
+      },
+      {
+        "at": "全部揭曉",
+        "cursor": 15,
+        "board": [
+          {
+            "rank": 1,
+            "name": "小明",
+            "total": 11,
+            "correct": 4,
+            "recognised": 3,
+            "decoy": 4,
+            "namedCount": 3,
+            "namedPeople": 3
+          },
+          {
+            "rank": 2,
+            "name": "佳佳",
+            "total": 8,
+            "correct": 2,
+            "recognised": 0,
+            "decoy": 6,
+            "namedCount": 3,
+            "namedPeople": 2
+          },
+          {
+            "rank": 3,
+            "name": "阿宏",
+            "total": 6,
+            "correct": 0,
+            "recognised": 6,
+            "decoy": 0,
+            "namedCount": 2,
+            "namedPeople": 1
+          },
+          {
+            "rank": 4,
+            "name": "小雨",
+            "total": 3,
+            "correct": 0,
+            "recognised": 3,
+            "decoy": 0,
+            "namedCount": 1,
+            "namedPeople": 1
+          },
+          {
+            "rank": 5,
+            "name": "小美",
+            "total": 2,
+            "correct": 2,
+            "recognised": 0,
+            "decoy": 0,
+            "namedCount": 0,
+            "namedPeople": 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "大衛第 2 輪前離開，納入計分",
+    "left": [
+      "大衛"
+    ],
+    "notCounted": [],
+    "pairing": {
+      "小明": "小美",
+      "小美": "阿宏",
+      "阿宏": "小明",
+      "佳佳": "大衛",
+      "大衛": "小雨",
+      "小雨": "佳佳"
+    },
+    "rounds": [
+      {
+        "n": 1,
+        "A": 2,
+        "B": 3,
+        "C": 2
+      },
+      {
+        "n": 2,
+        "A": 2,
+        "B": 3,
+        "C": 2
+      }
+    ],
+    "guesses": [
+      {
+        "id": "r1-1",
+        "round": 1,
+        "by": "小明",
+        "target": "阿宏"
+      },
+      {
+        "id": "r1-2",
+        "round": 1,
+        "by": "小美",
+        "target": "佳佳"
+      },
+      {
+        "id": "r1-3",
+        "round": 1,
+        "by": "阿宏",
+        "target": "佳佳"
+      },
+      {
+        "id": "r1-4",
+        "round": 1,
+        "by": "佳佳",
+        "target": "小雨"
+      },
+      {
+        "id": "r1-5",
+        "round": 1,
+        "by": "大衛",
+        "target": "阿宏"
+      },
+      {
+        "id": "r1-6",
+        "round": 1,
+        "by": "小雨",
+        "target": "小明"
+      },
+      {
+        "id": "r2-1",
+        "round": 2,
+        "by": "小明",
+        "target": "阿宏"
+      },
+      {
+        "id": "r2-2",
+        "round": 2,
+        "by": "小美",
+        "target": "小明"
+      },
+      {
+        "id": "r2-3",
+        "round": 2,
+        "by": "阿宏",
+        "target": "佳佳"
+      },
+      {
+        "id": "r2-4",
+        "round": 2,
+        "by": "佳佳",
+        "target": "小明"
+      },
+      {
+        "id": "r2-5",
+        "round": 2,
+        "by": "小雨",
+        "target": "小美"
+      }
+    ],
+    "voided": [],
+    "truthOrder": [
+      "小明",
+      "小美",
+      "阿宏",
+      "佳佳",
+      "大衛",
+      "小雨"
+    ],
+    "checkpoints": [
+      {
+        "at": "第 1 輪揭曉完",
+        "cursor": 6,
+        "board": [
+          {
+            "rank": 1,
+            "name": "佳佳",
+            "total": 4,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 4,
+            "namedCount": 2,
+            "namedPeople": 2
+          },
+          {
+            "rank": 1,
+            "name": "阿宏",
+            "total": 4,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 4,
+            "namedCount": 2,
+            "namedPeople": 2
+          },
+          {
+            "rank": 3,
+            "name": "小明",
+            "total": 2,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 2,
+            "namedCount": 1,
+            "namedPeople": 1
+          },
+          {
+            "rank": 3,
+            "name": "小雨",
+            "total": 2,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 2,
+            "namedCount": 1,
+            "namedPeople": 1
+          },
+          {
+            "rank": 5,
+            "name": "小美",
+            "total": 0,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 0,
+            "namedCount": 0,
+            "namedPeople": 0
+          }
+        ]
+      },
+      {
+        "at": "第 2 輪揭曉完",
+        "cursor": 11,
+        "board": [
+          {
+            "rank": 1,
+            "name": "小明",
+            "total": 6,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 6,
+            "namedCount": 3,
+            "namedPeople": 3
+          },
+          {
+            "rank": 2,
+            "name": "佳佳",
+            "total": 6,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 6,
+            "namedCount": 3,
+            "namedPeople": 2
+          },
+          {
+            "rank": 2,
+            "name": "阿宏",
+            "total": 6,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 6,
+            "namedCount": 3,
+            "namedPeople": 2
+          },
+          {
+            "rank": 4,
+            "name": "小美",
+            "total": 2,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 2,
+            "namedCount": 1,
+            "namedPeople": 1
+          },
+          {
+            "rank": 4,
+            "name": "小雨",
+            "total": 2,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 2,
+            "namedCount": 1,
+            "namedPeople": 1
+          }
+        ]
+      },
+      {
+        "at": "真相揭曉 3 位後",
+        "cursor": 14,
+        "board": [
+          {
+            "rank": 1,
+            "name": "小明",
+            "total": 11,
+            "correct": 4,
+            "recognised": 3,
+            "decoy": 4,
+            "namedCount": 3,
+            "namedPeople": 3
+          },
+          {
+            "rank": 2,
+            "name": "阿宏",
+            "total": 8,
+            "correct": 0,
+            "recognised": 6,
+            "decoy": 2,
+            "namedCount": 3,
+            "namedPeople": 2
+          },
+          {
+            "rank": 3,
+            "name": "佳佳",
+            "total": 6,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 6,
+            "namedCount": 3,
+            "namedPeople": 2
+          },
+          {
+            "rank": 4,
+            "name": "小美",
+            "total": 4,
+            "correct": 2,
+            "recognised": 0,
+            "decoy": 2,
+            "namedCount": 1,
+            "namedPeople": 1
+          },
+          {
+            "rank": 5,
+            "name": "小雨",
+            "total": 2,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 2,
+            "namedCount": 1,
+            "namedPeople": 1
+          }
+        ]
+      },
+      {
+        "at": "全部揭曉",
+        "cursor": 17,
+        "board": [
+          {
+            "rank": 1,
+            "name": "小明",
+            "total": 11,
+            "correct": 4,
+            "recognised": 3,
+            "decoy": 4,
+            "namedCount": 3,
+            "namedPeople": 3
+          },
+          {
+            "rank": 2,
+            "name": "佳佳",
+            "total": 8,
+            "correct": 2,
+            "recognised": 0,
+            "decoy": 6,
+            "namedCount": 3,
+            "namedPeople": 2
+          },
+          {
+            "rank": 2,
+            "name": "阿宏",
+            "total": 8,
+            "correct": 0,
+            "recognised": 6,
+            "decoy": 2,
+            "namedCount": 3,
+            "namedPeople": 2
+          },
+          {
+            "rank": 4,
+            "name": "小美",
+            "total": 4,
+            "correct": 2,
+            "recognised": 0,
+            "decoy": 2,
+            "namedCount": 1,
+            "namedPeople": 1
+          },
+          {
+            "rank": 5,
+            "name": "小雨",
+            "total": 3,
+            "correct": 0,
+            "recognised": 3,
+            "decoy": 0,
+            "namedCount": 1,
+            "namedPeople": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "大衛第 2 輪前離開，不納入計分",
+    "left": [
+      "大衛"
+    ],
+    "notCounted": [
+      "大衛"
+    ],
+    "pairing": {
+      "小明": "小美",
+      "小美": "阿宏",
+      "阿宏": "小明",
+      "佳佳": "大衛",
+      "大衛": "小雨",
+      "小雨": "佳佳"
+    },
+    "rounds": [
+      {
+        "n": 1,
+        "A": 2,
+        "B": 3,
+        "C": 2
+      },
+      {
+        "n": 2,
+        "A": 2,
+        "B": 3,
+        "C": 2
+      }
+    ],
+    "guesses": [
+      {
+        "id": "r1-1",
+        "round": 1,
+        "by": "小明",
+        "target": "阿宏"
+      },
+      {
+        "id": "r1-2",
+        "round": 1,
+        "by": "小美",
+        "target": "佳佳"
+      },
+      {
+        "id": "r1-3",
+        "round": 1,
+        "by": "阿宏",
+        "target": "佳佳"
+      },
+      {
+        "id": "r1-4",
+        "round": 1,
+        "by": "佳佳",
+        "target": "小雨"
+      },
+      {
+        "id": "r1-5",
+        "round": 1,
+        "by": "大衛",
+        "target": "阿宏"
+      },
+      {
+        "id": "r1-6",
+        "round": 1,
+        "by": "小雨",
+        "target": "小明"
+      },
+      {
+        "id": "r2-1",
+        "round": 2,
+        "by": "小明",
+        "target": "阿宏"
+      },
+      {
+        "id": "r2-2",
+        "round": 2,
+        "by": "小美",
+        "target": "小明"
+      },
+      {
+        "id": "r2-3",
+        "round": 2,
+        "by": "阿宏",
+        "target": "佳佳"
+      },
+      {
+        "id": "r2-4",
+        "round": 2,
+        "by": "佳佳",
+        "target": "小明"
+      },
+      {
+        "id": "r2-5",
+        "round": 2,
+        "by": "小雨",
+        "target": "小美"
+      }
+    ],
+    "voided": [
+      "r1-5"
+    ],
+    "truthOrder": [
+      "小明",
+      "小美",
+      "阿宏",
+      "佳佳",
+      "大衛",
+      "小雨"
+    ],
+    "checkpoints": [
+      {
+        "at": "第 1 輪揭曉完",
+        "cursor": 5,
+        "board": [
+          {
+            "rank": 1,
+            "name": "佳佳",
+            "total": 4,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 4,
+            "namedCount": 2,
+            "namedPeople": 2
+          },
+          {
+            "rank": 2,
+            "name": "小明",
+            "total": 2,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 2,
+            "namedCount": 1,
+            "namedPeople": 1
+          },
+          {
+            "rank": 2,
+            "name": "小雨",
+            "total": 2,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 2,
+            "namedCount": 1,
+            "namedPeople": 1
+          },
+          {
+            "rank": 2,
+            "name": "阿宏",
+            "total": 2,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 2,
+            "namedCount": 1,
+            "namedPeople": 1
+          },
+          {
+            "rank": 5,
+            "name": "小美",
+            "total": 0,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 0,
+            "namedCount": 0,
+            "namedPeople": 0
+          }
+        ]
+      },
+      {
+        "at": "第 2 輪揭曉完",
+        "cursor": 10,
+        "board": [
+          {
+            "rank": 1,
+            "name": "小明",
+            "total": 6,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 6,
+            "namedCount": 3,
+            "namedPeople": 3
+          },
+          {
+            "rank": 2,
+            "name": "佳佳",
+            "total": 6,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 6,
+            "namedCount": 3,
+            "namedPeople": 2
+          },
+          {
+            "rank": 3,
+            "name": "阿宏",
+            "total": 4,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 4,
+            "namedCount": 2,
+            "namedPeople": 1
+          },
+          {
+            "rank": 4,
+            "name": "小美",
+            "total": 2,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 2,
+            "namedCount": 1,
+            "namedPeople": 1
+          },
+          {
+            "rank": 4,
+            "name": "小雨",
+            "total": 2,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 2,
+            "namedCount": 1,
+            "namedPeople": 1
+          }
+        ]
+      },
+      {
+        "at": "真相揭曉 3 位後",
+        "cursor": 13,
+        "board": [
+          {
+            "rank": 1,
+            "name": "小明",
+            "total": 11,
+            "correct": 4,
+            "recognised": 3,
+            "decoy": 4,
+            "namedCount": 3,
+            "namedPeople": 3
+          },
+          {
+            "rank": 2,
+            "name": "佳佳",
+            "total": 6,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 6,
+            "namedCount": 3,
+            "namedPeople": 2
+          },
+          {
+            "rank": 3,
+            "name": "阿宏",
+            "total": 6,
+            "correct": 0,
+            "recognised": 6,
+            "decoy": 0,
+            "namedCount": 2,
+            "namedPeople": 1
+          },
+          {
+            "rank": 4,
+            "name": "小美",
+            "total": 4,
+            "correct": 2,
+            "recognised": 0,
+            "decoy": 2,
+            "namedCount": 1,
+            "namedPeople": 1
+          },
+          {
+            "rank": 5,
+            "name": "小雨",
+            "total": 2,
+            "correct": 0,
+            "recognised": 0,
+            "decoy": 2,
+            "namedCount": 1,
+            "namedPeople": 1
+          }
+        ]
+      },
+      {
+        "at": "全部揭曉",
+        "cursor": 16,
+        "board": [
+          {
+            "rank": 1,
+            "name": "小明",
+            "total": 11,
+            "correct": 4,
+            "recognised": 3,
+            "decoy": 4,
+            "namedCount": 3,
+            "namedPeople": 3
+          },
+          {
+            "rank": 2,
+            "name": "佳佳",
+            "total": 8,
+            "correct": 2,
+            "recognised": 0,
+            "decoy": 6,
+            "namedCount": 3,
+            "namedPeople": 2
+          },
+          {
+            "rank": 3,
+            "name": "阿宏",
+            "total": 6,
+            "correct": 0,
+            "recognised": 6,
+            "decoy": 0,
+            "namedCount": 2,
+            "namedPeople": 1
+          },
+          {
+            "rank": 4,
+            "name": "小美",
+            "total": 4,
+            "correct": 2,
+            "recognised": 0,
+            "decoy": 2,
+            "namedCount": 1,
+            "namedPeople": 1
+          },
+          {
+            "rank": 5,
+            "name": "小雨",
+            "total": 3,
+            "correct": 0,
+            "recognised": 3,
+            "decoy": 0,
+            "namedCount": 1,
+            "namedPeople": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "並列第一與指定冠軍",
+    "pairing": {
+      "小明": "小美",
+      "小美": "阿宏",
+      "阿宏": "小明",
+      "佳佳": "大衛",
+      "大衛": "小雨",
+      "小雨": "佳佳"
+    },
+    "rounds": [
+      {
+        "n": 1,
+        "A": 2,
+        "B": 3,
+        "C": 2
+      }
+    ],
+    "guesses": [
+      {
+        "id": "r1-1",
+        "round": 1,
+        "by": "小美",
+        "target": "佳佳"
+      },
+      {
+        "id": "r1-2",
+        "round": 1,
+        "by": "阿宏",
+        "target": "佳佳"
+      },
+      {
+        "id": "r1-3",
+        "round": 1,
+        "by": "小明",
+        "target": "大衛"
+      },
+      {
+        "id": "r1-4",
+        "round": 1,
+        "by": "佳佳",
+        "target": "大衛"
+      }
+    ],
+    "final": [
+      {
+        "rank": 1,
+        "name": "佳佳",
+        "total": 4,
+        "correct": 0,
+        "recognised": 0,
+        "decoy": 4,
+        "namedCount": 2,
+        "namedPeople": 2
+      },
+      {
+        "rank": 1,
+        "name": "大衛",
+        "total": 4,
+        "correct": 0,
+        "recognised": 0,
+        "decoy": 4,
+        "namedCount": 2,
+        "namedPeople": 2
+      },
+      {
+        "rank": 3,
+        "name": "小明",
+        "total": 0,
+        "correct": 0,
+        "recognised": 0,
+        "decoy": 0,
+        "namedCount": 0,
+        "namedPeople": 0
+      },
+      {
+        "rank": 3,
+        "name": "小美",
+        "total": 0,
+        "correct": 0,
+        "recognised": 0,
+        "decoy": 0,
+        "namedCount": 0,
+        "namedPeople": 0
+      },
+      {
+        "rank": 3,
+        "name": "小雨",
+        "total": 0,
+        "correct": 0,
+        "recognised": 0,
+        "decoy": 0,
+        "namedCount": 0,
+        "namedPeople": 0
+      },
+      {
+        "rank": 3,
+        "name": "阿宏",
+        "total": 0,
+        "correct": 0,
+        "recognised": 0,
+        "decoy": 0,
+        "namedCount": 0,
+        "namedPeople": 0
+      }
+    ],
+    "champion": [
+      {
+        "rank": 1,
+        "name": "大衛",
+        "total": 4,
+        "correct": 0,
+        "recognised": 0,
+        "decoy": 4,
+        "namedCount": 2,
+        "namedPeople": 2
+      },
+      {
+        "rank": 2,
+        "name": "佳佳",
+        "total": 4,
+        "correct": 0,
+        "recognised": 0,
+        "decoy": 4,
+        "namedCount": 2,
+        "namedPeople": 2
+      },
+      {
+        "rank": 3,
+        "name": "小明",
+        "total": 0,
+        "correct": 0,
+        "recognised": 0,
+        "decoy": 0,
+        "namedCount": 0,
+        "namedPeople": 0
+      }
+    ],
+    "championLeft": [
+      {
+        "rank": 1,
+        "name": "佳佳",
+        "total": 4,
+        "correct": 0,
+        "recognised": 0,
+        "decoy": 4,
+        "namedCount": 2,
+        "namedPeople": 2
+      },
+      {
+        "rank": 2,
+        "name": "小明",
+        "total": 0,
+        "correct": 0,
+        "recognised": 0,
+        "decoy": 0,
+        "namedCount": 0,
+        "namedPeople": 0
+      }
+    ]
+  }
+]

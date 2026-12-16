@@ -1,0 +1,32 @@
+# dependencies
+node_modules
+
+# build output
+dist
+coverage
+*.tsbuildinfo
+
+# secrets: every env file stays local, only the example is committed
+.env*
+!.env.example
+*.pem
+*.key
+.npmrc
+
+# Convex local backend and state
+.convex
+
+# HeroUI Pro agent skills are licensed, do not commit
+**/skills/heroui-react-pro/
+**/skills/heroui-pro-design-taste/
+
+# tests
+playwright-report
+test-results
+
+# local tools
+.DS_Store
+*.log
+.claude/settings.local.json
+.claude/*.lock
+.agents/
