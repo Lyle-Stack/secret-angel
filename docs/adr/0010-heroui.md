@@ -25,5 +25,5 @@ React Aria 的拖放支援鍵盤操作，所以不另外引入 dnd-kit。
 
 ## 後果
 
-- Pro 需要授權。本機先執行 `npx heroui-pro login`；CI 用 `HEROUI_AUTH_TOKEN`。
+- Pro 需要授權。本機先執行 `bunx heroui-pro login`。建置和部署都在本機，CI 不需要 token。
 - 之後要換風格，改 HeroUI 的主題變數，不要在各頁寫死顏色。

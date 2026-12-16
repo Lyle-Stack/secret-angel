@@ -15,7 +15,7 @@
 4. 登入、登入鎖定、限流、四種包裝函式。
 5. 開發用的 19 人種子資料。
 
-檢查：`fixtures/scoring-vectors.json` 全部通過；可以從 CLI 建立管理員；輸錯 5 次會鎖住。
+檢查：`docs/fixtures/scoring-vectors.json` 全部通過；可以從 CLI 建立管理員；輸錯 5 次會鎖住。
 同時驗證 [DECISIONS](DECISIONS.md) 的 Q1（來源 IP）、Q2（手機上傳圖片）和 Q5（加密函式）。
 
 **進度（2026-12-16）**：1–5 完成，上面的檢查和 Q5 已在本機的 Convex 後端通過，網頁也實際上傳並打開過。還差雲端開發環境，有了才能測 Q1 和 Q2。
