@@ -1,0 +1,17 @@
+pre-commit:
+  jobs:
+    # This repository is public. `.gitignore` already hides env files; this also
+    # stops one that was added with `git add -f`.
+    - name: no-env-files
+      run: |
+        if git diff --cached --name-only --diff-filter=ACMR | grep -E '(^|/)\.env' | grep -vE '(^|/)\.env\.example$'; then
+          echo "env files must never be committed"
+          exit 1
+        fi
+    - name: format
+      run: bunx oxfmt --no-error-on-unmatched-pattern {staged_files}
+      glob: "*.{js,ts,tsx,json,css}"
+      stage_fixed: true
+    - name: lint
+      run: bunx oxlint {staged_files}
+      glob: "*.{js,ts,tsx}"
