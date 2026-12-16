@@ -8,6 +8,8 @@ export default defineConfig({
     "docs/**",
     "**/*.md",
     "convex/_generated/**",
+    "src/components/ascii/**",
+    "src/lib/ascii/**",
   ],
   sortTailwindcss: {
     ...ultracite.sortTailwindcss,

@@ -21,6 +21,7 @@
   "dependencies": {
     "@convex-dev/rate-limiter": "0.5.0",
     "@convex-dev/static-hosting": "0.2.2",
+    "@fontsource-variable/cascadia-mono": "5.3.1",
     "@gravity-ui/icons": "^2.24.1",
     "@heroui/react": "3.2.8",
     "@heroui/styles": "3.2.8",

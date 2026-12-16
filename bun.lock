@@ -7,6 +7,7 @@
       "dependencies": {
         "@convex-dev/rate-limiter": "0.5.0",
         "@convex-dev/static-hosting": "0.2.2",
+        "@fontsource-variable/cascadia-mono": "5.3.1",
         "@gravity-ui/icons": "^2.24.1",
         "@heroui/react": "3.2.8",
         "@heroui/styles": "3.2.8",
@@ -136,6 +137,8 @@
     "@esbuild/win32-ia32": ["@esbuild/win32-ia32@0.27.0", "", { "os": "win32", "cpu": "ia32" }, "sha512-30z1aKL9h22kQhilnYkORFYt+3wp7yZsHWus+wSKAJR8JtdfI76LJ4SBdMsCopTR3z/ORqVu5L1vtnHZWVj4cQ=="],
 
     "@esbuild/win32-x64": ["@esbuild/win32-x64@0.27.0", "", { "os": "win32", "cpu": "x64" }, "sha512-aIitBcjQeyOhMTImhLZmtxfdOcuNRpwlPNmlFKPcHQYPhEssw75Cl1TSXJXpMkzaua9FUetx/4OQKq7eJul5Cg=="],
+
+    "@fontsource-variable/cascadia-mono": ["@fontsource-variable/cascadia-mono@5.3.1", "", {}, "sha512-vSYGD/rRn06f+eoQQFlfmYsG55fd3T7/LMU44Y+dvP0Xu5QJ0s/6X0WPizR0A35XrllyxH5PtxdWVnw9pO296Q=="],
 
     "@gravity-ui/icons": ["@gravity-ui/icons@2.24.1", "", { "dependencies": { "tslib": "^2.8.1" }, "peerDependencies": { "react": "*" }, "optionalPeers": ["react"] }, "sha512-nV3+sYNnJ6rNI7XojVsLbvOtsP1/j3gDXS7MtFz1bFYb4uiGxAqnfuCpBbheIwInrF/8twQ/EgLoaOtH1lZLZA=="],
 

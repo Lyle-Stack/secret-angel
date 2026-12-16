@@ -6,7 +6,13 @@ import react from "ultracite/oxlint/react";
 export default defineConfig({
   env: core.env,
   extends: [core, react, selectJsPlugins(["react-doctor"])],
-  ignorePatterns: ["convex/_generated/**", "docs/**"],
+  ignorePatterns: [
+    "convex/_generated/**",
+    "docs/**",
+    // Copied, and kept as published.
+    "src/components/ascii/**",
+    "src/lib/ascii/**",
+  ],
   overrides: [
     {
       files: ["src/**"],
