@@ -13,5 +13,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "shared", "*.config.ts"]
+  "include": ["src", "shared", "scripts", "*.config.ts"]
 }

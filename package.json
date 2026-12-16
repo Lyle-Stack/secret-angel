@@ -10,6 +10,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "deploy": "bunx @convex-dev/static-hosting deploy",
+    "deploy:test": "bun scripts/test-area.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p convex",
     "test": "vitest run",
     "test:watch": "vitest",
