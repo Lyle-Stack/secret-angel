@@ -1,0 +1,33 @@
+/** Every limit of the product, in one place. */
+
+export const MIN_PLAYERS = 3;
+export const MAX_PLAYERS = 30;
+export const MIN_ROUNDS = 1;
+export const MAX_ROUNDS = 4;
+
+export const CODE_LENGTH = 7;
+export const PIN_LENGTH = 4;
+
+export const LOGIN_MAX_FAILS = 5;
+export const LOGIN_LOCK_MS = 60_000;
+
+export const IMAGE_MAX_BYTES = 500_000;
+
+export const DEFAULT_POINTS = {
+  pointsCorrect: 2,
+  pointsDecoy: 2,
+  pointsRecognised: 3,
+} as const;
+
+/** Longest text per field, counted as a person counts: one 字 or emoji is one. */
+export const TEXT_MAX = {
+  eventDescription: 500,
+  eventName: 40,
+  logText: 1000,
+  missionBody: 1000,
+  missionTitle: 40,
+  name: 20,
+  reason: 300,
+} as const;
+
+export const REASON_MIN_VISIBLE = 2;
