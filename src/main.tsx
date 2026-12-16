@@ -13,6 +13,16 @@ if (!root) {
   throw new Error("index.html has no #root");
 }
 
+// While a palette is being chosen: `?hud=green` or `?hud=red`.
+function choosePalette() {
+  const hud = new URLSearchParams(window.location.search).get("hud");
+  if (hud) {
+    document.documentElement.dataset.hud = hud;
+  }
+}
+
+choosePalette();
+
 createRoot(root).render(
   <StrictMode>
     <ConvexProvider client={convex}>

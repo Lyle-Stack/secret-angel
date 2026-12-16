@@ -33,7 +33,7 @@ export function SettingsPage() {
       <Section title="個人設定">
         <div className="flex items-center gap-4">
           <PersonAvatar
-            className={me.avatarUrl === null ? undefined : "size-24"}
+            className="size-24"
             name={me.displayName}
             size="lg"
             url={me.avatarUrl}

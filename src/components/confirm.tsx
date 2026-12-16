@@ -1,6 +1,8 @@
 import { AlertDialog, Button } from "@heroui/react";
 import type { ReactNode } from "react";
 
+import { Frame } from "./frame";
+
 /** Asks before doing something that cannot be taken back. */
 export function Confirm({
   action,
@@ -35,6 +37,7 @@ export function Confirm({
     <AlertDialog.Backdrop {...overlay}>
       <AlertDialog.Container>
         <AlertDialog.Dialog className="sm:max-w-100">
+          <Frame className="text-accent" />
           <AlertDialog.Header>
             <AlertDialog.Icon status={isDanger ? "danger" : "accent"} />
             <AlertDialog.Heading>{title}</AlertDialog.Heading>

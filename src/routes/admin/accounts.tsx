@@ -16,6 +16,7 @@ import type { Id } from "../../../convex/_generated/dataModel";
 import { TEXT_MAX } from "../../../shared/limits";
 import { Confirm } from "../../components/confirm";
 import { FormModal } from "../../components/form-modal";
+import { Frame } from "../../components/frame";
 import { Loading, Section } from "../../components/layout";
 import { ListTable } from "../../components/list-table";
 import type { Column } from "../../components/list-table";
@@ -317,6 +318,7 @@ function PinDialog({
     >
       <AlertDialog.Container>
         <AlertDialog.Dialog className="sm:max-w-100">
+          <Frame className="text-accent" />
           <AlertDialog.Header>
             <AlertDialog.Icon status="success" />
             <AlertDialog.Heading>{name} 的密碼</AlertDialog.Heading>

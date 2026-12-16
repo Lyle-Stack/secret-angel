@@ -63,7 +63,7 @@ export function ListTable<Row extends { id: string }>({
   });
 
   return (
-    <Table>
+    <Table variant="secondary">
       <Table.ScrollContainer>
         <Table.Content
           aria-label={label}

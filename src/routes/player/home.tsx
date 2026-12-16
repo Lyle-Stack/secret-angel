@@ -10,6 +10,7 @@ import { formatDateTime } from "../../../shared/time";
 import { ImagePicker } from "../../components/image-picker";
 import { Notice, Section } from "../../components/layout";
 import { LEFT_NAME, PersonAvatar } from "../../components/person";
+import { Photo } from "../../components/photo";
 import { RoundStatus } from "../../components/round-status";
 import { TextInput } from "../../components/text-input";
 import { formatDuration, useNow } from "../../lib/clock";
@@ -29,16 +30,15 @@ export function HomePage() {
         <Notice title="遊戲已經結束，內容不能再修改" />
       )}
       <Ward />
-      <Section title={`我的任務：${game.mission?.title ?? "還沒有"}`}>
+      <Section title="我的任務">
+        <p className="text-xl font-bold wrap-anywhere">
+          {game.mission?.title ?? "還沒有"}
+        </p>
         {game.mission?.body ? (
           <p className="whitespace-pre-line">{game.mission.body}</p>
         ) : null}
         {game.mission?.imageUrl ? (
-          <img
-            alt="任務配圖"
-            className="w-full rounded-xl"
-            src={game.mission.imageUrl}
-          />
+          <Photo alt="任務配圖" url={game.mission.imageUrl} />
         ) : null}
       </Section>
       <AdventureLog isEditable={isRunning} />
@@ -102,13 +102,13 @@ function Ward() {
     <Section title="我的小主人">
       <div className="flex items-center gap-4">
         <PersonAvatar
-          className={avatarUrl === null ? undefined : "size-32"}
+          className="size-24"
           name={displayName}
           size="lg"
           url={avatarUrl}
         />
         <div>
-          <p className="text-lg font-semibold">{displayName}</p>
+          <p className="text-2xl font-bold wrap-anywhere">{displayName}</p>
           {name !== undefined && name !== displayName ? (
             <p className="text-muted">{name}</p>
           ) : null}
@@ -134,9 +134,7 @@ function AdventureLog({ isEditable }: { isEditable: boolean }) {
           完成任務後，上傳一張照片，寫下你的冒險心得吧！
         </p>
       ) : null}
-      {photoUrl === null ? null : (
-        <img alt="冒險照片" className="w-full rounded-xl" src={photoUrl} />
-      )}
+      {photoUrl === null ? null : <Photo alt="冒險照片" url={photoUrl} />}
       {isEditable ? (
         <>
           <div className="flex gap-2">

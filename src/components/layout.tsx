@@ -1,8 +1,12 @@
-import { Alert, Card, Separator, Spinner, Typography } from "@heroui/react";
+import { Alert } from "@heroui/react";
 import { useId } from "react";
 import type { ReactNode } from "react";
 
-/** One card in the middle: logins, and messages with nothing else to show. */
+import { AsciiBackground } from "./ascii/ascii-background";
+import { AsciiSpinner } from "./ascii/ascii-spinner";
+import { Frame } from "./frame";
+
+/** One box in the middle: logins, and messages with nothing else to show. */
 export function CenteredCard({
   children,
   description,
@@ -13,22 +17,22 @@ export function CenteredCard({
   title: string;
 }) {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md items-center p-4">
-      <Card className="w-full">
-        <Card.Header>
-          <Card.Title>{title}</Card.Title>
-          {description ? (
-            <Card.Description className="whitespace-pre-line">
-              {description}
-            </Card.Description>
-          ) : null}
-        </Card.Header>
-        {children ? (
-          <Card.Content className="flex flex-col gap-4">
-            {children}
-          </Card.Content>
+    <main className="relative isolate flex min-h-dvh items-center justify-center p-4">
+      <AsciiBackground
+        className="absolute inset-0 -z-10 text-accent/35"
+        fontSize={16}
+        fps={12}
+        speed={0.4}
+        variant="topography"
+      />
+      <div className="relative flex w-full max-w-md flex-col gap-4 bg-surface p-6">
+        <Frame className="text-accent" />
+        <h1 className="text-xl font-bold">{title}</h1>
+        {description ? (
+          <p className="whitespace-pre-line text-muted">{description}</p>
         ) : null}
-      </Card>
+        {children}
+      </div>
     </main>
   );
 }
@@ -36,7 +40,7 @@ export function CenteredCard({
 export function Loading() {
   return (
     <div className="flex min-h-40 items-center justify-center p-8">
-      <Spinner aria-label="載入中" />
+      <AsciiSpinner className="text-4xl text-accent" label="載入中" />
     </div>
   );
 }
@@ -77,7 +81,7 @@ export function Nothing({
   );
 }
 
-/** A heading, a line and what belongs to it. Not a card: pages are lists. */
+/** What belongs together, in a box with its heading in the top line. */
 export function Section({
   actions,
   children,
@@ -89,14 +93,21 @@ export function Section({
 }) {
   const id = useId();
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-2">
-      <div className="flex min-h-8 flex-wrap items-center justify-between gap-2">
-        <Typography.Heading className="text-base" id={id} level={2}>
-          {title}
-        </Typography.Heading>
-        {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
-      </div>
-      <Separator />
+    <section
+      aria-labelledby={id}
+      className="relative flex flex-col gap-3 bg-surface px-5 pt-7 pb-5"
+    >
+      <Frame
+        title={
+          <h2
+            className="max-w-[calc(100vw-6rem)] truncate font-bold text-accent"
+            id={id}
+          >
+            {title}
+          </h2>
+        }
+      />
+      {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
       {children}
     </section>
   );

@@ -1,4 +1,4 @@
-import { Chip, Surface } from "@heroui/react";
+import type { ReactNode } from "react";
 
 import type {
   GuessCheck,
@@ -7,9 +7,16 @@ import type {
   PublicReveal,
   TruthItem,
 } from "../../../shared/reveal";
+import { AsciiSkeleton } from "../../components/ascii/ascii-skeleton";
+import { AsciiText } from "../../components/ascii/ascii-text";
+import { Frame } from "../../components/frame";
+import { useLate } from "../../lib/late";
 import { nameOf } from "../../lib/people";
 import { Board } from "./board";
 import { DeedDetails, Portrait, PublicAvatar, Uncover } from "./parts";
+
+/** When the points of one step may be seen: a truth only once it is out. */
+const POINTS_AFTER = { guess: 500, truth: 1800 } as const;
 
 /** Screen 12: the stage and the leaderboard. */
 export function RevealView({
@@ -21,33 +28,50 @@ export function RevealView({
   meId?: string;
   reveal: PublicReveal;
 }) {
-  const { board, position, size, stage } = reveal;
+  const { items, position, size, stage } = reveal;
+  const [first] = items;
+  const isSingle = first !== undefined && position.view === "single";
+  const board = useLate(reveal.board, isSingle ? POINTS_AFTER[first.kind] : 0);
   return (
     <div
-      className={`grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] ${
-        isProjected ? "min-h-0 flex-1 lg:grid-rows-[minmax(0,1fr)]" : ""
+      className={`grid grid-cols-[minmax(0,1fr)] gap-4 ${
+        isProjected
+          ? "min-h-0 flex-1 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:grid-rows-[minmax(0,1fr)]"
+          : "lg:grid-cols-[minmax(0,1fr)_22rem]"
       }`}
     >
-      <Surface
-        className={`flex min-h-80 min-w-0 flex-col gap-4 rounded-3xl p-4 sm:p-6 ${
-          isProjected ? "min-h-0 overflow-y-auto text-xl" : ""
+      <section
+        aria-label="揭曉"
+        aria-live="polite"
+        className={`relative flex min-h-80 min-w-0 flex-col bg-surface px-5 pt-8 pb-6 ${
+          isProjected ? "min-h-0 text-xl" : ""
         }`}
-        render={(props) => (
-          <section {...props} aria-label="揭曉" aria-live="polite" />
-        )}
       >
-        <h2 className="flex flex-wrap justify-between gap-2 text-muted">
-          <span className="font-medium">{titleOf(stage)}</span>
-          {size > 0 && position.shown > 0 ? (
-            <span className="tabular-nums">
-              第 {position.shown} / {size}{" "}
-              {stage.kind === "truth" ? "位" : "筆"}
-            </span>
-          ) : null}
-        </h2>
+        <Frame
+          className="text-accent"
+          title={
+            <>
+              <h2 className="inline font-bold">{titleOf(stage)}</h2>
+              {size > 0 && position.shown > 0 ? (
+                <>
+                  <span aria-hidden> ━━ </span>
+                  <span className="text-foreground">
+                    第 {position.shown} / {size}{" "}
+                    {stage.kind === "truth" ? "位" : "筆"}
+                  </span>
+                </>
+              ) : null}
+            </>
+          }
+        />
         <Stage isProjected={isProjected} reveal={reveal} />
-      </Surface>
-      <Board board={board} isProjected={isProjected} meId={meId} />
+      </section>
+      <Board
+        before={board.before}
+        board={board.now}
+        isProjected={isProjected}
+        meId={meId}
+      />
     </div>
   );
 }
@@ -82,40 +106,12 @@ function Stage({
     return <Announcement text={introOf(stage, size)} title={titleOf(stage)} />;
   }
   if (position.view === "all") {
-    return (
-      <ul
-        // On a projector the rows share the height, one line each.
-        className={`grid animate-appear text-base motion-reduce:animate-none ${
-          isProjected
-            ? "min-h-0 flex-1 auto-rows-[minmax(0,3.5rem)] grid-cols-2 gap-1"
-            : "grid-cols-[minmax(0,1fr)] gap-2"
-        }`}
-      >
-        {items.map((item, index) => (
-          <li className="min-w-0" key={index}>
-            <Surface
-              className={`h-full rounded-xl px-3 ${
-                isProjected
-                  ? "flex min-w-0 items-center gap-3 overflow-hidden"
-                  : "py-3"
-              }`}
-              variant="secondary"
-            >
-              {item.kind === "guess" ? (
-                <GuessRow isProjected={isProjected} item={item} />
-              ) : (
-                <TruthRow isProjected={isProjected} item={item} />
-              )}
-            </Surface>
-          </li>
-        ))}
-      </ul>
-    );
+    return <AllItems isProjected={isProjected} items={items} />;
   }
   // A new key for each step, so that each one makes its entrance.
   const key = `${position.stage}-${position.shown}`;
   return first.kind === "guess" ? (
-    <GuessCard item={first} key={key} />
+    <GuessCard isProjected={isProjected} item={first} key={key} />
   ) : (
     <TruthCard isProjected={isProjected} item={first} key={key} />
   );
@@ -123,8 +119,13 @@ function Stage({
 
 function Announcement({ text, title }: { text: string; title: string }) {
   return (
-    <div className="m-auto flex animate-appear flex-col items-center gap-3 text-center motion-reduce:animate-none">
-      <p className="text-4xl font-bold">{title}</p>
+    <div className="m-auto flex w-full max-w-md animate-appear flex-col items-center gap-4 text-center motion-reduce:animate-none">
+      <AsciiText
+        className="text-accent"
+        font='900 160px "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif'
+        fontSize={7}
+        text={title}
+      />
       <p className="text-muted">{text}</p>
     </div>
   );
@@ -139,59 +140,157 @@ function Summary({ isTied }: { isTied: boolean }) {
   );
 }
 
-function GuessCard({ item }: { item: GuessItem }) {
-  const { guesser, points, reason, target } = item;
-  return (
-    <div className="m-auto flex w-full max-w-3xl animate-appear flex-col items-center gap-6 motion-reduce:animate-none">
-      <div className="grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
-        <Portrait isLarge person={guesser} />
-        <span className="text-muted">猜 →</span>
-        <Portrait isLarge person={target} />
-      </div>
-      <blockquote className="w-full">
-        <Surface
-          className="rounded-2xl p-4 wrap-anywhere whitespace-pre-line"
-          variant="secondary"
-        >
-          <Uncover covered={reason}>{(text) => `「${text}」`}</Uncover>
-        </Surface>
-      </blockquote>
-      <p className="text-center font-medium">
-        {nameOf(target)} 被點名！暫得{" "}
-        <span className="text-success">+{points}</span>
-      </p>
-    </div>
-  );
-}
+/** Beyond this a projector needs smaller letters to show a reason whole. */
+const LONG_REASON = 110;
 
-function GuessRow({
+function GuessCard({
   isProjected,
   item: { guesser, points, reason, target },
 }: {
   isProjected: boolean;
   item: GuessItem;
 }) {
+  const isLong = reason.kind === "shown" && reason.content.length > LONG_REASON;
   return (
-    <>
-      <p
-        className={`font-medium ${
-          isProjected ? "max-w-3/4 shrink-0 truncate" : "wrap-anywhere"
-        }`}
-      >
-        {nameOf(guesser)} 猜 {nameOf(target)}{" "}
-        <span className="text-success">+{points}</span>
-      </p>
-      <div
-        className={`text-sm text-muted ${
-          isProjected
-            ? "min-w-0 truncate *:truncate"
-            : "wrap-anywhere whitespace-pre-line"
-        }`}
-      >
-        <Uncover covered={reason}>{(text) => text}</Uncover>
+    <div className="m-auto flex w-full max-w-3xl flex-col items-center gap-6">
+      <div className="grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
+        <div className="animate-appear motion-reduce:animate-none">
+          <Portrait person={guesser} />
+        </div>
+        <div className="text-center font-bold text-accent">
+          猜
+          <span
+            aria-hidden
+            className="block animate-type leading-none motion-reduce:animate-none"
+          >
+            {isProjected ? "━━━━━━>" : "━━>"}
+          </span>
+        </div>
+        <div className="animate-appear [animation-delay:0.25s] motion-reduce:animate-none">
+          <Portrait person={target} />
+        </div>
       </div>
-    </>
+      <blockquote
+        className={`relative w-full animate-appear bg-surface-secondary px-6 py-5 wrap-anywhere whitespace-pre-line [animation-delay:0.35s] motion-reduce:animate-none ${
+          isProjected && !isLong ? "text-2xl/relaxed" : "text-lg"
+        }`}
+      >
+        <Frame />
+        <Uncover covered={reason}>{(text) => `「${text}」`}</Uncover>
+      </blockquote>
+      <p className="relative animate-appear bg-surface-tertiary px-7 py-4 text-center font-bold [animation-delay:0.5s] motion-reduce:animate-none">
+        <Frame className="text-accent" />
+        {nameOf(target)} 被點名！暫得{" "}
+        <span className="text-accent">+{points}</span>
+      </p>
+    </div>
   );
+}
+
+/** Above this many rows in a column, a projector has one line for each. */
+const MAX_TALL_ROWS = 10;
+
+/** A whole stage at once. On a projector two columns share the height. */
+function AllItems({
+  isProjected,
+  items,
+}: {
+  isProjected: boolean;
+  items: PublicReveal["items"];
+}) {
+  const perColumn = Math.ceil(items.length / 2);
+  const isTall = !isProjected || perColumn <= MAX_TALL_ROWS;
+  return (
+    <ul
+      className={`animate-appear text-base/tight motion-reduce:animate-none ${
+        isProjected
+          ? "grid min-h-0 flex-1 grid-flow-col grid-cols-2 gap-x-6"
+          : "flex flex-col"
+      }`}
+      style={
+        isProjected
+          ? {
+              gridTemplateRows: `repeat(${perColumn}, minmax(0, ${isTall ? 3.5 : 2.25}rem))`,
+            }
+          : undefined
+      }
+    >
+      {items.map((item, index) => {
+        const [title, detail] = linesOf(item);
+        return (
+          <li
+            className={`flex min-w-0 border-b border-separator ${
+              isTall ? "flex-col justify-center gap-1" : "items-center gap-3"
+            } ${isProjected ? "" : "py-3"}`}
+            key={index}
+          >
+            <p
+              className={`font-bold ${
+                isProjected ? "flex gap-2 whitespace-nowrap" : "wrap-anywhere"
+              } ${isTall ? "" : "max-w-3/4 shrink-0"}`}
+            >
+              {title}
+            </p>
+            <div
+              className={`text-muted ${
+                isProjected
+                  ? "min-w-0 truncate *:truncate"
+                  : "text-sm wrap-anywhere whitespace-pre-line"
+              }`}
+            >
+              {detail}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** Two long names share a line, so that neither pushes the other out. */
+function Name({
+  isAccent = false,
+  person,
+}: {
+  isAccent?: boolean;
+  person: PublicPerson;
+}) {
+  return (
+    <span
+      className={`min-w-0 overflow-hidden text-ellipsis ${isAccent ? "text-accent" : ""}`}
+    >
+      {nameOf(person)}
+    </span>
+  );
+}
+
+function linesOf(item: GuessItem | TruthItem): [ReactNode, ReactNode] {
+  if (item.kind === "guess") {
+    const { guesser, points, reason, target } = item;
+    return [
+      <>
+        <Name person={guesser} /> <span className="text-muted">猜</span>{" "}
+        <Name person={target} /> <span className="text-accent">+{points}</span>
+      </>,
+      <Uncover covered={reason} key="reason">
+        {(text) => text}
+      </Uncover>,
+    ];
+  }
+  const { angel, checks, ward } = item;
+  return [
+    <>
+      <Name person={ward} />{" "}
+      <span className="shrink-0 text-muted">的小天使是</span>{" "}
+      <Name isAccent person={angel} />
+    </>,
+    checks
+      .map((check, index) => {
+        const verdict = check?.isCorrect ? "猜中" : "猜錯";
+        return `第 ${index + 1} 輪${check ? verdict : "沒有猜測"}`;
+      })
+      .join("，"),
+  ];
 }
 
 function TruthCard({
@@ -203,28 +302,27 @@ function TruthCard({
 }) {
   const { angel, checks, ward } = item;
   return (
-    <div
-      className={`m-auto flex w-full max-w-3xl animate-appear flex-col motion-reduce:animate-none ${
-        isProjected ? "gap-4" : "gap-6"
-      }`}
-    >
-      <div className="grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
-        <Portrait isLarge person={ward} />
-        <span className="text-center text-muted">的小天使是……</span>
-        {/* A moment of suspense. */}
-        <div className="animate-appear [animation-delay:1.2s] motion-reduce:animate-none">
-          <Portrait isLarge person={angel} />
+    <div className="flex min-h-0 w-full flex-1 flex-col gap-4">
+      <div className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
+        <div className="flex min-w-0 items-center gap-3 max-sm:flex-col max-sm:text-center">
+          <PublicAvatar className="size-20" person={ward} />
+          <span className="text-xl font-bold wrap-anywhere">
+            {nameOf(ward)}
+          </span>
         </div>
+        <span className="text-center text-base text-muted">的小天使是</span>
+        <TurningCard>
+          <PublicAvatar className="size-20" person={angel} />
+          <span className="text-xl font-bold wrap-anywhere text-accent">
+            {nameOf(angel)}
+          </span>
+        </TurningCard>
       </div>
-      <div
-        className={`flex animate-appear flex-col [animation-delay:1.8s] motion-reduce:animate-none ${
-          isProjected ? "gap-4" : "gap-6"
-        }`}
-      >
+      <div className="flex min-h-0 flex-1 animate-appear flex-col gap-4 [--resolve-delay:2.4s] [animation-delay:1.8s] motion-reduce:animate-none">
         <ul
-          className={`grid gap-x-6 gap-y-2 ${
-            isProjected && checks.length > 2 ? "grid-cols-2 text-lg" : ""
-          }`}
+          className={`grid shrink-0 gap-x-6 border-y border-separator py-2 ${
+            isProjected ? "text-lg" : "gap-y-2"
+          } ${isProjected && checks.length > 2 ? "grid-cols-2" : ""}`}
         >
           {checks.map((check, index) => (
             <li key={index}>
@@ -238,6 +336,33 @@ function TruthCard({
           ))}
         </ul>
         <DeedDetails deed={item} isProjected={isProjected} />
+      </div>
+    </div>
+  );
+}
+
+/** Noise, until it turns around. For who wants no motion it has turned. */
+function TurningCard({ children }: { children: ReactNode }) {
+  return (
+    <div className="perspective-distant">
+      <div className="relative min-h-32 rotate-y-180 animate-turn transform-3d motion-reduce:animate-none">
+        <div
+          aria-hidden
+          className="absolute inset-0 flex items-center justify-center overflow-hidden bg-surface-tertiary text-accent backface-hidden"
+        >
+          <AsciiSkeleton
+            className="absolute inset-0 opacity-60"
+            lines={9}
+            variant="block"
+          />
+          <span className="relative bg-surface-tertiary px-3 text-4xl font-bold">
+            ?
+          </span>
+        </div>
+        <div className="relative flex min-h-32 rotate-y-180 items-center gap-3 bg-surface-tertiary p-4 backface-hidden max-sm:flex-col max-sm:text-center">
+          <Frame className="text-accent" />
+          {children}
+        </div>
       </div>
     </div>
   );
@@ -280,43 +405,8 @@ function CheckLine({
 
 export function Verdict({ isCorrect }: { isCorrect: boolean }) {
   return (
-    <Chip color={isCorrect ? "success" : "default"} size="sm" variant="soft">
-      {isCorrect ? "猜中！" : "猜錯"}
-    </Chip>
-  );
-}
-
-function TruthRow({
-  isProjected,
-  item: { angel, checks, ward },
-}: {
-  isProjected: boolean;
-  item: TruthItem;
-}) {
-  return (
-    <div
-      className={`flex min-w-0 items-center gap-2 ${
-        isProjected ? "" : "flex-wrap"
-      }`}
-    >
-      {isProjected ? null : <PublicAvatar person={angel} size="sm" />}
-      <span
-        className={`font-medium ${
-          isProjected ? "max-w-3/4 shrink-0 truncate" : "wrap-anywhere"
-        }`}
-      >
-        {nameOf(ward)} 的小天使是 {nameOf(angel)}
-      </span>
-      <span
-        className={`text-sm text-muted ${isProjected ? "min-w-0 truncate" : ""}`}
-      >
-        {checks
-          .map((check, index) => {
-            const verdict = check?.isCorrect ? "猜中" : "猜錯";
-            return `第 ${index + 1} 輪${check ? verdict : "沒有猜測"}`;
-          })
-          .join("，")}
-      </span>
-    </div>
+    <span className={isCorrect ? "font-bold text-success" : "text-muted"}>
+      {isCorrect ? "[猜中！]" : "[猜錯]"}
+    </span>
   );
 }

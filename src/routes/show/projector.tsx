@@ -37,14 +37,18 @@ function Screen({ eventId, token }: { eventId: Id<"events">; token: string }) {
         data-projector
         className="mx-auto flex max-w-6xl flex-col gap-4 p-6"
       >
-        <h1 className="text-center text-3xl font-bold">{event.name}</h1>
+        <h1 className="text-center text-2xl font-bold text-accent">
+          {event.name}
+        </h1>
         <ResultsView results={results} />
       </main>
     );
   }
   return reveal ? (
-    <main data-projector className="flex min-h-dvh flex-col gap-4 p-6 lg:h-dvh">
-      <h1 className="text-center text-3xl font-bold">{event.name}</h1>
+    <main data-projector className="flex min-h-dvh flex-col gap-3 p-5 lg:h-dvh">
+      <h1 className="text-center text-2xl font-bold text-accent">
+        {event.name}
+      </h1>
       <RevealView isProjected reveal={reveal} />
     </main>
   ) : (

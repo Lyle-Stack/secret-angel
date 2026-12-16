@@ -1,10 +1,4 @@
-import {
-  Button,
-  buttonVariants,
-  Label,
-  Link,
-  ProgressBar,
-} from "@heroui/react";
+import { Button, buttonVariants, Link } from "@heroui/react";
 import { useMutation, useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { useState } from "react";
@@ -15,6 +9,7 @@ import type { Id } from "../../../convex/_generated/dataModel";
 import type { Move, PublicReveal } from "../../../shared/reveal";
 import { areRoundsOver } from "../../../shared/rounds";
 import { formatDateTime } from "../../../shared/time";
+import { AsciiProgress } from "../../components/ascii/ascii-progress";
 import { Confirm } from "../../components/confirm";
 import { Loading, Notice, Section } from "../../components/layout";
 import { ListTable } from "../../components/list-table";
@@ -252,19 +247,15 @@ function Controls({ reveal }: { reveal: PublicReveal }) {
       {isSummary ? (
         <p>結算總覽</p>
       ) : (
-        <ProgressBar
-          maxValue={Math.max(size, 1)}
-          value={position.shown}
-          valueLabel={`${position.shown} / ${size}`}
-        >
-          <Label>
-            {stage.kind === "round" ? `第 ${stage.number} 輪` : "終極真相"}
-          </Label>
-          <ProgressBar.Output />
-          <ProgressBar.Track>
-            <ProgressBar.Fill />
-          </ProgressBar.Track>
-        </ProgressBar>
+        <AsciiProgress
+          className="flex-wrap"
+          label={`${
+            stage.kind === "round" ? `第 ${stage.number} 輪` : "終極真相"
+          } ${position.shown} / ${size}`}
+          showValue={false}
+          value={size === 0 ? 100 : (position.shown / size) * 100}
+          variant="shade"
+        />
       )}
       <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
         <Button

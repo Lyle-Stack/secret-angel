@@ -1,36 +1,182 @@
 /* Imports Tailwind as well. */
 @import "@heroui/styles/css";
+@import "@fontsource-variable/cascadia-mono";
 
 /*
- * HeroUI's own colours are all nearly white. Here every level has its own, so
- * that one can tell where one thing ends and the next begins:
- * the page is grey, a surface white, one within it blue, the next one violet.
- * Only HeroUI's variables are set; no component is styled.
+ * The display of a machine. Everything is drawn from two hues, so a palette is
+ * two lines: `--base` colours the surfaces, `--accent` what can be pressed.
+ * Every level is clearly lighter than the one it lies on.
  */
 :root {
-  --background: oklch(0.91 0.008 260);
-  --surface: oklch(1 0 0);
-  --surface-secondary: oklch(0.89 0.045 245);
-  --surface-tertiary: oklch(0.86 0.06 300);
-  --default: oklch(0.86 0.015 260);
-  --muted: oklch(0.43 0.02 260);
+  --base: 250;
+  --accent: oklch(0.83 0.14 210);
+  --accent-foreground: oklch(0.2 0.07 250);
 
-  --border: oklch(0.72 0.02 260);
-  --separator: oklch(0.78 0.02 260);
+  --background: oklch(0.15 0.045 var(--base));
+  --surface: oklch(0.23 0.065 var(--base));
+  --surface-secondary: oklch(0.3 0.085 var(--base));
+  --surface-tertiary: oklch(0.38 0.11 var(--base));
+  --overlay: oklch(0.25 0.07 var(--base));
+  --foreground: oklch(0.95 0.015 var(--base));
+  --muted: oklch(0.76 0.05 var(--base));
 
-  --field-background: oklch(1 0 0);
-  --field-border: oklch(0.6 0.02 260);
+  --default: oklch(0.36 0.07 var(--base));
+  --default-foreground: var(--foreground);
+  --segment: var(--accent);
+  --segment-foreground: var(--accent-foreground);
+  --border: oklch(0.55 0.1 var(--base));
+  --separator: oklch(0.42 0.07 var(--base));
+  --backdrop: oklch(0.1 0.03 var(--base) / 75%);
+
+  --field-background: oklch(0.12 0.035 var(--base));
+  --field-foreground: var(--foreground);
+  --field-placeholder: oklch(0.64 0.05 var(--base));
+  --field-border: var(--border);
   --field-border-width: 1px;
+
+  --success: oklch(0.82 0.18 150);
+  --warning: oklch(0.86 0.16 90);
+  --danger: oklch(0.7 0.2 20);
+  --danger-foreground: oklch(0.16 0.05 20);
+
+  --radius: 0rem;
+  --field-radius: 0rem;
+  --surface-shadow: none;
+  --field-shadow: none;
+}
+
+[data-hud="green"] {
+  --base: 160;
+  --accent: oklch(0.87 0.21 148);
+  --accent-foreground: oklch(0.2 0.06 160);
+}
+
+[data-hud="red"] {
+  --base: 15;
+  --accent: oklch(0.76 0.17 28);
+  --accent-foreground: oklch(0.19 0.06 15);
+  --danger: oklch(0.72 0.24 350);
+}
+
+@theme inline {
+  /* It has every box, block and braille character, so lines meet on every
+     phone. Chinese comes from the device. */
+  --font-mono:
+    "Cascadia Mono Variable", "PingFang TC", "Noto Sans TC",
+    "Microsoft JhengHei", monospace;
+  --default-font-family: var(--font-mono);
+
+  /* What the copied components call our colours. */
+  --color-primary: var(--accent);
+  --color-muted-foreground: var(--muted);
+  --color-destructive: var(--danger);
+  --color-ring: var(--focus);
+}
+
+@layer base {
+  /* A space is as wide as a letter here, which is too much between Chinese. */
+  body {
+    word-spacing: -0.35ch;
+  }
+}
+
+@layer components {
+  /* [ a button ], and [ a state ]. A toggle or an icon speaks for itself.
+     The second `content` keeps the brackets from being read aloud. */
+  .button:not(.button--icon-only)::before,
+  .chip::before {
+    content: "[";
+    content: "[" / "";
+  }
+
+  .button:not(.button--icon-only)::after,
+  .chip::after {
+    content: "]";
+    content: "]" / "";
+  }
+
+  .button:not(.button--icon-only)::before,
+  .button:not(.button--icon-only)::after {
+    opacity: 0.6;
+  }
+
+  .chip {
+    background: none;
+    padding-inline: 0;
+  }
+
+  /* What floats, over what is drawn in the same colours. */
+  .toast,
+  .popover,
+  .select__popover,
+  .dropdown__popover,
+  .date-picker__popover {
+    border: 1px solid var(--accent);
+  }
+
+  /* The tab that is open: a lit key. */
+  .tabs__list-container {
+    border-bottom: 1px solid var(--border);
+    background: none;
+  }
+
+  .tabs__list {
+    padding: 0;
+  }
+
+  .alert {
+    border-inline-start: 0.5ch solid currentColor;
+  }
+
+  .alert--accent {
+    border-color: var(--accent);
+  }
+
+  .alert--danger {
+    border-color: var(--danger);
+  }
+
+  .alert--success {
+    border-color: var(--success);
+  }
+
+  .alert--warning {
+    border-color: var(--warning);
+  }
 }
 
 /* The reveal. Text is never covered, and stands still for who prefers that. */
 @theme {
   --animate-appear: appear 0.5s ease-out both;
+  --animate-resolve: resolve 0.9s steps(8, end) var(--resolve-delay, 0.5s) both;
+  --animate-turn: turn 0.6s ease-in-out 1.2s backwards;
+  --animate-type: type 0.3s steps(8, end) 0.1s both;
 
   @keyframes appear {
     from {
       opacity: 0;
       transform: translateY(0.75rem) scale(0.98);
+    }
+  }
+
+  @keyframes resolve {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes turn {
+    from {
+      transform: rotateY(0deg);
+    }
+  }
+
+  @keyframes type {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
     }
   }
 }

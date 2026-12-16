@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import type { Covered, Deed, PublicPerson } from "../../../shared/reveal";
 import { PersonAvatar } from "../../components/person";
-import { Photo } from "../../components/photo";
+import { Photo, Picture } from "../../components/photo";
 import { nameOf } from "../../lib/people";
 
 export function PublicAvatar({
@@ -15,7 +15,7 @@ export function PublicAvatar({
   size?: "lg" | "md" | "sm";
 }) {
   return person.kind === "left" ? (
-    <PersonAvatar className={className} name="？" size={size} url={null} />
+    <PersonAvatar className={className} name={null} size={size} url={null} />
   ) : (
     <PersonAvatar
       className={className}
@@ -27,21 +27,11 @@ export function PublicAvatar({
 }
 
 /** Large, with the name below: who is on stage. */
-export function Portrait({
-  isLarge = false,
-  person,
-}: {
-  isLarge?: boolean;
-  person: PublicPerson;
-}) {
+export function Portrait({ person }: { person: PublicPerson }) {
   return (
     <div className="flex min-w-0 flex-col items-center gap-2 text-center">
-      <PublicAvatar
-        className={`rounded-full ${isLarge ? "size-20 sm:size-28" : "size-20"}`}
-        person={person}
-        size="lg"
-      />
-      <span className="font-semibold wrap-anywhere">{nameOf(person)}</span>
+      <PublicAvatar className="size-20 sm:size-28" person={person} />
+      <span className="text-xl font-bold wrap-anywhere">{nameOf(person)}</span>
     </div>
   );
 }
@@ -66,24 +56,43 @@ export function Uncover<T>({
   );
 }
 
-/** Nobody can press a projector, so there a picture is only small. */
-function DeedPhoto({
+/**
+ * A picture with its words. A projector has no scrolling and nobody to press
+ * it: there the picture takes the height that the words leave.
+ */
+function Illustrated({
   alt,
+  children,
   isProjected,
   url,
 }: {
   alt: string;
+  children: ReactNode;
   isProjected: boolean;
-  url: string;
+  url: string | null;
 }) {
-  return isProjected ? (
-    <img
-      alt={alt}
-      className="max-h-[20vh] max-w-1/2 shrink-0 rounded-xl"
-      src={url}
-    />
-  ) : (
-    <Photo alt={alt} url={url} />
+  if (!isProjected) {
+    return (
+      <div className="flex flex-col gap-2">
+        {children}
+        {url === null ? null : <Photo alt={alt} url={url} />}
+      </div>
+    );
+  }
+  return (
+    <div className="flex min-h-0 min-w-0 flex-col gap-3">
+      <div className={url === null ? "line-clamp-[9]" : "line-clamp-4"}>
+        {children}
+      </div>
+      {url === null ? null : (
+        <Picture
+          alt={alt}
+          className="min-h-0 w-full flex-1"
+          imageClassName="size-full object-contain"
+          url={url}
+        />
+      )}
+    </div>
   );
 }
 
@@ -102,54 +111,41 @@ export function DeedDetails({
   if (log.kind === "left") {
     return <Uncover covered={log}>{() => null}</Uncover>;
   }
-  // A projector is wide and low: the picture goes beside the words.
-  const beside = isProjected ? "flex items-start gap-3" : "flex flex-col gap-2";
-  const clamp = isProjected ? "line-clamp-5" : "";
   return (
     <div
       className={
         isProjected
-          ? "grid grid-cols-2 items-start gap-6 text-lg"
+          ? "grid min-h-0 flex-1 grid-cols-2 grid-rows-[minmax(0,1fr)] gap-8 text-lg"
           : "flex flex-col gap-3"
       }
     >
       <Uncover covered={mission}>
         {(card) =>
           card && (
-            <div className="flex flex-col gap-2">
-              <p className="font-medium">任務：{card.title}</p>
-              <div className={beside}>
-                <p
-                  className={`min-w-0 wrap-anywhere whitespace-pre-line text-muted ${clamp}`}
-                >
-                  {card.body}
-                </p>
-                {card.imageUrl === null ? null : (
-                  <DeedPhoto
-                    alt="任務配圖"
-                    isProjected={isProjected}
-                    url={card.imageUrl}
-                  />
-                )}
-              </div>
-            </div>
+            <Illustrated
+              alt="任務配圖"
+              isProjected={isProjected}
+              url={card.imageUrl}
+            >
+              <p className="font-bold">任務：{card.title}</p>
+              <p className="wrap-anywhere whitespace-pre-line text-muted">
+                {card.body}
+              </p>
+            </Illustrated>
           )
         }
       </Uncover>
       <Uncover covered={log}>
         {(entry) => (
-          <div className={beside}>
-            {entry?.photoUrl ? (
-              <DeedPhoto
-                alt="冒險照片"
-                isProjected={isProjected}
-                url={entry.photoUrl}
-              />
-            ) : null}
-            <p className={`min-w-0 wrap-anywhere whitespace-pre-line ${clamp}`}>
+          <Illustrated
+            alt="冒險照片"
+            isProjected={isProjected}
+            url={entry?.photoUrl ?? null}
+          >
+            <p className="wrap-anywhere whitespace-pre-line">
               {entry?.text || "沒有留下心得"}
             </p>
-          </div>
+          </Illustrated>
         )}
       </Uncover>
     </div>

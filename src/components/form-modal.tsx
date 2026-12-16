@@ -2,6 +2,8 @@ import { Button, Form, Modal } from "@heroui/react";
 import { useId } from "react";
 import type { ComponentProps, ReactNode } from "react";
 
+import { Frame } from "./frame";
+
 /**
  * A form over the page, mounted while it is open. It closes only once saving
  * worked, so a refusal never loses what was typed.
@@ -45,6 +47,7 @@ export function FormModal({
     >
       <Modal.Container>
         <Modal.Dialog className="sm:max-w-120">
+          <Frame className="text-accent" />
           <Modal.CloseTrigger />
           <Modal.Header>
             <Modal.Heading>{title}</Modal.Heading>

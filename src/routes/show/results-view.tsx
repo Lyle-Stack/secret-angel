@@ -1,4 +1,4 @@
-import { Accordion, SearchField, Surface } from "@heroui/react";
+import { Accordion, SearchField } from "@heroui/react";
 import { useState } from "react";
 
 import type { PublicResults, ResultRow } from "../../../shared/results";
@@ -7,7 +7,7 @@ import { nameOf } from "../../lib/people";
 import { DeedDetails, Portrait, PublicAvatar, Uncover } from "./parts";
 import { Verdict } from "./reveal-view";
 
-const MEDALS = ["🥇", "🥈", "🥉"];
+const PODIUM_RANKS = 3;
 
 /** Screen 13. */
 export function ResultsView({ results }: { results: PublicResults }) {
@@ -16,7 +16,7 @@ export function ResultsView({ results }: { results: PublicResults }) {
     <div className="flex flex-col gap-4">
       <Podium isByVote={isByVote} rows={rows} />
       <Section title="積分表">
-        <Accordion allowsMultipleExpanded variant="surface">
+        <Accordion allowsMultipleExpanded>
           {rows.map((row) => (
             <ScoreRow key={row.playerId} row={row} />
           ))}
@@ -64,7 +64,7 @@ function Wall({ wall }: { wall: PublicResults["wall"] }) {
       <ul className="grid items-start gap-2 sm:grid-cols-2">
         {shown.map((deed, index) => (
           <li key={index}>
-            <Surface className="flex flex-col gap-2 rounded-2xl p-3">
+            <div className="flex flex-col gap-2 bg-surface-secondary p-4">
               <div className="flex items-center gap-2 font-medium">
                 <PublicAvatar person={deed.angel} size="sm" />
                 <span className="wrap-anywhere">
@@ -72,7 +72,7 @@ function Wall({ wall }: { wall: PublicResults["wall"] }) {
                 </span>
               </div>
               <DeedDetails deed={deed} />
-            </Surface>
+            </div>
           </li>
         ))}
       </ul>
@@ -91,17 +91,18 @@ function Podium({
     <Section title="頒獎台">
       <ul className="flex flex-wrap justify-center gap-x-8 gap-y-6 py-2">
         {rows
-          .filter(({ rank }) => rank <= MEDALS.length)
+          .filter(({ rank }) => rank <= PODIUM_RANKS)
           .map(({ namedCount, namedPeople, person, playerId, rank, total }) => (
             <li
-              className="flex w-36 flex-col items-center gap-1"
+              className="flex w-36 flex-col items-center gap-1 p-2"
               key={playerId}
             >
-              <span className="text-4xl">
-                <span aria-hidden>{MEDALS[rank - 1]}</span>
-                <span className="sr-only">第 {rank} 名</span>
+              <span
+                className={`text-xl font-bold ${rank === 1 ? "text-accent" : ""}`}
+              >
+                第 {rank} 名
               </span>
-              <Portrait isLarge={rank === 1} person={person} />
+              <Portrait person={person} />
               <span className="text-xl font-bold tabular-nums">{total} 分</span>
               <span className="text-center text-sm text-muted">
                 被 {namedPeople} 人點名 {namedCount} 次
