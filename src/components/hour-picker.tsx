@@ -8,9 +8,12 @@ import {
   TimeField,
 } from "@heroui/react";
 import type { TimeValue } from "@heroui/react";
-import { fromAbsolute } from "@internationalized/date";
+import { fromAbsolute, now } from "@internationalized/date";
 
 import { hourOf, TIME_ZONE } from "../../shared/time";
+
+/** A date typed into an empty field takes its time zone from here. */
+const PLACEHOLDER = now(TIME_ZONE);
 
 /** A whole hour of a day, in Taipei wherever the device is. */
 export function HourPicker({
@@ -36,6 +39,7 @@ export function HourPicker({
       isInvalid={problem !== null}
       isRequired
       onChange={(next) => onChange(next && hourOf(next.toDate().getTime()))}
+      placeholderValue={PLACEHOLDER}
       shouldForceLeadingZeros
       value={value === null ? null : fromAbsolute(value, TIME_ZONE)}
     >

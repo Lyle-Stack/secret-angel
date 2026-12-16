@@ -92,19 +92,21 @@ function Stage({
         }`}
       >
         {items.map((item, index) => (
-          <li
-            className={`rounded-xl bg-surface-secondary px-3 ${
-              isProjected
-                ? "flex min-w-0 items-center gap-3 overflow-hidden"
-                : "py-3"
-            }`}
-            key={index}
-          >
-            {item.kind === "guess" ? (
-              <GuessRow isProjected={isProjected} item={item} />
-            ) : (
-              <TruthRow isProjected={isProjected} item={item} />
-            )}
+          <li className="min-w-0" key={index}>
+            <Surface
+              className={`h-full rounded-xl px-3 ${
+                isProjected
+                  ? "flex min-w-0 items-center gap-3 overflow-hidden"
+                  : "py-3"
+              }`}
+              variant="secondary"
+            >
+              {item.kind === "guess" ? (
+                <GuessRow isProjected={isProjected} item={item} />
+              ) : (
+                <TruthRow isProjected={isProjected} item={item} />
+              )}
+            </Surface>
           </li>
         ))}
       </ul>
@@ -146,8 +148,13 @@ function GuessCard({ item }: { item: GuessItem }) {
         <span className="text-muted">猜 →</span>
         <Portrait isLarge person={target} />
       </div>
-      <blockquote className="w-full rounded-2xl bg-surface-secondary p-4 wrap-anywhere whitespace-pre-line">
-        <Uncover covered={reason}>{(text) => `「${text}」`}</Uncover>
+      <blockquote className="w-full">
+        <Surface
+          className="rounded-2xl p-4 wrap-anywhere whitespace-pre-line"
+          variant="secondary"
+        >
+          <Uncover covered={reason}>{(text) => `「${text}」`}</Uncover>
+        </Surface>
       </blockquote>
       <p className="text-center font-medium">
         {nameOf(target)} 被點名！暫得{" "}

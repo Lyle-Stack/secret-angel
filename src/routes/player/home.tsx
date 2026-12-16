@@ -101,11 +101,12 @@ function Ward() {
   return (
     <Section title="我的小主人">
       <div className="flex items-center gap-4">
-        {avatarUrl === null ? (
-          <PersonAvatar name={displayName} size="lg" url={null} />
-        ) : (
-          <img alt="" className="size-32 rounded-2xl" src={avatarUrl} />
-        )}
+        <PersonAvatar
+          className={avatarUrl === null ? undefined : "size-32"}
+          name={displayName}
+          size="lg"
+          url={avatarUrl}
+        />
         <div>
           <p className="text-lg font-semibold">{displayName}</p>
           {name !== undefined && name !== displayName ? (

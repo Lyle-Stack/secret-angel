@@ -32,15 +32,12 @@ export function SettingsPage() {
       {isEditable ? null : <Notice title="已經開始揭曉，名稱和頭像不能再改" />}
       <Section title="個人設定">
         <div className="flex items-center gap-4">
-          {me.avatarUrl === null ? (
-            <PersonAvatar name={me.displayName} size="lg" url={null} />
-          ) : (
-            <img
-              alt="你的頭像"
-              className="size-24 rounded-2xl"
-              src={me.avatarUrl}
-            />
-          )}
+          <PersonAvatar
+            className={me.avatarUrl === null ? undefined : "size-24"}
+            name={me.displayName}
+            size="lg"
+            url={me.avatarUrl}
+          />
           {isEditable ? (
             <div className="flex flex-wrap gap-2">
               <ImagePicker

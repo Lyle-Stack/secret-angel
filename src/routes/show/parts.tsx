@@ -6,16 +6,23 @@ import { Photo } from "../../components/photo";
 import { nameOf } from "../../lib/people";
 
 export function PublicAvatar({
+  className,
   person,
   size,
 }: {
+  className?: string;
   person: PublicPerson;
   size?: "lg" | "md" | "sm";
 }) {
   return person.kind === "left" ? (
-    <PersonAvatar name="？" size={size} url={null} />
+    <PersonAvatar className={className} name="？" size={size} url={null} />
   ) : (
-    <PersonAvatar name={person.name} size={size} url={person.avatarUrl} />
+    <PersonAvatar
+      className={className}
+      name={person.name}
+      size={size}
+      url={person.avatarUrl}
+    />
   );
 }
 
@@ -27,23 +34,13 @@ export function Portrait({
   isLarge?: boolean;
   person: PublicPerson;
 }) {
-  const size = isLarge ? "size-20 sm:size-28" : "size-20";
   return (
     <div className="flex min-w-0 flex-col items-center gap-2 text-center">
-      {person.kind === "player" && person.avatarUrl !== null ? (
-        <img
-          alt=""
-          className={`${size} rounded-full object-cover`}
-          src={person.avatarUrl}
-        />
-      ) : (
-        <span
-          aria-hidden
-          className={`${size} flex items-center justify-center rounded-full bg-default text-4xl`}
-        >
-          {person.kind === "left" ? "？" : [...person.name][0]}
-        </span>
-      )}
+      <PublicAvatar
+        className={`rounded-full ${isLarge ? "size-20 sm:size-28" : "size-20"}`}
+        person={person}
+        size="lg"
+      />
       <span className="font-semibold wrap-anywhere">{nameOf(person)}</span>
     </div>
   );

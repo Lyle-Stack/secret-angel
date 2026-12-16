@@ -83,7 +83,7 @@ describe("pairing", () => {
     expect(chainsOf(["a", "b", "c"], three)).toEqual([["c", "a", "b"]]);
   });
 
-  it("stays legal, and closed, whoever is moved wherever", () => {
+  it("leaves nobody without a ward or an angel, whoever is moved wherever", () => {
     for (let run = 0; run < 3000; run++) {
       const ids = people(4 + (run % 27));
       const anyone = () =>
