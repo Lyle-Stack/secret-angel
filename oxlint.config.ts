@@ -9,9 +9,15 @@ export default defineConfig({
   ignorePatterns: ["convex/_generated/**", "docs/**"],
   overrides: [
     {
-      // Convex refuses a hyphen in a module path, so kebab-case cannot work here.
       files: ["convex/**"],
-      rules: { "unicorn/filename-case": "off" },
+      rules: {
+        // An event holds 30 people at most: a second pass costs nothing.
+        "react-doctor/js-combine-iterations": "off",
+        // Reads follow the check that allows them, on purpose.
+        "react-doctor/server-sequential-independent-await": "off",
+        // Convex refuses a hyphen in a module path, so no kebab-case here.
+        "unicorn/filename-case": "off",
+      },
     },
     {
       files: ["**/*.test.ts", "shared/testing.ts"],

@@ -8,6 +8,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { mutation, query } from "./_generated/server";
 import type { QueryCtx } from "./_generated/server";
 import { fail } from "./lib/fail";
+import { limitRate } from "./lib/rateLimits";
 import { findSession } from "./lib/sessions";
 
 /**
@@ -43,9 +44,19 @@ export const adminQuery = customQuery(query, {
 
 export const adminMutation = customMutation(mutation, {
   args: { eventId: v.id("events"), token: v.string() },
-  input: async (ctx, { eventId, token }) => ({
+  input: async (ctx, { eventId, token }) => {
+    const found = await readEventAdmin(ctx, token, eventId);
+    await limitRate(ctx, "adminWrite", found.admin._id);
+    return { args: {}, ctx: found };
+  },
+});
+
+/** Any admin, for what is about them and not about one event. */
+export const accountQuery = customQuery(query, {
+  args: { token: v.string() },
+  input: async (ctx, { token }) => ({
     args: {},
-    ctx: await readEventAdmin(ctx, token, eventId),
+    ctx: { admin: await readAdmin(ctx, token) },
   }),
 });
 
@@ -54,10 +65,11 @@ export const superMutation = customMutation(mutation, {
   args: { token: v.string() },
   input: async (ctx, { token }) => {
     const admin = await readAdmin(ctx, token);
-    return {
-      args: {},
-      ctx: { admin: admin.role === "super" ? admin : fail("not-found") },
-    };
+    if (admin.role !== "super") {
+      fail("not-found");
+    }
+    await limitRate(ctx, "adminWrite", admin._id);
+    return { args: {}, ctx: { admin } };
   },
 });
 

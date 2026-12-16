@@ -33,7 +33,13 @@ const failure = v.union(
 );
 
 const playerLogin = v.union(
-  v.object({ eventCode: v.string(), ok: v.literal(true), token: v.string() }),
+  v.object({
+    eventCode: v.string(),
+    /** Their own. A phone then knows whose personal link it is signed in by. */
+    linkCode: v.string(),
+    ok: v.literal(true),
+    token: v.string(),
+  }),
   failure
 );
 
@@ -163,7 +169,12 @@ async function loginPlayer(
     return failed;
   }
   const token = await startSession(ctx, { playerId: player._id });
-  return { eventCode: event.code, ok: true, token };
+  return {
+    eventCode: event.code,
+    linkCode: player.linkCode,
+    ok: true,
+    token,
+  };
 }
 
 async function limitBySource(ctx: MutationCtx) {

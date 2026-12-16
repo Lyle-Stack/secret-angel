@@ -26,6 +26,19 @@ export function parseName(raw: string): string | null {
   return name !== "" && countCharacters(name) <= TEXT_MAX.name ? name : null;
 }
 
+/**
+ * A longer text ready to store, or `null` when it is too long, or empty where
+ * something must be written.
+ */
+export function parseText(
+  raw: string,
+  max: number,
+  { required = false }: { required?: boolean } = {}
+): string | null {
+  const text = raw.trim();
+  return (text === "" && required) || countCharacters(text) > max ? null : text;
+}
+
 /** A guess's reason ready to store, or `null` when too short or too long. */
 export function parseReason(raw: string): string | null {
   const reason = raw.trim();

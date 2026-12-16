@@ -1,4 +1,4 @@
-import { MAX_ROUNDS, MIN_ROUNDS } from "./limits";
+import { MAX_ROUNDS, MIN_ROUNDS, POINTS_MAX } from "./limits";
 import { isWholeHour } from "./time";
 
 /** A round's time: from `startsAt`, up to but not including `endsAt`. */
@@ -61,7 +61,7 @@ export function arePointsValid(points: RoundPoints): boolean {
   const { pointsCorrect, pointsDecoy, pointsRecognised } = points;
   return (
     [pointsCorrect, pointsDecoy, pointsRecognised].every(
-      (value) => Number.isInteger(value) && value > 0
+      (value) => Number.isInteger(value) && value > 0 && value <= POINTS_MAX
     ) && pointsRecognised >= pointsDecoy
   );
 }

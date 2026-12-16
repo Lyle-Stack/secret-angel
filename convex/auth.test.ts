@@ -217,8 +217,12 @@ describe("an admin", () => {
     }
     const eventId = await idOf(t, event.code);
     const read = () =>
-      t.query(api.admin.event, { eventId, token: login.token });
-    expect(await read()).toMatchObject({ code: event.code });
+      t.query(api.admin.events.get, {
+        showAnswers: false,
+        eventId,
+        token: login.token,
+      });
+    expect(await read()).toMatchObject({ event: { code: event.code } });
 
     await t.mutation(internal.bootstrap.resetAdminPin, {
       name: ADMIN.name,
@@ -253,7 +257,8 @@ describe("an admin", () => {
     });
     const eventId = await idOf(t, event.code);
     await expect(
-      t.query(api.admin.event, {
+      t.query(api.admin.events.get, {
+        showAnswers: false,
         eventId,
         token: login.ok ? login.token : "",
       })
@@ -283,10 +288,18 @@ describe("an admin", () => {
     const login = await t.mutation(api.auth.loginAdmin, ADMIN);
     const token = login.ok ? login.token : "";
     await expect(
-      t.query(api.admin.event, { eventId: mine, token })
+      t.query(api.admin.events.get, {
+        showAnswers: false,
+        eventId: mine,
+        token,
+      })
     ).resolves.toBeDefined();
     await expect(
-      t.query(api.admin.event, { eventId: theirs, token })
+      t.query(api.admin.events.get, {
+        showAnswers: false,
+        eventId: theirs,
+        token,
+      })
     ).rejects.toThrow("not-found");
   });
 
@@ -299,7 +312,11 @@ describe("an admin", () => {
       throw new Error("login failed");
     }
     await expect(
-      t.query(api.admin.event, { eventId, token: asPlayer.token })
+      t.query(api.admin.events.get, {
+        showAnswers: false,
+        eventId,
+        token: asPlayer.token,
+      })
     ).rejects.toThrow("signed-out");
     await expect(
       t.query(api.player.home, { token: asAdmin.token })

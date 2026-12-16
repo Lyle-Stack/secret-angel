@@ -5,6 +5,10 @@ export const MAX_PLAYERS = 30;
 export const MIN_ROUNDS = 1;
 export const MAX_ROUNDS = 4;
 
+/** Cards per event: enough for one each and as many spare. */
+export const MAX_MISSIONS = 60;
+export const POINTS_MAX = 99;
+
 export const CODE_LENGTH = 7;
 export const PIN_LENGTH = 4;
 

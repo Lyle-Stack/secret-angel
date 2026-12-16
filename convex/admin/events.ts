@@ -1,0 +1,316 @@
+import { v } from "convex/values";
+
+import { TEXT_MAX } from "../../shared/limits";
+import { pairingProblems, ringsOf } from "../../shared/pairing";
+import { startProblems } from "../../shared/start";
+import { parseText } from "../../shared/text";
+import type { Doc } from "../_generated/dataModel";
+import type { QueryCtx } from "../_generated/server";
+import {
+  accountQuery,
+  adminMutation,
+  adminQuery,
+  superMutation,
+} from "../functions";
+import { newEventCode } from "../lib/codes";
+import { fail, requireStatus } from "../lib/fail";
+import {
+  imageUrl,
+  listAssignments,
+  listGuesses,
+  listMissions,
+  listPlayers,
+  listRounds,
+  pairingOf,
+} from "../lib/rows";
+import schema from "../schema";
+
+const { status } = schema.tables.events.validator.fields;
+
+/** The first page after signing in. Newest event first. */
+export const list = accountQuery({
+  args: {},
+  handler: async (ctx) => {
+    const events = await managedEvents(ctx, ctx.admin);
+    return {
+      admin: { name: ctx.admin.name, role: ctx.admin.role },
+      events: await Promise.all(
+        events.map(async (event) => {
+          const [players, rounds] = await Promise.all([
+            listPlayers(ctx, event._id),
+            listRounds(ctx, event._id),
+          ]);
+          return {
+            id: event._id,
+            name: event.name,
+            players: players.length,
+            rounds: rounds.length,
+            status: event.status,
+          };
+        })
+      ),
+    };
+  },
+  returns: v.object({
+    admin: v.object({
+      name: v.string(),
+      role: schema.tables.admins.validator.fields.role,
+    }),
+    events: v.array(
+      v.object({
+        id: v.id("events"),
+        name: v.string(),
+        players: v.number(),
+        rounds: v.number(),
+        status,
+      })
+    ),
+  }),
+});
+
+export const create = superMutation({
+  args: { description: v.string(), name: v.string() },
+  handler: async (ctx, args) =>
+    await ctx.db.insert("events", {
+      ...parseDetails(args),
+      code: await newEventCode(ctx),
+      pairingVersion: 0,
+      status: "draft",
+    }),
+  returns: v.id("events"),
+});
+
+export const update = adminMutation({
+  args: { description: v.string(), name: v.string() },
+  handler: async (ctx, args) => {
+    requireStatus(ctx.event, "draft", "active", "reveal");
+    await ctx.db.patch("events", ctx.event._id, parseDetails(args));
+    return null;
+  },
+  returns: v.null(),
+});
+
+/**
+ * All that an event's admin pages read.
+ *
+ * 🚨 The organizer plays too. Without `showAnswers` nothing here may tell who
+ * guards whom, who has which card or who was guessed, not even by counting.
+ */
+export const get = adminQuery({
+  args: { showAnswers: v.boolean() },
+  handler: async (ctx, { showAnswers }) => {
+    const { event } = ctx;
+    const [players, missions, rounds, assignments, guesses] = await Promise.all(
+      [
+        listPlayers(ctx, event._id),
+        listMissions(ctx, event._id),
+        listRounds(ctx, event._id),
+        listAssignments(ctx, event._id),
+        listGuesses(ctx, event._id),
+      ]
+    );
+    const ids = players.map(({ _id }) => _id);
+    const pairing = pairingOf(assignments);
+    const { mutual, withoutWard } = pairingProblems(ids, pairing);
+    const isClosed = withoutWard.length === 0 && mutual.length === 0;
+
+    return {
+      answers: showAnswers
+        ? assignments.map(({ angelId, missionId, wardId }) => ({
+            angelId,
+            missionId: missionId ?? null,
+            wardId: wardId ?? null,
+          }))
+        : null,
+      event: {
+        code: event.code,
+        description: event.description,
+        id: event._id,
+        maxGuessesPerTarget: event.maxGuessesPerTarget ?? null,
+        name: event.name,
+        status: event.status,
+      },
+      hasGuesses: guesses.length > 0,
+      missions: await Promise.all(
+        missions.map(async (mission) => ({
+          body: mission.body,
+          id: mission._id,
+          imageUrl: await imageUrl(ctx, mission.imageId),
+          title: mission.title,
+          usedBy: assignments.filter((a) => a.missionId === mission._id).length,
+        }))
+      ),
+      pairing: {
+        mutual: mutual.length,
+        rings: isClosed ? ringsOf(ids, pairing).map((ring) => ring.length) : [],
+        version: event.pairingVersion,
+        withoutMission: assignments.filter((a) => !a.missionId).length,
+        withoutWard: withoutWard.length,
+      },
+      players: await Promise.all(
+        players.map(async (player) => ({
+          avatarUrl: await imageUrl(ctx, player.avatarId),
+          countsInScore: player.countsInScore,
+          displayName: player.displayName ?? null,
+          hasLeft: player.hasLeft,
+          id: player._id,
+          name: player.name,
+          relatedGuesses: player.hasLeft
+            ? guesses.filter(
+                (g) => g.guesserId === player._id || g.targetId === player._id
+              ).length
+            : null,
+        }))
+      ),
+      rounds: rounds.map((round) => ({
+        endsAt: round.endsAt,
+        guessedBy: guesses
+          .filter((guess) => guess.roundId === round._id)
+          .map((guess) => guess.guesserId)
+          .toSorted(),
+        id: round._id,
+        number: round.number,
+        pointsCorrect: round.pointsCorrect,
+        pointsDecoy: round.pointsDecoy,
+        pointsRecognised: round.pointsRecognised,
+        startsAt: round.startsAt,
+      })),
+    };
+  },
+  returns: v.object({
+    answers: v.union(
+      v.null(),
+      v.array(
+        v.object({
+          angelId: v.id("players"),
+          missionId: v.union(v.null(), v.id("missions")),
+          wardId: v.union(v.null(), v.id("players")),
+        })
+      )
+    ),
+    event: v.object({
+      code: v.string(),
+      description: v.string(),
+      id: v.id("events"),
+      maxGuessesPerTarget: v.union(v.null(), v.number()),
+      name: v.string(),
+      status,
+    }),
+    hasGuesses: v.boolean(),
+    missions: v.array(
+      v.object({
+        body: v.string(),
+        id: v.id("missions"),
+        imageUrl: v.union(v.null(), v.string()),
+        title: v.string(),
+        usedBy: v.number(),
+      })
+    ),
+    pairing: v.object({
+      mutual: v.number(),
+      /** How many people each ring holds. Empty until every ring is closed. */
+      rings: v.array(v.number()),
+      version: v.number(),
+      withoutMission: v.number(),
+      withoutWard: v.number(),
+    }),
+    players: v.array(
+      v.object({
+        avatarUrl: v.union(v.null(), v.string()),
+        countsInScore: v.boolean(),
+        displayName: v.union(v.null(), v.string()),
+        hasLeft: v.boolean(),
+        id: v.id("players"),
+        name: v.string(),
+        /**
+         * Guesses by and about this person: what leaving the score drops.
+         * Only for who left, since it tells how often they were guessed.
+         */
+        relatedGuesses: v.union(v.null(), v.number()),
+      })
+    ),
+    rounds: v.array(
+      v.object({
+        endsAt: v.number(),
+        guessedBy: v.array(v.id("players")),
+        id: v.id("rounds"),
+        number: v.number(),
+        pointsCorrect: v.number(),
+        pointsDecoy: v.number(),
+        pointsRecognised: v.number(),
+        startsAt: v.number(),
+      })
+    ),
+  }),
+});
+
+/** Starts the game, or answers everything that is still missing. */
+export const start = adminMutation({
+  args: {},
+  handler: async (ctx) => {
+    requireStatus(ctx.event, "draft");
+    const [players, rounds, assignments] = await Promise.all([
+      listPlayers(ctx, ctx.event._id),
+      listRounds(ctx, ctx.event._id),
+      listAssignments(ctx, ctx.event._id),
+    ]);
+    const missing = startProblems({
+      now: Date.now(),
+      pairing: pairingOf(assignments),
+      playerIds: players.map(({ _id }) => _id),
+      rounds,
+      withMission: new Set(
+        assignments.flatMap((a) => (a.missionId ? [a.angelId] : []))
+      ),
+    });
+    if (missing.length === 0) {
+      await ctx.db.patch("events", ctx.event._id, { status: "active" });
+    }
+    return { missing };
+  },
+  returns: v.object({
+    missing: v.array(
+      v.object({
+        count: v.number(),
+        kind: v.union(
+          v.literal("mission"),
+          v.literal("mutual"),
+          v.literal("players"),
+          v.literal("points"),
+          v.literal("rounds"),
+          v.literal("rounds-over"),
+          v.literal("ward")
+        ),
+      })
+    ),
+  }),
+});
+
+function parseDetails(args: { description: string; name: string }) {
+  return {
+    description:
+      parseText(args.description, TEXT_MAX.eventDescription) ??
+      fail("invalid-text"),
+    name:
+      parseText(args.name, TEXT_MAX.eventName, { required: true }) ??
+      fail("invalid-text"),
+  };
+}
+
+async function managedEvents(
+  ctx: QueryCtx,
+  admin: Doc<"admins">
+): Promise<Doc<"events">[]> {
+  if (admin.role === "super") {
+    return await ctx.db.query("events").order("desc").take(100);
+  }
+  const links = await ctx.db
+    .query("eventAdmins")
+    .withIndex("by_admin", (q) => q.eq("adminId", admin._id))
+    .order("desc")
+    .take(100);
+  const events = await Promise.all(
+    links.map(({ eventId }) => ctx.db.get("events", eventId))
+  );
+  return events.filter((event) => event !== null);
+}

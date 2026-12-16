@@ -17,7 +17,7 @@
 
 - **絕不 commit**：`.env.example` 以外的任何 env 檔、金鑰、token、密碼、對話紀錄、HeroUI Pro 的原始碼或 skills。`.env.example` 只放名稱，不放值。
 - `PIN_KEY` 和 `PIN_PEPPER` 只存在 Convex 的環境變數，不寫進任何檔案。
-- 從私人專案複製程式時，清掉註解裡其他產品的名稱和內部討論，也不寫出那個專案的名稱。
+- 文件、註解和 commit 訊息都**不提其他專案的名稱**。複製程式時，清掉註解裡其他產品的名稱、PR 編號和內部討論。
 - commit 前看過 `git status` 和 staged diff，用明確路徑加入檔案。小步 commit，壞了才退得回來。
 - 建立 GitHub repo、push、部署到正式環境，都要先得到使用者同意。
 
