@@ -20,7 +20,7 @@ bunx convex run bootstrap:createSuperAdmin '{"name":"…","pin":"0000"}'
 | 環境 | 用在哪裡 | 特性 |
 | --- | --- | --- |
 | 本機 | 平常寫程式 | 最快，不佔用量。只有自己的電腦連得到，而且要開著 `bunx convex dev` |
-| 雲端開發環境 | 用手機測試、給別人試玩、彩排 | 有真正的 `https://….convex.site` 網址 |
+| 雲端開發環境（**測試區**） | 用手機測試、給別人試玩、彩排 | 有真正的 `https://….convex.site` 網址 |
 | 正式環境 | 真正的活動 | 只有 `bun run deploy` 和帶 `--prod` 的指令會更新它 |
 
 ```bash
@@ -36,10 +36,22 @@ bunx convex deployment select local     # 換回本機
 
 ```bash
 bunx convex env set ALLOW_DEV_SEED yes
-bunx convex run dev:seed                # 19 人、2 輪，回傳所有代碼和密碼
+bunx convex run dev:seed                          # 19 人、2 輪，回傳所有代碼和密碼
+bunx convex run dev:seed '{"isOver":true}'        # 輪次已結束、內容都填好，可以直接揭曉
 ```
 
 把網頁上傳到目前選的開發環境：`bunx @convex-dev/static-hosting upload --build`。**不要加 `--prod`**，那會更新正式網站。
+
+### 更新測試區
+
+```bash
+bun run deploy:test
+```
+
+把最新的 commit（後端和網頁）放到測試區，網址不變，資料保留。第一次使用前，建立 `.env.test-area`（不會被 commit），內容只有一行 `CONVEX_DEPLOYMENT=dev:<名稱>`。
+
+這個指令只接受 `dev:` 開頭的環境，而且有還沒 commit 的修改時會停下來。平常用的本機設定不受影響。
+對測試區執行其他指令時加上 `--env-file .env.test-area`，例如 `bunx convex run dev:seed --env-file .env.test-area`。
 
 ### 金鑰和管理員
 
@@ -94,7 +106,7 @@ bun run deploy                             # 建置網頁、部署後端、上�
 - [ ] 從控制台打開投影頁並全螢幕。
 - [ ] 關閉電腦休眠和通知。
 - [ ] 控制台放在另一個螢幕或手機上，不要投影出去。
-- [ ] 檢查有沒有要隱藏的內容（草稿版還沒有介面，請開發者從 Dashboard 查看並執行）、有沒有人離開，以及那些人要不要納入計分。按「開始揭曉」後就不能改計分。
+- [ ] 檢查有沒有要隱藏的內容（草稿版還沒有介面，請開發者照「出狀況時」的說明執行）、有沒有人離開，以及那些人要不要納入計分。按「開始揭曉」後就不能改計分。
 - [ ] 確認網路，準備手機熱點。
 
 流程：
@@ -108,7 +120,9 @@ bun run deploy                             # 建置網頁、部署後端、上�
 
 ### 快速彩排
 
-輪次以整點計算，但不用真的等。以 20:30 為例：
+最快的做法是在測試區建立一個 `isOver` 的測試活動（見「測試活動和上傳網頁」），登入後台就能按「開始揭曉」。
+
+想連猜測一起練習，或要在正式環境彩排時，用下面的做法。輪次以整點計算，但不用真的等。以 20:30 為例：
 
 1. 建立 3 人以上的測試活動，第 1 輪設 20:00–21:00，啟動，每人送出猜測。
 2. 把第 1 輪改成 18:00–19:00。已送出的猜測會保留。
@@ -120,6 +134,7 @@ bun run deploy                             # 建置網頁、部署後端、上�
 | 狀況 | 處理 |
 | --- | --- |
 | 投影停住 | 重新整理。進度存在伺服器，不會遺失 |
+| 要隱藏某段文字或照片 | 在 Dashboard 的 `guesses` 或 `adventureLogs` 表找到那一筆的 ID，執行 `admin/content:setHidden`，引數是 `{"isHidden":true,"target":{"guessId":"…"}}` 或 `{"isHidden":true,"target":{"logId":"…"}}`。`false` 可以恢復 |
 | 按太快 | 「回到上一筆」，分數會正確還原 |
 | 部署後壞掉 | 用 git 回到上一個版本再部署。資料表有改動時要先確認相容 |
 | 網路中斷 | 手機熱點。重新連線後會自動同步 |

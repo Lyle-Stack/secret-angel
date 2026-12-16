@@ -10,7 +10,7 @@
 | `/e/:code` | 8 登入；登入後依狀態顯示 9、12 或 13 | 組員 |
 | `/e/:code/guess` | 10 猜測 | 組員 |
 | `/e/:code/me` | 11 個人設定 | 組員 |
-| `/e/:code/home`（第 3 步） | 9 主頁，Reveal 之後唯讀 | 組員 |
+| `/e/:code/home` | 9 主頁，Reveal 之後唯讀 | 組員 |
 | `/j/:code` | 8 個人連結登入，成功後轉到 `/e/:code` | — |
 | `/admin` | 1 登入或 2 總覽 | 管理員 |
 | `/admin/:eventId/players` | 3 | 管理員 |
@@ -27,7 +27,7 @@
 ## 共用規則
 
 - 除了登入和連結查詢，每個公開函式都有 `token` 引數，並由共用的包裝函式換成身分。handler 只能從包裝後的 `ctx` 取得「我是誰」，**不接受用戶端傳來的玩家 ID 當身分**。
-- 包裝有六種：`playerQuery`、`playerMutation`；`adminQuery`、`adminMutation` 需帶 `eventId` 並檢查權限；`accountQuery` 給不屬於單一活動的資料（活動清單）；`superMutation` 再多檢查角色。組員和管理員的寫入都有限流。
+- 包裝有七種：`playerQuery`、`playerMutation`；`viewerQuery` 給揭曉頁，這場活動的組員和管理員都能用；`adminQuery`、`adminMutation` 需帶 `eventId` 並檢查權限；`accountQuery` 給不屬於單一活動的資料（活動清單）；`superMutation` 再多檢查角色。組員和管理員的寫入都有限流。
 - 所有公開函式都寫 `args` 和 `returns` 驗證。
 - 時間判斷只在 mutation 裡做。query 不使用 `Date.now()`。
 - 登入失敗要**回傳結果，不能丟出錯誤**。丟出錯誤會讓整筆交易復原，錯誤次數就不會被記住，登入鎖定形同虛設。
@@ -71,12 +71,11 @@
 
 | 函式 | 說明 |
 | --- | --- |
-| `reveal.view({ eventId })` query | Reveal：目前階段、進度、目前一筆或清單、排行榜。組員和管理員拿到**完全相同**的內容 |
-| `results.view({ eventId })` query | Finished：頒獎台、積分表、傳愛鏈、任務牆 |
+| `reveal.view({ eventId })` query | 回傳 `{ event, reveal, results }`。Reveal 時 `reveal` 是目前階段、進度、目前一筆或清單、排行榜；Finished 時 `results` 是頒獎台、積分表、傳愛鏈、任務牆；其他時候兩者都是 `null`。組員和管理員拿到**完全相同**的內容 |
 
 ### `admin`
 
-依畫面分成五個檔案，下表省略開頭的 `admin.`，例如 `events.list` 就是 `admin.events.list`。**標「第 3 步」的還沒有做。**
+依畫面分檔，下表省略開頭的 `admin.`，例如 `events.list` 就是 `admin.events.list`。標【完整版】的還沒有做。
 
 | 函式 | 可用狀態 |
 | --- | --- |
@@ -95,18 +94,17 @@
 | `pairing.deal({ expectedVersion })` | Draft |
 | `rounds.save({ roundId \| null, startsAt, endsAt, 三個配分 })`、`rounds.remove({ roundId })`、`rounds.setMaxGuesses({ max \| null })` | Reveal 之前 |
 | `events.start()`：回傳成功或缺漏清單 | Draft |
-| 第 3 步：`reveal.begin()` | Active，而且伺服器時間已到最後一輪的結束時間 |
-| 第 3 步：`reveal.cancel()`：返回 Active | Reveal，而且 `everRevealed = false` |
-| 第 3 步：`reveal.move({ from: { stage, shown }, move })` | Reveal。`move`：`next`、`back`、`all`、`stage` |
-| 第 3 步：`reveal.preview()` query：下一筆 | Reveal，要按顯示答案才訂閱 |
-| 第 3 步：`reveal.setChampion({ playerId \| null })` | Reveal 的結算總覽 |
-| 第 3 步：`reveal.finish()` | Reveal 的結算總覽 |
-| 【完整版】`admin.setContentHidden({ kind, id, hidden })` | 全部 |
+| `reveal.begin()` | Active，而且伺服器時間已到最後一輪的結束時間 |
+| `reveal.cancel()`：返回 Active | Reveal，而且 `everRevealed = false` |
+| `reveal.move({ from: { stage, shown }, move })` | Reveal。`move`：`next`、`back`、`all`、`stage`。`from` 是按下時看到的位置，所以連按兩下只會前進一步 |
+| `reveal.control()` query：控制台的狀態，不含答案 | Reveal 前後都可 |
+| `reveal.preview()` query：下一筆 | Reveal，要按顯示答案才訂閱 |
+| `reveal.setChampion({ playerId \| null })` | Reveal 的結算總覽 |
+| `reveal.finish()` | Reveal 的結算總覽 |
+| 【完整版】隱藏內容的開關。草稿版是下方的內部函式 `admin.content.setHidden` | 全部 |
 | 【完整版】`admin.saveEventAdmin(…)`、`assignEventAdmin(…)`、`deleteEvent(…)`（Super） | — |
 
 `events.get` 給已離開的組員帶上相關猜測筆數（猜過和被猜的合計），給關閉「納入計分」前的提醒使用。**只有已離開的人才有**，否則主辦人能從數字看出誰被猜了幾次。
-
-草稿版也要有 `setContentHidden` 的內部函式版，讓開發者能在現場緊急隱藏內容。
 
 ### 內部函式
 
@@ -114,7 +112,8 @@
 | --- | --- |
 | `bootstrap.createSuperAdmin({ name, pin })` | 建立第一位管理員，只能從 CLI 或 Dashboard 執行 |
 | `bootstrap.resetAdminPin({ name, pin })` | 管理員忘記密碼時 |
-| `dev.seed({ players, rounds })` | 只在開發環境建立測試活動；正式環境直接拒絕 |
+| `admin.content.setHidden({ isHidden, target })` | 隱藏或恢復一筆猜測理由（`target: { guessId }`）或一份冒險紀錄（`target: { logId }`），所有畫面立即生效 |
+| `dev.seed({ players, rounds, isOver })` | 只在開發環境建立測試活動；正式環境直接拒絕。`isOver: true` 時輪次已結束、猜測和紀錄都填好，可以直接揭曉 |
 
 ## 錯誤
 

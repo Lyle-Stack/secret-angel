@@ -18,7 +18,7 @@
 檢查：`docs/fixtures/scoring-vectors.json` 全部通過；可以從 CLI 建立管理員；輸錯 5 次會鎖住。
 同時驗證 [DECISIONS](DECISIONS.md) 的 Q1（來源 IP）、Q2（手機上傳圖片）和 Q5（加密函式）。
 
-**進度（2026-12-16）**：1–5 完成，上面的檢查和 Q5 已在本機的 Convex 後端通過，網頁也實際上傳並打開過。還差雲端開發環境，有了才能測 Q1 和 Q2。
+**進度（2026-12-16）**：1–5 完成，上面的檢查和 Q5 已在本機的 Convex 後端通過，網頁也實際上傳並打開過。Q1 也在雲端確認。Q2 還要用真的手機測。
 
 ### 第 2 步：籌備和遊戲中
 
@@ -30,7 +30,7 @@
 
 檢查：用兩支手機，一支用個人連結、一支用活動連結登入，各送出一筆猜測和照片。
 
-**進度（2026-12-16）**：1–5 完成。已在本機用桌機和手機大小的瀏覽器視窗走完整個流程，包含主辦人從建立活動到啟動，以及組員的兩種登入、猜測、照片、個人設定。**還沒用真的手機測**，那需要雲端開發環境。
+**進度（2026-12-16）**：1–5 完成。已在本機用桌機和手機大小的瀏覽器視窗走完整個流程，包含主辦人從建立活動到啟動，以及組員的兩種登入、猜測、照片、個人設定。**還沒用真的手機測**，請在測試區測。
 
 ### 第 3 步：揭曉和彩排
 
@@ -41,6 +41,8 @@
 5. 照 [RUNBOOK](RUNBOOK.md) 完整彩排一次。
 
 檢查：上方「完成的定義」。
+
+**進度（2026-12-16）**：1–4 完成。已在本機用瀏覽器自動走完「開始揭曉 → 返回 → 再開始 → 兩輪 → 終極真相 → 結算 → 公布」和並列第一的情況，控制台、投影頁、手機大小的畫面同時開著。投影頁在 1280×720 用 19 人和 30 人、最長的名字和文字檢查過，沒有東西被擠出畫面；1920×1080 只抽查了一頁。**還沒做**：第 5 項彩排（真人、真手機、真投影機），以及部署到正式環境。
 
 ### 草稿版刻意簡化的部分
 
@@ -87,14 +89,15 @@
 ```
 convex/
   schema.ts  convex.config.ts  functions.ts     ← 共用的包裝
-  auth.ts  player.ts  reveal.ts  results.ts     ← 後兩個是第 3 步
-  admin/     events  players  missions  pairing  rounds
+  auth.ts  player.ts  reveal.ts
+  admin/     events  players  missions  pairing  rounds  reveal  content
   bootstrap.ts  dev.ts
   lib/       密碼、登入狀態、圖片、限流等共用程式
+scripts/test-area.ts                            ← 部署到測試區
 shared/                                         ← 前後端共用的純函式
-  scoring  reveal  pairing  dealing  guessing  roster  rounds  start  text  time  ids  limits  errors
+  scoring  reveal  results  pairing  dealing  guessing  roster  rounds  start  text  time  ids  limits  errors
 src/
-  routes/admin/  routes/player/  routes/stage.tsx（第 3 步）
+  routes/admin/  routes/player/  routes/show/   ← show 是揭曉和結算，投影和手機共用
   components/  lib/  styles.css
 ```
 
