@@ -2,9 +2,9 @@
 
 讓一群人玩「神秘小天使」的 Web App：籌備、任務、冒險紀錄、多輪猜測、現場揭曉、賽後回顧。
 
-**目前狀態：規格裡的功能都完成了，從籌備到揭曉、結算、關閉活動可以走完一場。視覺設計還沒開始。** 還沒有用真的手機和投影機彩排，進度見 [PLAN.md](docs/PLAN.md)。
+**目前狀態：規格裡的功能都完成了，從籌備到揭曉、結算、關閉活動可以走完一場。第一版視覺也做好了。** 還沒有用真的手機和投影機彩排，進度見 [PLAN.md](docs/PLAN.md)。
 
-技術：Vite、React、TypeScript、Tailwind、HeroUI，後端和網頁都在 Convex。
+技術：Vite、React、TypeScript、Tailwind、shadcn/ui（Base UI），後端和網頁都在 Convex。
 
 ## 在自己的電腦執行
 
@@ -16,7 +16,7 @@ bun run dev          # 網頁，開另一個終端機
 bun run test         # 測試
 ```
 
-介面使用 **HeroUI Pro，這是付費套件**，安裝時需要你自己的授權。這個 repo 不包含它的原始碼或 token。
+所有套件都是免費的，不需要額外授權。
 
 ## 文件
 
@@ -36,9 +36,9 @@ bun run test         # 測試
 | [DESIGN-BRIEF](docs/DESIGN-BRIEF.md) | 給設計者：每個畫面的內容、文案和範例資料 |
 | [LEVERAGE](docs/LEVERAGE.md) | 從既有專案沿用什麼 |
 | [CONTEXT](docs/CONTEXT.md) | 用語對照 |
-| [adr/](docs/adr/) | 10 份技術決策 |
+| [adr/](docs/adr/) | 11 份技術決策 |
 | [archive/](docs/archive/baseline-spec-v1.0.md) | 原始規格 v1.0，已被 SPEC 取代 |
 
 ## 授權
 
-[MIT](LICENSE)。HeroUI Pro 不在這份授權內，請自行取得。
+[MIT](LICENSE)。複製或改寫自其他專案的部分見 [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES.md)。

@@ -9,7 +9,7 @@
 
 ### 第 1 步：骨架和規則
 
-1. 建立 Vite＋React＋TypeScript、Tailwind、HeroUI、Convex、Vitest。把空白頁上傳到開發環境，確認網址打得開。
+1. 建立 Vite＋React＋TypeScript、Tailwind、元件庫、Convex、Vitest。把空白頁上傳到開發環境，確認網址打得開。
 2. 資料表、常數檔（所有上限集中一處）、錯誤代碼。
 3. 純函式和測試，**先不做任何畫面**：計分、揭曉投影、配對驗證與隨機、輪次檢查、名稱正規化、文字長度、隨機代碼。
 4. 登入、登入鎖定、限流、四種包裝函式。
@@ -61,7 +61,7 @@
 6. 任務牆篩選、新版本提示。
 7. 自動化的端對端測試，以及手機實機檢查。
 
-**進度（2026-12-16）**：1、3、4、5、6 完成，2 的「螢幕不休眠」完成。另外加上關閉活動（U22），並把所有畫面改用 HeroUI 現成的元件（[ADR 0010](adr/0010-heroui.md)）。已用瀏覽器自動走完一遍，包含手機寬度。**還沒做**：2 的視覺與動態效果、7 的端對端測試（目前的自動檢查不在 repo 裡）和手機實機檢查。
+**進度（2026-12-16）**：1、3、4、5、6 完成，2 的「螢幕不休眠」完成。另外加上關閉活動（U22），所有畫面改用 shadcn/ui 和 ASCII 元件，並有了第一版視覺和揭曉動畫（[ADR 0011](adr/0011-shadcn-base-ui.md)）。已用瀏覽器自動走完一遍，包含手機寬度。**還沒做**：7 的端對端測試（目前的自動檢查不在 repo 裡）和手機實機檢查。
 
 完成的定義：SPEC 的每個項目都可用；[TEST-PLAN](TEST-PLAN.md) 全部通過。
 
@@ -106,9 +106,9 @@ src/
 | vite | 8.4.4 |
 | vitest | 5.1.2 |
 | tailwindcss | 4.3.5 |
-| @heroui/react、@heroui/styles | 3.2.8 |
-| @heroui-pro/react | 1.0.1 |
-| react-aria、react-aria-components、react-stately | 3.53.1、1.22.1、3.51.0 |
+| @base-ui/react | 1.9.0 |
+| @dnd-kit/core、@dnd-kit/sortable | 6.3.1、10.0.0 |
+| input-otp、sonner | 1.5.0、2.0.8 |
 | react-router | 8.5.4 |
 | @playwright/test | 1.66.0 |
 | typescript | 7.0.2 |

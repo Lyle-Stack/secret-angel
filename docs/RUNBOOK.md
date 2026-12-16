@@ -4,7 +4,6 @@
 
 ```bash
 bun install
-bunx heroui-pro login                   # HeroUI Pro 需要自己的授權
 bunx convex login                       # 只需要一次
 bunx convex dev                         # 建立開發環境，並把網址寫進 .env.local
 bunx convex env set PIN_KEY <32 bytes 的 base64>
