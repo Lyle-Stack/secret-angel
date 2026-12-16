@@ -21,7 +21,7 @@ bunx convex run bootstrap:createSuperAdmin '{"name":"…","pin":"0000"}'
 | --- | --- | --- |
 | 本機 | 平常寫程式 | 最快，不佔用量。只有自己的電腦連得到，而且要開著 `bunx convex dev` |
 | 雲端開發環境 | 用手機測試、給別人試玩、彩排 | 有真正的 `https://….convex.site` 網址 |
-| 正式環境 | 真正的活動 | 只有 `bun run deploy` 會更新它 |
+| 正式環境 | 真正的活動 | 只有 `bun run deploy` 和帶 `--prod` 的指令會更新它 |
 
 ```bash
 bunx convex deployment select dev       # 換到雲端開發環境

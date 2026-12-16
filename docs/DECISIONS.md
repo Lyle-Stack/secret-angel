@@ -79,4 +79,5 @@
 | Q2 | 手機網路下，用 mutation 直接傳最大 500KB 的圖片是否順暢 | 本機傳 500KB 約 40 毫秒（2026-12-16）。手機網路還要用雲端開發環境測 | 改走 HTTP action，檢查規則不變（[ADR 0007](adr/0007-images-in-one-mutation.md)） |
 | Q3 | HeroUI Kanban 的拖拉在 iPad 和手機上是否順手 | 完整版開工時試做 | 手機只留下拉選單 |
 | Q4 | LINE 內建瀏覽器能否選照片並壓縮 | 草稿版用真機測 iOS 和 Android | 顯示「請用瀏覽器開啟」 |
+| Q6 | 手機第一次開啟要下載多少。目前主程式 661 KB，gzip 後 209 KB（後台的 89 KB 另外載入，組員不會下載） | 上傳到雲端開發環境後，看回應有沒有壓縮，並用手機網路實測 | 拆小程式，優先延後載入揭曉頁 |
 | Q5 | `crypto.subtle` 的 SHA-256、HMAC、AES-GCM 能否在 Convex 的 query 和 mutation 內執行 | **已確認可以**，2026-12-16 在本機的 Convex 後端實測 | — |
