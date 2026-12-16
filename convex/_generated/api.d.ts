@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as admin_accounts from "../admin/accounts.js";
 import type * as admin_content from "../admin/content.js";
 import type * as admin_events from "../admin/events.js";
 import type * as admin_missions from "../admin/missions.js";
@@ -19,8 +20,10 @@ import type * as auth from "../auth.js";
 import type * as bootstrap from "../bootstrap.js";
 import type * as dev from "../dev.js";
 import type * as functions from "../functions.js";
+import type * as lib_admins from "../lib/admins.js";
 import type * as lib_bytes from "../lib/bytes.js";
 import type * as lib_codes from "../lib/codes.js";
+import type * as lib_deletion from "../lib/deletion.js";
 import type * as lib_fail from "../lib/fail.js";
 import type * as lib_game from "../lib/game.js";
 import type * as lib_images from "../lib/images.js";
@@ -41,6 +44,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  "admin/accounts": typeof admin_accounts;
   "admin/content": typeof admin_content;
   "admin/events": typeof admin_events;
   "admin/missions": typeof admin_missions;
@@ -52,8 +56,10 @@ declare const fullApi: ApiFromModules<{
   bootstrap: typeof bootstrap;
   dev: typeof dev;
   functions: typeof functions;
+  "lib/admins": typeof lib_admins;
   "lib/bytes": typeof lib_bytes;
   "lib/codes": typeof lib_codes;
+  "lib/deletion": typeof lib_deletion;
   "lib/fail": typeof lib_fail;
   "lib/game": typeof lib_game;
   "lib/images": typeof lib_images;

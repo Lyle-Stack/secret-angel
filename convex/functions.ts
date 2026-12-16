@@ -70,13 +70,18 @@ export const accountQuery = customQuery(query, {
 });
 
 /** A super admin, for what belongs to no single event. */
+export const superQuery = customQuery(query, {
+  args: { token: v.string() },
+  input: async (ctx, { token }) => ({
+    args: {},
+    ctx: { admin: await readSuperAdmin(ctx, token) },
+  }),
+});
+
 export const superMutation = customMutation(mutation, {
   args: { token: v.string() },
   input: async (ctx, { token }) => {
-    const admin = await readAdmin(ctx, token);
-    if (admin.role !== "super") {
-      fail("not-found");
-    }
+    const admin = await readSuperAdmin(ctx, token);
     await limitRate(ctx, "adminWrite", admin._id);
     return { args: {}, ctx: { admin } };
   },
@@ -90,7 +95,14 @@ async function readPlayer(
   const player =
     session?.playerId && (await ctx.db.get("players", session.playerId));
   const event = player && (await ctx.db.get("events", player.eventId));
-  return player && event ? { event, player } : fail("signed-out");
+  if (!player || !event) {
+    return fail("signed-out");
+  }
+  // The one place that shuts the players out. Their sessions stay, so that
+  // whoever was signed in still is when the event opens again.
+  return event.closedAt === undefined
+    ? { event, player }
+    : fail("event-closed");
 }
 
 async function readAdmin(ctx: QueryCtx, token: string): Promise<Doc<"admins">> {
@@ -98,6 +110,14 @@ async function readAdmin(ctx: QueryCtx, token: string): Promise<Doc<"admins">> {
   const admin =
     session?.adminId && (await ctx.db.get("admins", session.adminId));
   return admin && admin.disabledAt === undefined ? admin : fail("signed-out");
+}
+
+async function readSuperAdmin(
+  ctx: QueryCtx,
+  token: string
+): Promise<Doc<"admins">> {
+  const admin = await readAdmin(ctx, token);
+  return admin.role === "super" ? admin : fail("not-found");
 }
 
 async function readEventAdmin(

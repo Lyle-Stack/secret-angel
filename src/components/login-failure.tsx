@@ -5,6 +5,7 @@ import { Notice } from "./layout";
 
 export type LoginFailure =
   | { ok: false; reason: "bad-link" }
+  | { ok: false; reason: "closed" }
   | { ok: false; reason: "busy" | "locked"; retryAfterMs: number }
   | { ok: false; reason: "wrong"; remaining: number };
 
@@ -22,6 +23,9 @@ export function LoginFailureNotice({
 }) {
   if (failure.reason === "bad-link") {
     return <Notice status="danger" title="這個連結無效" />;
+  }
+  if (failure.reason === "closed") {
+    return <Notice status="warning" title="活動已經關閉" />;
   }
   if (failure.reason === "wrong") {
     return (

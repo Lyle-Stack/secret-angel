@@ -6,6 +6,7 @@ import {
   isPairingComplete,
   pairingProblems,
   ringsOf,
+  withoutPerson,
 } from "./pairing";
 import {
   areRoundsOver,
@@ -50,6 +51,17 @@ describe("pairing", () => {
       for (const [angel, ward] of fixed) {
         expect(pairing.get(angel)).toBe(ward);
       }
+    }
+  });
+
+  it("stays complete when anyone leaves, 4 to 30 people", () => {
+    for (let run = 0; run < 5000; run++) {
+      const ids = people(4 + (run % 27));
+      const pairing = completePairing(ids) ?? new Map<string, string>();
+      const gone = ids[run % ids.length] as string;
+      const after = withoutPerson(pairing, gone) ?? new Map();
+      const left = ids.filter((id) => id !== gone);
+      expect(isPairingComplete(left, after)).toBe(true);
     }
   });
 

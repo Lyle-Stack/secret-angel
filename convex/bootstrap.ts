@@ -2,8 +2,7 @@ import { v } from "convex/values";
 
 import { nameKey, parseName } from "../shared/text";
 import { internalMutation } from "./_generated/server";
-import type { MutationCtx } from "./_generated/server";
-import { hashPin, isPin, newSalt } from "./lib/pins";
+import { adminByKey, isOnAnyRoster, sealPin } from "./lib/admins";
 import { endSessions } from "./lib/sessions";
 
 /** Run by the developer, from the command line or the Convex dashboard. */
@@ -49,34 +48,3 @@ export const resetAdminPin = internalMutation({
   },
   returns: v.null(),
 });
-
-async function sealPin(
-  pin: string
-): Promise<{ pinHash: string; pinSalt: string }> {
-  if (!isPin(pin)) {
-    throw new Error("The PIN must be 4 digits");
-  }
-  const pinSalt = newSalt();
-  return { pinHash: await hashPin(pin, pinSalt), pinSalt };
-}
-
-async function adminByKey(ctx: MutationCtx, key: string) {
-  return await ctx.db
-    .query("admins")
-    .withIndex("by_name_key", (q) => q.eq("nameKey", key))
-    .unique();
-}
-
-async function isOnAnyRoster(ctx: MutationCtx, key: string): Promise<boolean> {
-  const [byName, byDisplayName] = await Promise.all([
-    ctx.db
-      .query("players")
-      .withIndex("by_name_key", (q) => q.eq("nameKey", key))
-      .first(),
-    ctx.db
-      .query("players")
-      .withIndex("by_display_key", (q) => q.eq("displayKey", key))
-      .first(),
-  ]);
-  return byName !== null || byDisplayName !== null;
-}

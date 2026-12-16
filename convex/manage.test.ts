@@ -1,0 +1,423 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { isPairingComplete } from "../shared/pairing";
+import { HOUR_MS } from "../shared/time";
+import { api, internal } from "./_generated/api";
+import type { Id, TableNames } from "./_generated/dataModel";
+import schema from "./schema";
+import {
+  ADMIN,
+  jpeg,
+  must,
+  newEvent,
+  NOW,
+  read,
+  restoreWorld,
+  runningGame,
+  stubWorld,
+} from "./testing.helper";
+
+/** Closing, deleting, hiding, removing while it runs, and the event admins. */
+
+beforeEach(stubWorld);
+afterEach(restoreWorld);
+
+type Game = Awaited<ReturnType<typeof runningGame>>;
+
+/** 甲 guessed and wrote a log with a photo; the results are out. */
+async function finished(): Promise<Game> {
+  const game = await runningGame();
+  const { key, t } = game;
+  await writeSomething(game);
+  vi.setSystemTime(NOW + 2 * HOUR_MS);
+  await t.mutation(api.admin.reveal.begin, key);
+  const position = async () => {
+    const { reveal } = await t.query(api.reveal.view, key);
+    const { shown, stage } = must(reveal).position;
+    return { shown, stage };
+  };
+  // Two rounds, the truth and the summary: three times "everything, next".
+  for (const move of [
+    "all",
+    "stage",
+    "all",
+    "stage",
+    "all",
+    "stage",
+  ] as const) {
+    await t.mutation(api.admin.reveal.move, {
+      ...key,
+      from: await position(),
+      move,
+    });
+  }
+  await t.mutation(api.admin.reveal.finish, key);
+  return game;
+}
+
+async function writeSomething({ person, round, t }: Game): Promise<void> {
+  const { token } = person("甲");
+  await t.mutation(api.player.saveGuess, {
+    reason: "理由-甲",
+    roundId: round(1),
+    targetId: person("丙").id,
+    token,
+  });
+  await t.mutation(api.player.saveLog, { text: "紀錄-甲", token });
+  await t.mutation(api.player.setLogPhoto, { bytes: jpeg(), token });
+  await t.mutation(api.player.setAvatar, { bytes: jpeg(), token });
+}
+
+/** How many rows each table holds, and how many files there are. */
+function census({ t }: Pick<Game, "t">) {
+  return t.run(async (ctx) => {
+    const tables = Object.keys(schema.tables) as TableNames[];
+    const counts = await Promise.all(
+      tables.map(
+        async (table) =>
+          [table, (await ctx.db.query(table).collect()).length] as const
+      )
+    );
+    const files = await ctx.db.system.query("_storage").collect();
+    return { ...Object.fromEntries(counts), files: files.length };
+  });
+}
+
+describe("closing a finished event", () => {
+  it("shuts the players out everywhere, and the admin goes on reading", async () => {
+    const { key, person, t } = await finished();
+    const { token } = person("甲");
+    await t.mutation(api.admin.events.setClosed, { ...key, isClosed: true });
+
+    const refused = [
+      () => t.query(api.player.home, { token }),
+      () => t.query(api.reveal.view, { eventId: key.eventId, token }),
+      () => t.mutation(api.player.saveLog, { text: "", token }),
+    ];
+    for (const call of refused) {
+      await expect(call()).rejects.toThrow("event-closed");
+    }
+    expect((await t.query(api.reveal.view, key)).results).not.toBeNull();
+    expect((await read(t, key)).event.isClosed).toBe(true);
+  });
+
+  it("refuses a login without counting it, and says so on the link", async () => {
+    const { key, person, t } = await finished();
+    const links = await t.mutation(api.admin.players.credentials, key);
+    const link = must(links.find(({ name }) => name === "甲"));
+    const { code } = (await read(t, key)).event;
+    await t.mutation(api.admin.events.setClosed, { ...key, isClosed: true });
+
+    const closed = { ok: false, reason: "closed" };
+    const { linkCode, pin } = link;
+    expect(await t.mutation(api.auth.loginByLink, { linkCode, pin })).toEqual(
+      closed
+    );
+    for (const name of ["甲", "沒有這個人"]) {
+      expect(
+        await t.mutation(api.auth.loginByName, { eventCode: code, name, pin })
+      ).toEqual(closed);
+    }
+    expect(
+      await t.query(api.auth.lookup, { code: linkCode, kind: "player" })
+    ).toMatchObject({ isClosed: true });
+
+    // Whoever was signed in still is once it opens again.
+    await t.mutation(api.admin.events.setClosed, { ...key, isClosed: false });
+    const { token } = person("甲");
+    expect((await t.query(api.player.home, { token })).me.name).toBe("甲");
+    expect(
+      await t.mutation(api.auth.loginByLink, { linkCode, pin })
+    ).toMatchObject({ ok: true });
+  });
+
+  it("is not for an event that still runs", async () => {
+    const { key, t } = await runningGame();
+    await expect(
+      t.mutation(api.admin.events.setClosed, { ...key, isClosed: true })
+    ).rejects.toThrow("wrong-state");
+  });
+});
+
+describe("deleting an event", () => {
+  it("leaves nothing behind but the admins", async () => {
+    const game = await finished();
+    const { key, t } = game;
+    const { missions, event } = await read(t, key);
+    await t.run(async (ctx) => {
+      await ctx.db.patch("missions", must(missions[0]).id, {
+        imageId: await ctx.storage.store(new Blob(["x"])),
+      });
+    });
+    // A wrong PIN for someone real, and one for nobody.
+    for (const name of ["甲", "沒有這個人"]) {
+      await t.mutation(api.auth.loginByName, {
+        eventCode: event.code,
+        name,
+        pin: "x",
+      });
+    }
+    await t.mutation(api.admin.accounts.create, {
+      eventIds: [key.eventId],
+      name: "小幫手",
+      token: key.token,
+    });
+    const before = await census(game);
+    expect(Object.entries(before).filter(([, count]) => count === 0)).toEqual(
+      []
+    );
+
+    await expect(
+      t.mutation(api.admin.events.remove, { ...key, name: "聖" })
+    ).rejects.toThrow("name-mismatch");
+    expect(await census(game)).toEqual(before);
+
+    await t.mutation(api.admin.events.remove, { ...key, name: " 聖誕 " });
+    const left = Object.entries(await census(game)).filter(
+      ([, count]) => count > 0
+    );
+    expect(Object.fromEntries(left)).toEqual({ admins: 2, sessions: 1 });
+  });
+
+  it("does not touch another event", async () => {
+    const game = await runningGame();
+    await writeSomething(game);
+    const { key, person, t } = game;
+    const before = await census(game);
+    const other = await t.mutation(internal.dev.seed, {
+      isOver: true,
+      players: 5,
+    });
+    const eventId = await t.run(async (ctx) => {
+      const events = await ctx.db.query("events").collect();
+      return must(events.find(({ code }) => code === other.code))._id;
+    });
+    const name = must(
+      await t.query(api.auth.lookup, { code: other.code, kind: "event" })
+    ).name;
+    await t.mutation(api.admin.events.remove, {
+      eventId,
+      name,
+      token: key.token,
+    });
+    expect(await census(game)).toEqual(before);
+    const { token } = person("甲");
+    await expect(t.query(api.player.home, { token })).resolves.toBeDefined();
+  });
+});
+
+describe("hiding a text", () => {
+  it("lists what was written, and hides one of this event only", async () => {
+    const game = await runningGame();
+    await writeSomething(game);
+    const { key, person, t } = game;
+    const list = () => t.query(api.admin.content.list, key);
+    const { guesses, logs } = await list();
+    expect(guesses).toMatchObject([
+      { guesserId: person("甲").id, isHidden: false, reason: "理由-甲" },
+    ]);
+    expect(logs).toMatchObject([
+      { angelId: person("甲").id, isHidden: false, text: "紀錄-甲" },
+    ]);
+
+    const targets = [
+      { guessId: must(guesses[0]).id },
+      { logId: must(logs[0]).id },
+    ];
+    const otherEvent = await t.mutation(api.admin.events.create, {
+      description: "",
+      name: "別場",
+      token: key.token,
+    });
+    for (const target of targets) {
+      await expect(
+        t.mutation(api.admin.content.setHidden, {
+          eventId: otherEvent,
+          isHidden: true,
+          target,
+          token: key.token,
+        })
+      ).rejects.toThrow("not-found");
+      await t.mutation(api.admin.content.setHidden, {
+        ...key,
+        isHidden: true,
+        target,
+      });
+    }
+    const after = await list();
+    expect([after.guesses[0]?.isHidden, after.logs[0]?.isHidden]).toEqual([
+      true,
+      true,
+    ]);
+  });
+});
+
+describe("removing someone while the game runs", () => {
+  const remove = ({ key, t }: Game, playerId: Id<"players">) =>
+    t.mutation(api.admin.players.remove, { ...key, playerId });
+
+  it("closes the ring again, and takes their log along", async () => {
+    const game = await runningGame();
+    const { key, person, t } = game;
+    const { id, token } = person("丁");
+    await t.mutation(api.player.saveLog, { text: "紀錄", token });
+    await t.mutation(api.player.setLogPhoto, { bytes: jpeg(), token });
+    const { pairing } = await read(t, key);
+    await remove(game, id);
+
+    const after = await read(t, key);
+    const wards = new Map(
+      must(after.answers).map((a) => [a.angelId, must(a.wardId)])
+    );
+    expect(
+      isPairingComplete(
+        after.players.map((p) => p.id),
+        wards
+      )
+    ).toBe(true);
+    expect(wards.get(person("丙").id)).toBe(person("甲").id);
+    expect(after.pairing.version).toBeGreaterThan(pairing.version);
+    expect(await census(game)).toMatchObject({ adventureLogs: 0, files: 0 });
+    await expect(t.query(api.player.home, { token })).rejects.toThrow(
+      "signed-out"
+    );
+  });
+
+  it("refuses who guessed, who was guessed, and the third last", async () => {
+    const game = await runningGame();
+    const { person } = game;
+    await writeSomething(game);
+    await expect(remove(game, person("甲").id)).rejects.toThrow("has-guesses");
+    await expect(remove(game, person("丙").id)).rejects.toThrow("has-guesses");
+    await remove(game, person("乙").id);
+    await expect(remove(game, person("丁").id)).rejects.toThrow(
+      "too-few-players"
+    );
+  });
+});
+
+describe("event admins", () => {
+  async function withHelper() {
+    const { key, t } = await newEvent();
+    const { pin } = await t.mutation(api.admin.accounts.create, {
+      eventIds: [key.eventId],
+      name: "小幫手",
+      token: key.token,
+    });
+    const login = (name: string, code: string) =>
+      t.mutation(api.auth.loginAdmin, { name, pin: code });
+    const first = await login("小幫手", pin);
+    if (!first.ok) {
+      throw new Error("login failed");
+    }
+    const [helper] = await t.query(api.admin.accounts.list, {
+      token: key.token,
+    });
+    return {
+      adminId: must(helper).id,
+      key,
+      login,
+      pin,
+      t,
+      theirs: { eventId: key.eventId, token: first.token },
+    };
+  }
+
+  it("manage the events they were given, and only those", async () => {
+    const { adminId, key, t, theirs } = await withHelper();
+    expect((await read(t, theirs)).event.name).toBe("聖誕");
+    const list = await t.query(api.admin.events.list, { token: theirs.token });
+    expect(list).toMatchObject({
+      admin: { role: "event" },
+      events: [{ admins: ["小幫手"] }],
+    });
+    await t.mutation(api.admin.accounts.setEvents, {
+      adminId,
+      eventIds: [],
+      token: key.token,
+    });
+    await expect(read(t, theirs)).rejects.toThrow("not-found");
+  });
+
+  it("cannot do what is a super admin's", async () => {
+    const { adminId, t, theirs } = await withHelper();
+    const { eventId, token } = theirs;
+    const calls = [
+      () => t.query(api.admin.accounts.list, { token }),
+      () =>
+        t.mutation(api.admin.accounts.create, {
+          eventIds: [],
+          name: "另一位",
+          token,
+        }),
+      () => t.mutation(api.admin.accounts.resetPin, { adminId, token }),
+      () =>
+        t.mutation(api.admin.accounts.setDisabled, {
+          adminId,
+          isDisabled: false,
+          token,
+        }),
+      () =>
+        t.mutation(api.admin.accounts.setEvents, {
+          adminId,
+          eventIds: [eventId],
+          token,
+        }),
+      () =>
+        t.mutation(api.admin.events.remove, { eventId, name: "聖誕", token }),
+    ];
+    for (const call of calls) {
+      await expect(call()).rejects.toThrow("not-found");
+    }
+  });
+
+  it("are signed out by a new PIN and by being disabled", async () => {
+    const { adminId, key, login, pin, t, theirs } = await withHelper();
+    const { token } = key;
+    const next = await t.mutation(api.admin.accounts.resetPin, {
+      adminId,
+      token,
+    });
+    await expect(read(t, theirs)).rejects.toThrow("signed-out");
+    if (next.pin !== pin) {
+      expect(await login("小幫手", pin)).toMatchObject({ reason: "wrong" });
+    }
+    expect(await login("小幫手", next.pin)).toMatchObject({ ok: true });
+
+    const disable = (isDisabled: boolean) =>
+      t.mutation(api.admin.accounts.setDisabled, {
+        adminId,
+        isDisabled,
+        token,
+      });
+    await disable(true);
+    expect(await login("小幫手", next.pin)).toMatchObject({ reason: "wrong" });
+    await disable(false);
+    expect(await login("小幫手", next.pin)).toMatchObject({ ok: true });
+  });
+
+  it("have a name nobody else has, and no super admin is changed", async () => {
+    const { key, t } = await withHelper();
+    const { token } = key;
+    await t.mutation(api.admin.players.importRows, {
+      ...key,
+      rows: [{ displayName: "大明", name: "王大明" }],
+    });
+    for (const name of ["小幫手", ADMIN.name, "王大明", "大明"]) {
+      await expect(
+        t.mutation(api.admin.accounts.create, { eventIds: [], name, token })
+      ).rejects.toThrow("name-taken");
+    }
+    const superId = await t.run(async (ctx) => {
+      const admins = await ctx.db.query("admins").collect();
+      return must(admins.find(({ role }) => role === "super"))._id;
+    });
+    await expect(
+      t.mutation(api.admin.accounts.setDisabled, {
+        adminId: superId,
+        isDisabled: true,
+        token,
+      })
+    ).rejects.toThrow("not-found");
+  });
+});

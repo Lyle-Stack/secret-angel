@@ -29,7 +29,10 @@ const failure = v.union(
     reason: v.union(v.literal("locked"), v.literal("busy")),
     retryAfterMs: v.number(),
   }),
-  v.object({ ok: v.literal(false), reason: v.literal("bad-link") })
+  v.object({
+    ok: v.literal(false),
+    reason: v.union(v.literal("bad-link"), v.literal("closed")),
+  })
 );
 
 const playerLogin = v.union(
@@ -59,11 +62,21 @@ export const lookup = query({
       kind === "event"
         ? await eventByCode(ctx, code)
         : await eventByLink(ctx, code);
-    return event && { description: event.description, name: event.name };
+    return (
+      event && {
+        description: event.description,
+        isClosed: event.closedAt !== undefined,
+        name: event.name,
+      }
+    );
   },
   returns: v.union(
     v.null(),
-    v.object({ description: v.string(), name: v.string() })
+    v.object({
+      description: v.string(),
+      isClosed: v.boolean(),
+      name: v.string(),
+    })
   ),
 });
 
@@ -77,6 +90,9 @@ export const loginByName = mutation({
     const event = await eventByCode(ctx, args.eventCode);
     if (!event) {
       return { ok: false, reason: "bad-link" };
+    }
+    if (event.closedAt !== undefined) {
+      return { ok: false, reason: "closed" };
     }
     const key = guardName(args.name);
     const player = await playerByName(ctx, event, key);
@@ -100,9 +116,12 @@ export const loginByLink = mutation({
     }
     const player = await playerByLink(ctx, args.linkCode);
     const event = player && (await ctx.db.get("events", player.eventId));
-    return player && event
+    if (!player || !event) {
+      return { ok: false, reason: "bad-link" };
+    }
+    return event.closedAt === undefined
       ? await loginPlayer(ctx, event, player, args.pin)
-      : { ok: false, reason: "bad-link" };
+      : { ok: false, reason: "closed" };
   },
   returns: playerLogin,
 });

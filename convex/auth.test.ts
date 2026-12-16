@@ -160,6 +160,7 @@ describe("a player's login", () => {
     });
     expect(Object.keys(shown ?? {}).toSorted()).toEqual([
       "description",
+      "isClosed",
       "name",
     ]);
     expect(JSON.stringify(shown)).not.toContain(player.name);

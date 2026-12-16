@@ -4,7 +4,7 @@ import { TEXT_MAX } from "../../shared/limits";
 import { pairingProblems, ringsOf } from "../../shared/pairing";
 import { startProblems } from "../../shared/start";
 import { parseText } from "../../shared/text";
-import type { Doc } from "../_generated/dataModel";
+import type { Doc, Id } from "../_generated/dataModel";
 import type { QueryCtx } from "../_generated/server";
 import {
   accountQuery,
@@ -13,6 +13,7 @@ import {
   superMutation,
 } from "../functions";
 import { newEventCode } from "../lib/codes";
+import { deleteEvent } from "../lib/deletion";
 import { fail, requireStatus } from "../lib/fail";
 import {
   imageUrl,
@@ -36,12 +37,15 @@ export const list = accountQuery({
       admin: { name: ctx.admin.name, role: ctx.admin.role },
       events: await Promise.all(
         events.map(async (event) => {
-          const [players, rounds] = await Promise.all([
+          const [admins, players, rounds] = await Promise.all([
+            adminNames(ctx, event._id),
             listPlayers(ctx, event._id),
             listRounds(ctx, event._id),
           ]);
           return {
+            admins,
             id: event._id,
+            isClosed: event.closedAt !== undefined,
             name: event.name,
             players: players.length,
             rounds: rounds.length,
@@ -58,7 +62,10 @@ export const list = accountQuery({
     }),
     events: v.array(
       v.object({
+        /** The event admins it is assigned to. Super admins manage them all. */
+        admins: v.array(v.string()),
         id: v.id("events"),
+        isClosed: v.boolean(),
         name: v.string(),
         players: v.number(),
         rounds: v.number(),
@@ -85,6 +92,39 @@ export const update = adminMutation({
   handler: async (ctx, args) => {
     requireStatus(ctx.event, "draft", "active", "reveal");
     await ctx.db.patch("events", ctx.event._id, parseDetails(args));
+    return null;
+  },
+  returns: v.null(),
+});
+
+/**
+ * After the results are out: shuts the players out, or lets them in again.
+ * The admins go on seeing everything.
+ */
+export const setClosed = adminMutation({
+  args: { isClosed: v.boolean() },
+  handler: async (ctx, { isClosed }) => {
+    requireStatus(ctx.event, "finished");
+    await ctx.db.patch("events", ctx.event._id, {
+      closedAt: isClosed ? Date.now() : undefined,
+    });
+    return null;
+  },
+  returns: v.null(),
+});
+
+/**
+ * Deletes an event for good, with all its texts and pictures. `name` is what
+ * the admin typed, so that it is never the wrong one of two.
+ */
+export const remove = superMutation({
+  args: { eventId: v.id("events"), name: v.string() },
+  handler: async (ctx, { eventId, name }) => {
+    const event = (await ctx.db.get("events", eventId)) ?? fail("not-found");
+    if (name.trim() !== event.name) {
+      fail("name-mismatch");
+    }
+    await deleteEvent(ctx, eventId);
     return null;
   },
   returns: v.null(),
@@ -126,6 +166,7 @@ export const get = adminQuery({
         code: event.code,
         description: event.description,
         id: event._id,
+        isClosed: event.closedAt !== undefined,
         maxGuessesPerTarget: event.maxGuessesPerTarget ?? null,
         name: event.name,
         status: event.status,
@@ -192,6 +233,7 @@ export const get = adminQuery({
       code: v.string(),
       description: v.string(),
       id: v.id("events"),
+      isClosed: v.boolean(),
       maxGuessesPerTarget: v.union(v.null(), v.number()),
       name: v.string(),
       status,
@@ -295,6 +337,22 @@ function parseDetails(args: { description: string; name: string }) {
       parseText(args.name, TEXT_MAX.eventName, { required: true }) ??
       fail("invalid-text"),
   };
+}
+
+async function adminNames(
+  ctx: QueryCtx,
+  eventId: Id<"events">
+): Promise<string[]> {
+  const links = await ctx.db
+    .query("eventAdmins")
+    .withIndex("by_event", (q) => q.eq("eventId", eventId))
+    .collect();
+  const admins = await Promise.all(
+    links.map(({ adminId }) => ctx.db.get("admins", adminId))
+  );
+  return admins.flatMap((admin) =>
+    admin && admin.disabledAt === undefined ? [admin.name] : []
+  );
 }
 
 async function managedEvents(

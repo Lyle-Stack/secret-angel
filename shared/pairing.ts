@@ -80,6 +80,30 @@ export function withWard<T extends string>(
   return next;
 }
 
+/**
+ * A complete pairing after `gone` left it: whoever guarded them takes their
+ * ward. Where those two would then guard each other, one more link at random
+ * is opened to let both in. `null` when nobody is left to do that with.
+ */
+export function withoutPerson<T extends string>(
+  pairing: ReadonlyMap<T, T>,
+  gone: T
+): Map<T, T> | null {
+  const next = new Map(pairing);
+  const ward = next.get(gone);
+  const angel = [...next].find(([, theirs]) => theirs === gone)?.[0];
+  if (ward === undefined || angel === undefined) {
+    throw new Error("pairing: incomplete");
+  }
+  next.delete(gone);
+  if (next.get(ward) !== angel) {
+    return next.set(angel, ward);
+  }
+  next.delete(angel);
+  const [other] = shuffle([...next].filter(([from]) => from !== ward));
+  return other ? next.set(other[0], ward).set(angel, other[1]) : null;
+}
+
 /** The closed rings of a complete pairing, each starting at its first person. */
 export function ringsOf(
   playerIds: readonly string[],

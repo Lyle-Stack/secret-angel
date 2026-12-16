@@ -50,8 +50,11 @@ export function PlayerLogin({
       />
     );
   }
-  return event === undefined ? (
-    <Loading />
+  if (event === undefined) {
+    return <Loading />;
+  }
+  return event.isClosed ? (
+    <CenteredCard description="這場活動已經關閉" title={event.name} />
   ) : (
     <CenteredCard description={event.description} title={event.name}>
       <LoginForm code={code} kind={kind} />

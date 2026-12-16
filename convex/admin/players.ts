@@ -1,5 +1,7 @@
 import { v } from "convex/values";
 
+import { MIN_PLAYERS } from "../../shared/limits";
+import { withoutPerson } from "../../shared/pairing";
 import { keysOf, rosterProblems } from "../../shared/roster";
 import type { RosterRow } from "../../shared/roster";
 import { nameKey, parseName } from "../../shared/text";
@@ -7,11 +9,11 @@ import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
 import { adminMutation } from "../functions";
 import { newLinkCode } from "../lib/codes";
+import { deleteLog, deletePlayer } from "../lib/deletion";
 import { fail, requireStatus } from "../lib/fail";
-import { replaceImage } from "../lib/images";
 import { requireFreeName } from "../lib/names";
 import { decryptPin, encryptPin, newPin } from "../lib/pins";
-import { listAssignments, listPlayers, TRACK } from "../lib/rows";
+import { listAssignments, listPlayers, pairingOf, TRACK } from "../lib/rows";
 import { endSessions } from "../lib/sessions";
 
 /** All the rows or none: with one bad row, nothing is written. */
@@ -133,23 +135,39 @@ export const credentials = adminMutation({
   ),
 });
 
-/** Only before the start. From then on there is 「已離開」. */
+/**
+ * Before the start anyone. While the game runs only who has guessed nobody and
+ * whom nobody has guessed; the two they leave behind are paired up again. For
+ * everyone else there is 「已離開」.
+ */
 export const remove = adminMutation({
   args: { playerId: v.id("players") },
   handler: async (ctx, { playerId }) => {
-    requireStatus(ctx.event, "draft");
+    requireStatus(ctx.event, "draft", "active");
     const player = await requirePlayer(ctx, ctx.event, playerId);
-    const assignments = await listAssignments(ctx, ctx.event._id);
-    for (const { _id, angelId, wardId } of assignments) {
-      if (angelId === playerId) {
-        await ctx.db.delete("assignments", _id);
-      } else if (wardId === playerId) {
-        await ctx.db.patch("assignments", _id, { wardId: undefined });
-      }
+    const isRunning = ctx.event.status === "active";
+    if (isRunning) {
+      await requireRemovable(ctx, player);
     }
-    await replaceImage(ctx, player.avatarId, null);
-    await endSessions(ctx, { playerId });
-    await ctx.db.delete("players", playerId);
+    const assignments = await listAssignments(ctx, ctx.event._id);
+    const pairing = pairingOf(assignments);
+    const next = isRunning
+      ? (withoutPerson(pairing, playerId) ?? fail("pairing-impossible"))
+      : pairing;
+    for (const { _id, angelId } of assignments) {
+      if (angelId === playerId) {
+        for (const log of await logsOf(ctx, _id)) {
+          await deleteLog(ctx, log);
+        }
+        await ctx.db.delete("assignments", _id);
+        continue;
+      }
+      const ward = next.get(angelId);
+      await ctx.db.patch("assignments", _id, {
+        wardId: ward === playerId ? undefined : ward,
+      });
+    }
+    await deletePlayer(ctx, player);
     await outdatePairing(ctx, ctx.event);
     return null;
   },
@@ -200,6 +218,39 @@ async function requirePlayer(
 ): Promise<Doc<"players">> {
   const player = await ctx.db.get("players", playerId);
   return player?.eventId === event._id ? player : fail("not-found");
+}
+
+async function requireRemovable(
+  ctx: MutationCtx,
+  player: Doc<"players">
+): Promise<void> {
+  const [made, received, players] = await Promise.all([
+    ctx.db
+      .query("guesses")
+      .withIndex("by_guesser", (q) => q.eq("guesserId", player._id))
+      .first(),
+    ctx.db
+      .query("guesses")
+      .withIndex("by_target", (q) => q.eq("targetId", player._id))
+      .first(),
+    listPlayers(ctx, player.eventId),
+  ]);
+  if (made || received) {
+    fail("has-guesses");
+  }
+  if (players.length <= MIN_PLAYERS) {
+    fail("too-few-players");
+  }
+}
+
+function logsOf(
+  ctx: MutationCtx,
+  assignmentId: Id<"assignments">
+): Promise<Doc<"adventureLogs">[]> {
+  return ctx.db
+    .query("adventureLogs")
+    .withIndex("by_assignment", (q) => q.eq("assignmentId", assignmentId))
+    .collect();
 }
 
 async function pinsInUse(

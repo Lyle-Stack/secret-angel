@@ -45,6 +45,8 @@ export default defineSchema({
   events: defineTable({
     /** Takes effect only while that person ties for first. */
     championId: v.optional(v.id("players")),
+    /** Set only while finished: the players are shut out until it is unset. */
+    closedAt: v.optional(v.number()),
     code: v.string(),
     description: v.string(),
     /** Absent: no limit. */

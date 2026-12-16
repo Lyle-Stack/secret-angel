@@ -5,6 +5,7 @@ import {
   imageUrl,
   listAssignments,
   listGuesses,
+  listLogs,
   listMissions,
   listPlayers,
   listRounds,
@@ -43,10 +44,7 @@ export async function readRevealGame(
       listRounds(ctx, eventId),
       listAssignments(ctx, eventId),
       listGuesses(ctx, eventId),
-      ctx.db
-        .query("adventureLogs")
-        .withIndex("by_event", (q) => q.eq("eventId", eventId))
-        .collect(),
+      listLogs(ctx, eventId),
     ]);
 
   const cards = new Map(

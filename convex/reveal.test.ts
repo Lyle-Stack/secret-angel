@@ -222,13 +222,15 @@ describe("the public view", () => {
       logs: await ctx.db.query("adventureLogs").collect(),
     }));
     for (const { _id } of ids.guesses) {
-      await game.t.mutation(internal.admin.content.setHidden, {
+      await game.t.mutation(api.admin.content.setHidden, {
+        ...game.key,
         isHidden: true,
         target: { guessId: _id },
       });
     }
     for (const { _id } of ids.logs) {
-      await game.t.mutation(internal.admin.content.setHidden, {
+      await game.t.mutation(api.admin.content.setHidden, {
+        ...game.key,
         isHidden: true,
         target: { logId: _id },
       });

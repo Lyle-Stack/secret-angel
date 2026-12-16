@@ -64,6 +64,16 @@ export function listGuesses(
     .collect();
 }
 
+export function listLogs(
+  ctx: QueryCtx,
+  eventId: EventId
+): Promise<Doc<"adventureLogs">[]> {
+  return ctx.db
+    .query("adventureLogs")
+    .withIndex("by_event", (q) => q.eq("eventId", eventId))
+    .collect();
+}
+
 export function assignmentOf(
   ctx: QueryCtx,
   angelId: Id<"players">
