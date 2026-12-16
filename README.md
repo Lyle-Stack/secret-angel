@@ -37,3 +37,7 @@ bun run test         # 測試
 | [CONTEXT](docs/CONTEXT.md) | 用語對照 |
 | [adr/](docs/adr/) | 10 份技術決策 |
 | [archive/](docs/archive/baseline-spec-v1.0.md) | 原始規格 v1.0，已被 SPEC 取代 |
+
+## 授權
+
+[MIT](LICENSE)。HeroUI Pro 不在這份授權內，請自行取得。

@@ -30,3 +30,7 @@ test-results
 .claude/settings.local.json
 .claude/*.lock
 .agents/
+# written by the Convex CLI, `bunx convex ai-files install` brings them back
+.claude/skills/
+skills-lock.json
+convex/_generated/ai/
