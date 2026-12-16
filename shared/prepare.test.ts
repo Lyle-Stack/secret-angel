@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { dealMissions } from "./dealing";
 import { mostRepeated, targetBlock } from "./guessing";
 import { MAX_PLAYERS, TEXT_MAX } from "./limits";
+import { withWard } from "./pairing";
 import { parseRoster, rosterProblems } from "./roster";
 import { startProblems } from "./start";
 import { parseText } from "./text";
@@ -165,5 +166,42 @@ describe("longer text", () => {
     expect(parseText("嗨嗨", 1)).toBeNull();
     expect(parseText("  ", 1)).toBe("");
     expect(parseText("  ", 1, { required: true })).toBeNull();
+  });
+});
+
+describe("giving an angel another ward", () => {
+  const ring = new Map([
+    ["a", "b"],
+    ["b", "c"],
+    ["c", "a"],
+  ]);
+
+  it("exchanges wards with whoever had that one", () => {
+    expect(
+      withWard(
+        new Map([
+          ["a", "b"],
+          ["c", "d"],
+        ]),
+        "a",
+        "d"
+      )
+    ).toEqual(
+      new Map([
+        ["c", "b"],
+        ["a", "d"],
+      ])
+    );
+  });
+
+  it("leaves the other without one rather than guarding themselves", () => {
+    // b had c, and would get b in exchange.
+    expect(withWard(ring, "a", "c").get("b")).toBeUndefined();
+    expect(withWard(ring, "a", "c").get("a")).toBe("c");
+  });
+
+  it("can take a ward away, and gives one nobody had", () => {
+    expect(withWard(ring, "a", null).has("a")).toBe(false);
+    expect(withWard(new Map(), "a", "b")).toEqual(new Map([["a", "b"]]));
   });
 });

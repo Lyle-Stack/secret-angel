@@ -9,10 +9,18 @@ export default defineConfig({
   ignorePatterns: ["convex/_generated/**", "docs/**"],
   overrides: [
     {
+      files: ["src/**"],
+      rules: {
+        // HeroUI ties a `Label` to the field around it.
+        "jsx-a11y/label-has-associated-control": "off",
+        // The page and the backend have different origins in development, and
+        // a Convex client sends no cookie (docs/adr/0002).
+        "react-doctor/auth-token-in-web-storage": "off",
+      },
+    },
+    {
       files: ["convex/**"],
       rules: {
-        // An event holds 30 people at most: a second pass costs nothing.
-        "react-doctor/js-combine-iterations": "off",
         // Reads follow the check that allows them, on purpose.
         "react-doctor/server-sequential-independent-await": "off",
         // Convex refuses a hyphen in a module path, so no kebab-case here.
@@ -22,8 +30,6 @@ export default defineConfig({
     {
       files: ["**/*.test.ts", "shared/testing.ts"],
       rules: {
-        "react-doctor/js-combine-iterations": "off",
-        "react-doctor/js-set-map-lookups": "off",
         "unicorn/consistent-function-scoping": "off",
       },
     },
@@ -37,6 +43,9 @@ export default defineConfig({
     "no-use-before-define": "off",
     "prefer-destructuring": "off",
     "react-doctor/async-await-in-loop": "off",
+    // An event holds 30 people at most, so these two save nothing.
+    "react-doctor/js-combine-iterations": "off",
+    "react-doctor/js-set-map-lookups": "off",
     "react-hooks/exhaustive-deps": "error",
   },
   settings: jsPluginSettings,

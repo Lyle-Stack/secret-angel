@@ -54,6 +54,32 @@ export function isPairingComplete(
   return mutual.length + withoutAngel.length + withoutWard.length === 0;
 }
 
+/**
+ * The pairing after `angel` takes `ward`, or nobody. Whoever guarded that ward
+ * gets the angel's former one in exchange, so nobody is left out by a change.
+ */
+export function withWard<T extends string>(
+  pairing: ReadonlyMap<T, T>,
+  angel: T,
+  ward: T | null
+): Map<T, T> {
+  const next = new Map(pairing);
+  const former = next.get(angel);
+  next.delete(angel);
+  if (ward === null) {
+    return next;
+  }
+  const other = [...next].find(([, theirs]) => theirs === ward)?.[0];
+  if (other !== undefined) {
+    next.delete(other);
+    if (former !== undefined && former !== other) {
+      next.set(other, former);
+    }
+  }
+  next.set(angel, ward);
+  return next;
+}
+
 /** The closed rings of a complete pairing, each starting at its first person. */
 export function ringsOf(
   playerIds: readonly string[],
