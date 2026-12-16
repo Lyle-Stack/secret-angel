@@ -5,6 +5,7 @@
 ```bash
 bun install
 bunx heroui-pro login                   # HeroUI Pro 需要自己的授權
+bunx convex login                       # 只需要一次
 bunx convex dev                         # 建立開發環境，並把網址寫進 .env.local
 bunx convex env set PIN_KEY <32 bytes 的 base64>
 bunx convex env set PIN_PEPPER <32 bytes 的 base64>
@@ -14,6 +15,23 @@ bunx convex run bootstrap:createSuperAdmin '{"name":"…","pin":"0000"}'
 第一次執行 `bunx convex dev` 會因為還沒有兩把金鑰而停下來，這是刻意的。設定完再執行一次。
 不想登入 Convex 也可以先試：指令前加 `CONVEX_AGENT_MODE=anonymous`，後端就只在自己的電腦上執行。
 
+### 用本機還是雲端
+
+| 環境 | 用在哪裡 | 特性 |
+| --- | --- | --- |
+| 本機 | 平常寫程式 | 最快，不佔用量。只有自己的電腦連得到，而且要開著 `bunx convex dev` |
+| 雲端開發環境 | 用手機測試、給別人試玩、彩排 | 有真正的 `https://….convex.site` 網址 |
+| 正式環境 | 真正的活動 | 只有 `bun run deploy` 會更新它 |
+
+```bash
+bunx convex deployment select dev       # 換到雲端開發環境
+bunx convex deployment select local     # 換回本機
+```
+
+三個環境的資料和環境變數**互不相通**，每個都要各自設定 `PIN_KEY` 和 `PIN_PEPPER`，各自建立管理員。
+
+### 測試活動和上傳網頁
+
 測試活動（只限開發環境，**正式環境絕對不要設定 `ALLOW_DEV_SEED`**）：
 
 ```bash
@@ -21,7 +39,9 @@ bunx convex env set ALLOW_DEV_SEED yes
 bunx convex run dev:seed                # 19 人、2 輪，回傳所有代碼和密碼
 ```
 
-把網頁上傳到開發環境：`bunx @convex-dev/static-hosting upload --build`。**不要加 `--prod`**，那會更新正式網站。
+把網頁上傳到目前選的開發環境：`bunx @convex-dev/static-hosting upload --build`。**不要加 `--prod`**，那會更新正式網站。
+
+### 金鑰和管理員
 
 產生金鑰：`openssl rand -base64 32`，兩把用不同的值。
 正式環境用 `--prod` 再做一次，**不要和開發環境共用金鑰**。把正式環境的 `PIN_KEY` 存進密碼管理工具，遺失就要重設全部組員密碼。

@@ -30,6 +30,8 @@
 
 檢查：用兩支手機，一支用個人連結、一支用活動連結登入，各送出一筆猜測和照片。
 
+**進度（2026-12-16）**：1–5 完成。已在本機用桌機和手機大小的瀏覽器視窗走完整個流程，包含主辦人從建立活動到啟動，以及組員的兩種登入、猜測、照片、個人設定。**還沒用真的手機測**，那需要雲端開發環境。
+
 ### 第 3 步：揭曉和彩排
 
 1. 開始揭曉、返回、控制台的四個按鈕。
@@ -80,18 +82,19 @@
 - 揭曉前 24 小時停止部署。
 - 最後一次部署後要重新彩排一次揭曉。
 
-## 建議的目錄
+## 目錄
 
 ```
 convex/
-  schema.ts  convex.config.ts  functions.ts     ← 四種包裝
-  auth.ts  player.ts  reveal.ts  results.ts
-  admin/…    bootstrap.ts  dev.ts
-  lib/       pins.ts  sessions.ts  images.ts  limits.ts
+  schema.ts  convex.config.ts  functions.ts     ← 共用的包裝
+  auth.ts  player.ts  reveal.ts  results.ts     ← 後兩個是第 3 步
+  admin/     events  players  missions  pairing  rounds
+  bootstrap.ts  dev.ts
+  lib/       密碼、登入狀態、圖片、限流等共用程式
 shared/                                         ← 前後端共用的純函式
-  scoring.ts  reveal.ts  pairing.ts  rounds.ts  text.ts  ids.ts  limits.ts  errors.ts
+  scoring  reveal  pairing  dealing  guessing  roster  rounds  start  text  time  ids  limits  errors
 src/
-  routes/admin/…  routes/player/…  routes/stage.tsx
+  routes/admin/  routes/player/  routes/stage.tsx（第 3 步）
   components/  lib/  styles.css
 ```
 

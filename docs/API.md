@@ -10,7 +10,7 @@
 | `/e/:code` | 8 登入；登入後依狀態顯示 9、12 或 13 | 組員 |
 | `/e/:code/guess` | 10 猜測 | 組員 |
 | `/e/:code/me` | 11 個人設定 | 組員 |
-| `/e/:code/home` | 9 主頁（Reveal 之後唯讀） | 組員 |
+| `/e/:code/home`（第 3 步） | 9 主頁，Reveal 之後唯讀 | 組員 |
 | `/j/:code` | 8 個人連結登入，成功後轉到 `/e/:code` | — |
 | `/admin` | 1 登入或 2 總覽 | 管理員 |
 | `/admin/:eventId/players` | 3 | 管理員 |
@@ -27,7 +27,7 @@
 ## 共用規則
 
 - 除了登入和連結查詢，每個公開函式都有 `token` 引數，並由共用的包裝函式換成身分。handler 只能從包裝後的 `ctx` 取得「我是誰」，**不接受用戶端傳來的玩家 ID 當身分**。
-- 四種包裝：`playerQuery`、`playerMutation`、`adminQuery`、`adminMutation`。後兩種需帶 `eventId` 並檢查權限；`superMutation` 再多檢查角色。
+- 包裝有六種：`playerQuery`、`playerMutation`；`adminQuery`、`adminMutation` 需帶 `eventId` 並檢查權限；`accountQuery` 給不屬於單一活動的資料（活動清單）；`superMutation` 再多檢查角色。組員和管理員的寫入都有限流。
 - 所有公開函式都寫 `args` 和 `returns` 驗證。
 - 時間判斷只在 mutation 裡做。query 不使用 `Date.now()`。
 - 登入失敗要**回傳結果，不能丟出錯誤**。丟出錯誤會讓整筆交易復原，錯誤次數就不會被記住，登入鎖定形同虛設。
@@ -40,7 +40,7 @@
 | --- | --- |
 | `auth.lookup({ kind, code })` query | 活動名稱和說明，或 `null` |
 | `auth.loginByName({ eventCode, name, pin })` | 組員，活動連結 |
-| `auth.loginByLink({ linkCode, pin })` | 組員，個人連結。同時回傳活動代碼 |
+| `auth.loginByLink({ linkCode, pin })` | 組員，個人連結 |
 | `auth.loginAdmin({ name, pin })` | 管理員 |
 | `auth.logout({ token })` | 刪除該 session |
 | `auth.clock()` mutation | 伺服器時間，用戶端算出時差後顯示倒數 |
@@ -48,7 +48,8 @@
 登入回傳：
 
 ```ts
-| { ok: true, token, eventCode? }
+| { ok: true, token }                                   // 管理員
+| { ok: true, token, eventCode, linkCode }              // 組員。linkCode 是自己的，讓個人連結下次直接打開
 | { ok: false, reason: "wrong", remaining: number }
 | { ok: false, reason: "locked", retryAfterMs: number }
 | { ok: false, reason: "busy", retryAfterMs: number }   // 來源限流
@@ -75,33 +76,35 @@
 
 ### `admin`
 
+依畫面分成五個檔案，下表省略開頭的 `admin.`，例如 `events.list` 就是 `admin.events.list`。**標「第 3 步」的還沒有做。**
+
 | 函式 | 可用狀態 |
 | --- | --- |
-| `admin.events()`、`admin.event({ showAnswers })` query | 全部 |
-| `admin.createEvent({ name, description })`（Super） | — |
-| `admin.updateEvent(…)` | Finished 之前 |
-| `admin.importPlayers({ rows })` | Draft |
-| `admin.updatePlayer({ playerId, name?, displayName? })` | Reveal 之前 |
-| `admin.resetPin({ playerId })` | 全部 |
-| `admin.credentials()` mutation：解密並回傳姓名、連結代碼、密碼 | 全部 |
-| `admin.removePlayer({ playerId })` | Draft；【完整版】Active：沒有任何猜測紀錄、剩下至少 3 人，並自動接好配對 |
-| `admin.setLeft({ playerId, hasLeft, countsInScore })` | Active、Reveal、Finished。`countsInScore` 只在 Active 可改；不納入計分的人在 Active 之後不能改回沒離開 |
-| `admin.saveMission(…)`、`setMissionImage(…)`、`removeMission(…)` | Reveal 之前 |
-| `admin.savePairing({ expectedVersion, rows: [{ angelId, wardId, missionId }] })` | Draft（可不完整）、Active（每人都有小主人和任務卡，而且合法） |
-| `admin.randomPairing({ expectedVersion, mode: "fill" \| "all" })` | Draft |
-| `admin.dealMissions({ expectedVersion })` | Draft |
-| `admin.saveRound(…)`、`removeRound(…)`、`setMaxGuesses(…)` | Reveal 之前 |
-| `admin.start()`：回傳成功或缺漏清單 | Draft |
-| `admin.beginReveal()` | Active，而且伺服器時間已到最後一輪的結束時間 |
-| `admin.cancelReveal()`：返回 Active | Reveal，而且 `everRevealed = false` |
-| `admin.revealMove({ from: { stage, shown }, move })` | Reveal。`move`：`next`、`back`、`all`、`stage` |
-| `admin.revealPreview()` query：下一筆 | Reveal，要按顯示答案才訂閱 |
-| `admin.setChampion({ playerId \| null })` | Reveal 的結算總覽 |
-| `admin.finish()` | Reveal 的結算總覽 |
+| `events.list()`、`events.get({ showAnswers })` query | 全部 |
+| `events.create({ name, description })`（Super） | — |
+| `events.update({ name, description })` | Finished 之前 |
+| `players.importRows({ rows: [{ name, displayName? }] })` | Draft |
+| `players.rename({ playerId, name })` | Reveal 之前 |
+| `players.resetPin({ playerId })`：換新密碼，並登出那個人的所有裝置 | 全部 |
+| `players.credentials()` mutation：解密並回傳姓名、連結代碼、密碼 | 全部 |
+| `players.remove({ playerId })` | Draft；【完整版】Active：沒有任何猜測紀錄、剩下至少 3 人，並自動接好配對 |
+| `players.setLeft({ playerId, hasLeft, countsInScore })` | Active、Reveal、Finished。`countsInScore` 只在 Active 可改；不納入計分的人在 Active 之後不能改回沒離開 |
+| `missions.save({ missionId \| null, title, body })`、`missions.setImage({ missionId, bytes \| null })`、`missions.remove({ missionId })` | Reveal 之前 |
+| `pairing.save({ expectedVersion, rows: [{ angelId, wardId, missionId }] })` | Draft（可不完整）、Active（每人都有小主人和任務卡，而且合法） |
+| `pairing.randomize({ expectedVersion, mode: "fill" \| "all" })` | Draft |
+| `pairing.deal({ expectedVersion })` | Draft |
+| `rounds.save({ roundId \| null, startsAt, endsAt, 三個配分 })`、`rounds.remove({ roundId })`、`rounds.setMaxGuesses({ max \| null })` | Reveal 之前 |
+| `events.start()`：回傳成功或缺漏清單 | Draft |
+| 第 3 步：`reveal.begin()` | Active，而且伺服器時間已到最後一輪的結束時間 |
+| 第 3 步：`reveal.cancel()`：返回 Active | Reveal，而且 `everRevealed = false` |
+| 第 3 步：`reveal.move({ from: { stage, shown }, move })` | Reveal。`move`：`next`、`back`、`all`、`stage` |
+| 第 3 步：`reveal.preview()` query：下一筆 | Reveal，要按顯示答案才訂閱 |
+| 第 3 步：`reveal.setChampion({ playerId \| null })` | Reveal 的結算總覽 |
+| 第 3 步：`reveal.finish()` | Reveal 的結算總覽 |
 | 【完整版】`admin.setContentHidden({ kind, id, hidden })` | 全部 |
 | 【完整版】`admin.saveEventAdmin(…)`、`assignEventAdmin(…)`、`deleteEvent(…)`（Super） | — |
 
-`admin.event` 的每位組員帶有相關猜測筆數（猜過和被猜的合計），給關閉「納入計分」前的提醒使用。
+`events.get` 給已離開的組員帶上相關猜測筆數（猜過和被猜的合計），給關閉「納入計分」前的提醒使用。**只有已離開的人才有**，否則主辦人能從數字看出誰被猜了幾次。
 
 草稿版也要有 `setContentHidden` 的內部函式版，讓開發者能在現場緊急隱藏內容。
 
@@ -115,7 +118,7 @@
 
 ## 錯誤
 
-可預期的拒絕用 `ConvexError({ code, ...資料 })`，前端把 `code` 對應成中文。其他錯誤顯示「發生問題，請再試一次」，並保留使用者輸入。
+文字的正本在 `shared/errors.ts`。可預期的拒絕用 `ConvexError({ code, ...資料 })`，前端把 `code` 對應成中文。其他錯誤顯示「發生問題，請再試一次」，並保留使用者輸入。
 
 | code | 給使用者的話 |
 | --- | --- |
@@ -137,5 +140,12 @@
 | `pairing-impossible` | 剩下的人無法合法配對，請先解除部分配對 |
 | `round-overlap` | 和第 X 輪的時間重疊 |
 | `round-order` | 不能改變各輪的先後順序 |
+| `round-count` | 至少要有 1 輪，最多 4 輪 |
+| `round-hour` | 輪次要從整點開始，到整點結束 |
+| `round-length` | 結束時間要晚於開始時間 |
+| `points-invalid` | 配分要是正整數，而且「被認出」不能小於「搶分」 |
+| `max-too-low` | 已經有人猜同一位夥伴超過這個次數，不能調低 |
+| `no-missions` | 還沒有任務卡，請先新增 |
+| `limit-reached` | 數量已達上限 |
 | `in-use` | 正在使用中，不能刪除 |
 | `too-fast` | 操作太頻繁，請 X 秒後再試 |

@@ -10,7 +10,7 @@
 | --- | --- |
 | 組員 4 碼密碼 | `InputOTP`，4 格，只收數字。它沒有遮蔽選項，所以數字會顯示出來 |
 | 管理員 4 碼密碼 | `TextField`，`type="password"`、`inputMode="numeric"`，避免投影時被看到 |
-| 表單 | `TextField`、`TextArea`、`Select`、`Switch`、`NumberField`、`DatePicker` |
+| 表單 | `TextField`、`TextArea`、`Select`、`Switch`、`NumberField`；日期用瀏覽器內建的欄位 |
 | 選猜測對象 | `RadioGroup` 卡片，或 `ListBox` |
 | 名單與積分表 | 桌機 `Table`／`DataGrid`，手機用卡片 |
 | 確認 | `AlertDialog` |

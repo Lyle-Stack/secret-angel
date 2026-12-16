@@ -2,7 +2,7 @@
 
 讓一群人玩「神秘小天使」的 Web App：籌備、任務、冒險紀錄、多輪猜測、現場揭曉、賽後回顧。
 
-**目前狀態：骨架、規則和登入的後端已完成，還沒有遊戲畫面。** 下一步是 [PLAN.md](docs/PLAN.md) 的第 2 步。
+**目前狀態：籌備、登入、猜測和冒險紀錄都能用，還沒有揭曉和結算。** 下一步是 [PLAN.md](docs/PLAN.md) 的第 3 步。
 
 技術：Vite、React、TypeScript、Tailwind、HeroUI，後端和網頁都在 Convex。
 
