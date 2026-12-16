@@ -76,13 +76,7 @@ bun run deploy:test
 
 ### 第一次
 
-有自己的網域時，先建立 `.env.production.local`（不會被 commit），讓分享連結時的預覽圖用對網址。沒有的話跳過。
-
-```
-SITE_URL=https://angel.example.com
-```
-
-然後依序執行：
+依序執行：
 
 ```bash
 bun run check && bun run typecheck && bun run test
@@ -95,6 +89,8 @@ bun run setup:admin --prod     # 3. 建立正式環境的最高管理員
 5. 確認正式環境**沒有** `ALLOW_DEV_SEED`：`bunx convex env list --prod --names-only`。
 6. 打開 `https://<部署名稱>.convex.site/admin` 登入，建立一場小活動走一遍，再刪除。
 
+`convex.site` 這個網址在正式環境也是免費的，可以直接使用。覺得太長，就接著做下面的「用自己的短網址」。
+
 ### 之後更新
 
 ```bash
@@ -104,15 +100,39 @@ bun run deploy
 它會直接更新正在使用的網站，資料不受影響。活動進行中盡量不要更新，揭曉當天絕對不要。
 部署是從自己的電腦執行，不經過 GitHub，所以 GitHub 上不需要放任何密鑰。
 
-## 換成自己的網域
+## 用自己的短網址
 
-**請在把連結發給組員之前換好。** 登入狀態跟著網址走，換網址後每個人都要重新登入。後台複製出來的連結用的是當下打開的網址，所以換好後要從新網址進後台，再複製文案。舊的 `convex.site` 網址仍然可以用。
+組員點 `https://go.example.com/j/…`，Cloudflare 把他們轉到 `https://<部署名稱>.convex.site/j/…`。後台複製出來的連結會自動用短網址開頭。網域要先在 Cloudflare 管理，免費方案就夠。
 
-只把 CNAME 指到 `convex.site` 是行不通的，Convex 不認得你的網域。有兩種做法：
+1. Cloudflare Dashboard → 選你的網域 → **Rules → Overview → Create rule → Redirect Rule**，選 **Wildcard pattern**：
 
-### 做法一：Cloudflare Worker（免費）
+   | 欄位 | 填什麼 |
+   | --- | --- |
+   | Request URL | `https://go.example.com/*` |
+   | Target URL | `https://<部署名稱>.convex.site/${1}` |
+   | Status code | `302` |
 
-網域要先在 Cloudflare 管理。Worker 只把網頁轉送過去，遊戲的即時資料仍然由瀏覽器直接連到 Convex。
+   `${1}` 就是 `*` 的內容，**一定要有**，不然每個人都只會被轉到首頁。
+2. 如果畫面提示要新增 DNS 紀錄就照做。沒有提示的話，到 **DNS → Records** 確認有 `go` 這一筆，而且是 **Proxied**（橘色的雲）。都沒有就新增一筆：類型 `A`，名稱 `go`，內容 `192.0.2.1`，Proxied。這個位址只是佔位，不會真的連過去。
+3. 在專案資料夾建立 `.env.production.local`（不會被 commit）：
+
+   ```
+   VITE_LINK_URL=https://go.example.com
+   ```
+
+4. `bun run deploy`。這個設定是在建置時寫進網頁的，改了就要再部署一次。
+5. 打開 `https://go.example.com/admin`，應該會轉到後台的登入頁。登入後複製一份文案，用手機打開裡面的連結試一次。
+
+要知道的事：
+
+- 打開之後，網址列顯示的是 `convex.site`。登入狀態也在那裡，所以之後才加短網址，或是更換短網址，已經登入的人都不受影響。
+- 短網址可以帶路徑，例如 `https://example.com/angel`，Request URL 就填 `https://example.com/angel/*`。
+- 用其他短網址服務也可以，條件是它會把後面的路徑一起帶過去。一個短網址只能對應一個固定網頁的服務不適用，因為每個人的連結都不一樣。
+- 測試區不會用到這個設定，複製出來的仍然是測試區自己的網址。
+
+### 想讓網址列也顯示自己的網域
+
+這時要用 Cloudflare Worker 把網頁轉送過去，取代上面的轉址規則。一樣免費，遊戲的即時資料仍然由瀏覽器直接連到 Convex。**要在把連結發給組員之前做好**，登入狀態跟著網址走，換了每個人都要重新登入。
 
 1. Cloudflare Dashboard → **Workers & Pages** → 建立一個 Worker（選最簡單的 Hello World 範本）→ 部署。
 2. 按 **Edit code**，整份換成下面這段，第一行改成你的正式網址，再部署一次：
@@ -128,24 +148,18 @@ bun run deploy
    };
    ```
 
-3. 這個 Worker 的 **Settings → Domains & Routes → Add → Custom Domain**，輸入你的網域，例如 `angel.example.com`。DNS 紀錄和 HTTPS 憑證會自動建立。如果這個名稱已經有 DNS 紀錄，要先刪掉舊的。
-4. 確認 `.env.production.local` 的 `SITE_URL` 是這個網域，再執行一次 `bun run deploy`。
-5. 打開 `https://angel.example.com/admin`，登入後複製一份文案，確認裡面是新的網址。
+3. 這個 Worker 的 **Settings → Domains & Routes → Add → Custom Domain**，輸入你的網域。DNS 紀錄和 HTTPS 憑證會自動建立。這個名稱已經有 DNS 紀錄的話，要先刪掉舊的。
+4. `VITE_LINK_URL` 填這個網域，再執行一次 `bun run deploy`。
 
-Cloudflare 免費方案每天有 10 萬次請求，打開一次網頁大約用 10 到 20 次。
-
-### 做法二：Convex 內建的自訂網域（要 Convex Pro）
-
-1. Convex Dashboard → Production → **Settings → Custom Domains**，輸入網域，類型選 **HTTP Actions**（網頁是由它提供的）。
-2. 到 Cloudflare 的 **DNS → Records**，照畫面新增兩筆：`CNAME` 指到 `convex.domains`，以及驗證用的 `TXT`。`CNAME` 先設成 **DNS only**（灰色的雲）。
-3. 等狀態變成 Verified。第一次打開可能要等一分鐘。
-4. 同上面的第 4、5 步。
+Worker 免費方案每天有 10 萬次請求，打開一次網頁大約用 10 到 20 次。Convex 也有內建的自訂網域，但需要付費的 Convex Pro。
 
 ### 檢查分享預覽
 
-把網址貼到 LINE 或 Facebook，應該看到「神秘小天使」和天使的圖。預覽會被快取，改過圖片後Facebook 要用[分享偵錯工具](https://developers.facebook.com/tools/debug/)重新抓取，LINE 則在網址後面加上 `?v=2` 就會當成新的網址。
+把網址貼到 LINE 或 Facebook，應該看到「神秘小天使」和天使的圖。用短網址也一樣，預覽採用的是轉址後的網頁。預覽會被快取，改過圖片後 Facebook 要用[分享偵錯工具](https://developers.facebook.com/tools/debug/)重新抓取，LINE 則在網址後面加上 `?v=2` 就會當成新的網址。
 
-所有頁面共用同一組標題和圖片，設定在 `index.html`，圖片是 `public/og.png`（1200×630，主角放在中間的正方形裡，裁成 1:1 或 4:3 也看得到）。
+所有頁面共用同一組標題和圖片，設定在 `index.html`，圖片是 `public/og.png`（1200×630，裁成 4:3 很完整，裁成 1:1 只會少一點翅膀尖端）。
+
+要換圖片的顏色：`bun run dev`，打開 `/scripts/og-image.html`，網址後面加 `?color=blue` 或 `?color=red`，在圖上按右鍵另存成 `public/og.png`。其他顏色在 `scripts/og-image.ts` 最上面調整，天使本身是純文字，在 `scripts/og-image.txt`。
 
 ## 活動前
 

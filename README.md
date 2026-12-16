@@ -1,12 +1,12 @@
+<p align="center">
+<a href="public/og.png"><img src="public/og.png" width="100%" alt="由綠色字元組成、張開翅膀的天使"></a>
+</p>
+
 <h1 align="center">神秘小天使</h1>
 
 <p align="center">
 讓一群人玩「神秘小天使」的網頁遊戲：<br>
 匯入名單、抽籤配對、偷偷完成任務、多輪猜測，最後在現場一筆一筆揭曉。
-</p>
-
-<p align="center">
-<a href="docs/images/reveal-truth-projector.webp"><img src="docs/images/reveal-truth-projector.webp" width="760" alt="揭曉畫面：雲雲的小天使是許多多，第 1 輪猜中"></a>
 </p>
 
 - **不用註冊**：組員打開專屬連結，輸入 4 碼密碼就能玩，手機和電腦都可以。
@@ -961,7 +961,7 @@ bun run setup:admin --prod     # 只有第一次需要
 - **備份金鑰**：到 Convex Dashboard 把正式環境的 `PIN_KEY` 和 `PIN_PEPPER` 存進密碼管理工具。遺失的話，所有密碼都要重設。
 - **不要 commit 任何 `.env` 檔案**。`.gitignore` 已經擋住，只有 `.env.example` 例外。
 - **正式環境不要設定 `ALLOW_DEV_SEED`**，那是用來產生測試資料的。
-- **換成自己的網域**：用 Cloudflare 可以免費做到，請在發連結給組員之前換好。步驟見 [RUNBOOK](docs/RUNBOOK.md#換成自己的網域)。
+- **正式環境的完整步驟、檢查項目，以及用 Cloudflare 免費接上自己的短網址**，見 [RUNBOOK](docs/RUNBOOK.md#部署到正式環境)。
 - 活動進行中盡量不要更新，揭曉當天絕對不要。
 
 ### 3. 修改程式
@@ -976,7 +976,7 @@ bun run test
 | --- | --- |
 | 人數、輪數、字數上限，預設分數 | `shared/limits.ts` |
 | 顏色 | `src/styles.css` 最上面 |
-| 網站名稱、分享預覽的圖片 | `index.html`、`public/og.png` |
+| 網站名稱、分享預覽的圖片 | `index.html`、`public/og.png`（用 `scripts/og-image.html` 換顏色） |
 | 計分、配對、揭曉的規則 | `shared/`，都有測試 |
 | 畫面 | `src/routes/`：`admin` 後台、`player` 組員、`show` 揭曉和結算 |
 | 後端 | `convex/` |
@@ -1024,4 +1024,4 @@ bun run test
 
 複製進來的程式碼和各自的授權，詳見 [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES.md)。
 
-**AI 協作**：這個專案的程式碼、測試和文件，是由作者提出需求、決定規則並逐頁驗收，由 Anthropic 的 AI 模型 [Claude](https://claude.com)（Claude Fable 5.2）透過 [Claude Code](https://claude.com/claude-code) 撰寫。
+**AI 協作**：這個專案的程式碼、測試和文件，是由作者提出需求、決定規則並逐頁驗收，透過 [T3 Code](https://t3.codes) 操作 [Claude Code](https://claude.com/claude-code) 撰寫。
