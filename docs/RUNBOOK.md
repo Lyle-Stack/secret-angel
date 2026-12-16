@@ -143,7 +143,7 @@ Cloudflare 免費方案每天有 10 萬次請求，打開一次網頁大約用 1
 
 ### 檢查分享預覽
 
-把網址貼到 LINE 或 Facebook，應該看到「神秘小天使」和天使的圖。預覽會被快取，改過圖片後要用 [Facebook 分享偵錯工具](https://developers.facebook.com/tools/debug/)或 [LINE 的 Page Poker](https://poker.line.naver.jp/) 重新抓取。
+把網址貼到 LINE 或 Facebook，應該看到「神秘小天使」和天使的圖。預覽會被快取，改過圖片後Facebook 要用[分享偵錯工具](https://developers.facebook.com/tools/debug/)重新抓取，LINE 則在網址後面加上 `?v=2` 就會當成新的網址。
 
 所有頁面共用同一組標題和圖片，設定在 `index.html`，圖片是 `public/og.png`（1200×630，主角放在中間的正方形裡，裁成 1:1 或 4:3 也看得到）。
 
