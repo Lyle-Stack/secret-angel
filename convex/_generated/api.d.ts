@@ -36,6 +36,7 @@ import type * as lib_rows from "../lib/rows.js";
 import type * as lib_sessions from "../lib/sessions.js";
 import type * as player from "../player.js";
 import type * as reveal from "../reveal.js";
+import type * as staticHosting from "../staticHosting.js";
 
 import type {
   ApiFromModules,
@@ -72,6 +73,7 @@ declare const fullApi: ApiFromModules<{
   "lib/sessions": typeof lib_sessions;
   player: typeof player;
   reveal: typeof reveal;
+  staticHosting: typeof staticHosting;
 }>;
 
 /**
