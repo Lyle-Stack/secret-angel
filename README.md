@@ -33,6 +33,7 @@ bun run test         # 測試
 | [SECURITY](docs/SECURITY.md) | 風險、限流、密碼、刪除資料 |
 | [TEST-PLAN](docs/TEST-PLAN.md) | 測試範圍與實機檢查表 |
 | [RUNBOOK](docs/RUNBOOK.md) | 設定、部署、活動當天的檢查清單 |
+| [DESIGN-BRIEF](docs/DESIGN-BRIEF.md) | 給設計者：每個畫面的內容、文案和範例資料 |
 | [LEVERAGE](docs/LEVERAGE.md) | 從既有專案沿用什麼 |
 | [CONTEXT](docs/CONTEXT.md) | 用語對照 |
 | [adr/](docs/adr/) | 10 份技術決策 |
