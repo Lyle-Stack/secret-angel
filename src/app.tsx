@@ -1,6 +1,7 @@
-import { lazy } from "react";
+import { lazy, Suspense } from "react";
 import {
   BrowserRouter,
+  Link,
   Navigate,
   Route,
   Routes,
@@ -9,8 +10,9 @@ import {
 
 import { pageOfShortLink } from "../shared/links";
 import { Hud } from "./components/hud";
-import { CenteredCard } from "./components/layout";
+import { CenteredCard, Loading } from "./components/layout";
 import { NewVersion } from "./components/new-version";
+import { buttonVariants } from "./components/ui/button";
 import { Toaster } from "./components/ui/sonner";
 import { PlayerIndex } from "./routes/player/front";
 import { GuessPage } from "./routes/player/guess";
@@ -21,6 +23,7 @@ import { PlayerArea } from "./routes/player/shell";
 
 /** Only the organizer opens it, so phones do not download it. */
 const AdminRoutes = lazy(() => import("./routes/admin/routes"));
+const NotFound = lazy(() => import("./routes/not-found"));
 const Projector = lazy(() => import("./routes/show/projector"));
 
 export function App() {
@@ -61,7 +64,14 @@ export function App() {
             }
             path="stage/:eventId"
           />
-          <Route element={<Navigate replace to="/" />} path="*" />
+          <Route
+            element={
+              <Suspense fallback={<Loading />}>
+                <NotFound />
+              </Suspense>
+            }
+            path="*"
+          />
         </Routes>
       </BrowserRouter>
     </>
@@ -74,6 +84,13 @@ function FrontDoor() {
   return page ? (
     <Navigate replace to={page} />
   ) : (
-    <CenteredCard description="請使用主辦人給你的連結" title="神秘小天使" />
+    <CenteredCard description="請使用主辦人給你的連結" title="神秘小天使">
+      <p className="flex items-center gap-3 text-muted-foreground">
+        或
+        <Link className={buttonVariants({ variant: "outline" })} to="/admin">
+          以管理員登入
+        </Link>
+      </p>
+    </CenteredCard>
   );
 }

@@ -1,3 +1,4 @@
+import { lazy } from "react";
 import { Navigate, Route, Routes } from "react-router";
 
 import { SessionBoundary } from "../../components/boundary";
@@ -14,6 +15,8 @@ import { PlayersPage } from "./players";
 import { RevealPage } from "./reveal";
 import { RoundsPage } from "./rounds";
 import { EventArea } from "./shell";
+
+const NotFound = lazy(() => import("../not-found"));
 
 export default function AdminRoutes() {
   const token = useAdminToken();
@@ -42,6 +45,7 @@ export default function AdminRoutes() {
             path="reveal"
           />
         </Route>
+        <Route element={<NotFound />} path="*" />
       </Routes>
     </SessionBoundary>
   );

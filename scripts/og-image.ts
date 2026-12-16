@@ -1,6 +1,6 @@
+import angel from "../src/assets/angel.txt?raw";
 import { backgrounds } from "../src/components/ascii/ascii-background";
 import { charsets } from "../src/lib/ascii/charsets";
-import angel from "./og-image.txt?raw";
 
 import "@fontsource-variable/cascadia-mono";
 

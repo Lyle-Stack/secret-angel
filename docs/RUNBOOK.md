@@ -170,7 +170,7 @@ Worker 免費方案每天有 10 萬次請求，打開一次網頁大約用 10 �
 
 所有頁面共用同一組標題和圖片，設定在 `index.html`，圖片是 `public/og.png`（1200×630，裁成 4:3 很完整，裁成 1:1 只會少一點翅膀尖端）。
 
-要換圖片的顏色：`bun run dev`，打開 `/scripts/og-image.html`，網址後面加 `?color=blue` 或 `?color=red`，在圖上按右鍵另存成 `public/og.png`。其他顏色在 `scripts/og-image.ts` 最上面調整，天使本身是純文字，在 `scripts/og-image.txt`。
+要換圖片的顏色：`bun run dev`，打開 `/scripts/og-image.html`，網址後面加 `?color=blue` 或 `?color=red`，在圖上按右鍵另存成 `public/og.png`。其他顏色在 `scripts/og-image.ts` 最上面調整，天使本身是純文字，在 `src/assets/angel.txt`，404 頁面用的也是它。
 
 ## 活動前
 
