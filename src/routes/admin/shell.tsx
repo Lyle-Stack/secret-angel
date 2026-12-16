@@ -1,0 +1,114 @@
+import { Button } from "@heroui/react";
+import { useMutation, useQuery } from "convex/react";
+import type { FunctionReturnType } from "convex/server";
+import { useState } from "react";
+import { Link, Outlet, useOutletContext, useParams } from "react-router";
+
+import { api } from "../../../convex/_generated/api";
+import type { Id } from "../../../convex/_generated/dataModel";
+import { Loading } from "../../components/layout";
+import { Nav } from "../../components/nav";
+import { EventForm } from "./event-form";
+import { EventStatus } from "./event-status";
+
+export type EventData = FunctionReturnType<typeof api.admin.events.get>;
+export type Answers = NonNullable<EventData["answers"]>;
+
+export interface AdminPage {
+  data: EventData;
+  /** Goes into every call about this event. */
+  key: { eventId: Id<"events">; token: string };
+}
+
+export function useAdminPage(): AdminPage {
+  return useOutletContext<AdminPage>();
+}
+
+/**
+ * Who guards whom, once asked for. `null` until then: the organizer plays too.
+ * Each page forgets the wish when it is left, so the answers start out hidden.
+ */
+export function useAnswers() {
+  const { key } = useAdminPage();
+  const [isShown, setIsShown] = useState(false);
+  const data = useQuery(
+    api.admin.events.get,
+    isShown ? { ...key, showAnswers: true } : "skip"
+  );
+  return {
+    answers: isShown ? (data?.answers ?? null) : null,
+    isLoading: isShown && data === undefined,
+    toggle: (
+      <Button
+        onPress={() => setIsShown(!isShown)}
+        size="sm"
+        variant={isShown ? "secondary" : "outline"}
+      >
+        {isShown ? "隱藏答案" : "顯示答案（會暴雷）"}
+      </Button>
+    ),
+  };
+}
+
+export function EventArea({ token }: { token: string }) {
+  const { eventId = "" } = useParams();
+  const key = { eventId: eventId as Id<"events">, token };
+  const data = useQuery(api.admin.events.get, { ...key, showAnswers: false });
+  const update = useMutation(api.admin.events.update);
+  const [isEditing, setIsEditing] = useState(false);
+
+  if (data === undefined) {
+    return <Loading />;
+  }
+  const { event } = data;
+  const base = `/admin/${eventId}`;
+  return (
+    <div className="mx-auto flex max-w-5xl flex-col gap-4 p-4">
+      <header className="flex flex-col gap-2">
+        <Link className="text-sm text-muted" to="/admin">
+          ← 活動總覽
+        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <h1 className="text-xl font-semibold">{event.name}</h1>
+          <EventStatus status={event.status} />
+          {event.status === "finished" ? null : (
+            <Button
+              onPress={() => setIsEditing(true)}
+              size="sm"
+              variant="ghost"
+            >
+              編輯
+            </Button>
+          )}
+        </div>
+        {event.description ? (
+          <p className="text-sm whitespace-pre-line text-muted">
+            {event.description}
+          </p>
+        ) : null}
+        <Nav
+          label="活動頁面"
+          links={[
+            { text: "名單", to: `${base}/players` },
+            { text: "任務卡", to: `${base}/missions` },
+            { text: "配對", to: `${base}/pairing` },
+            { text: "輪次", to: `${base}/rounds` },
+          ]}
+        />
+      </header>
+      <main className="flex flex-col gap-4">
+        <Outlet context={{ data, key } satisfies AdminPage} />
+      </main>
+      {isEditing ? (
+        <EventForm
+          initial={event}
+          onClose={() => setIsEditing(false)}
+          onSave={({ description, name }) =>
+            update({ ...key, description, name })
+          }
+          title="編輯活動"
+        />
+      ) : null}
+    </div>
+  );
+}

@@ -1,15 +1,44 @@
-import { Card } from "@heroui/react";
+import { I18nProvider, Toast } from "@heroui/react";
+import { lazy, Suspense } from "react";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 
-/** The front door. Everyone arrives by a link, so there is nothing to do here. */
+import { CenteredCard, Loading } from "./components/layout";
+import { GuessPage } from "./routes/player/guess";
+import { HomePage } from "./routes/player/home";
+import { LinkLogin } from "./routes/player/login";
+import { SettingsPage } from "./routes/player/settings";
+import { PlayerArea } from "./routes/player/shell";
+
+/** Only the organizer opens it, so phones do not download it. */
+const AdminRoutes = lazy(() => import("./routes/admin/routes"));
+
 export function App() {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md items-center p-4">
-      <Card className="w-full">
-        <Card.Header>
-          <Card.Title>神秘小天使</Card.Title>
-          <Card.Description>請使用主辦人給你的連結</Card.Description>
-        </Card.Header>
-      </Card>
-    </main>
+    <I18nProvider locale="zh-TW">
+      {/* At the bottom, away from the page's own navigation. */}
+      <Toast.Provider maxVisibleToasts={1} placement="bottom" />
+      <BrowserRouter>
+        <Suspense fallback={<Loading />}>
+          <Routes>
+            <Route element={<FrontDoor />} index />
+            <Route element={<LinkLogin />} path="j/:code" />
+            <Route element={<PlayerArea />} path="e/:code">
+              <Route element={<HomePage />} index />
+              <Route element={<GuessPage />} path="guess" />
+              <Route element={<SettingsPage />} path="me" />
+            </Route>
+            <Route element={<AdminRoutes />} path="admin/*" />
+            <Route element={<Navigate replace to="/" />} path="*" />
+          </Routes>
+        </Suspense>
+      </BrowserRouter>
+    </I18nProvider>
+  );
+}
+
+/** Everyone arrives by a link, so there is nothing to do here. */
+function FrontDoor() {
+  return (
+    <CenteredCard description="請使用主辦人給你的連結" title="神秘小天使" />
   );
 }
