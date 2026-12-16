@@ -9,7 +9,7 @@
 
 ### 第 1 步：骨架和規則
 
-1. 建立 Vite＋React＋TypeScript、Tailwind、HeroUI、Convex、Vitest。建好 GitHub repo 後，用 GitHub Pages 發佈一個空白頁。
+1. 建立 Vite＋React＋TypeScript、Tailwind、HeroUI、Convex、Vitest。把空白頁上傳到開發環境，確認網址打得開。
 2. 資料表、常數檔（所有上限集中一處）、錯誤代碼。
 3. 純函式和測試，**先不做任何畫面**：計分、揭曉投影、配對驗證與隨機、輪次檢查、名稱正規化、文字長度、隨機代碼。
 4. 登入、登入鎖定、限流、四種包裝函式。
@@ -17,6 +17,8 @@
 
 檢查：`fixtures/scoring-vectors.json` 全部通過；可以從 CLI 建立管理員；輸錯 5 次會鎖住。
 同時驗證 [DECISIONS](DECISIONS.md) 的 Q1（來源 IP）、Q2（手機上傳圖片）和 Q5（加密函式）。
+
+**進度（2026-12-16）**：1–5 完成，上面的檢查和 Q5 已在本機的 Convex 後端通過，網頁也實際上傳並打開過。還差雲端開發環境，有了才能測 Q1 和 Q2。
 
 ### 第 2 步：籌備和遊戲中
 
@@ -104,6 +106,7 @@ src/
 | convex | 1.51.2 |
 | convex-helpers | 0.1.140 |
 | @convex-dev/rate-limiter | 0.5.0 |
+| @convex-dev/static-hosting | 0.2.2 |
 | convex-test | 0.0.76 |
 | react、react-dom | 19.3.1 |
 | vite | 8.4.4 |

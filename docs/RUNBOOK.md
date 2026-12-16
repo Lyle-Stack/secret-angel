@@ -11,6 +11,18 @@ bunx convex env set PIN_PEPPER <32 bytes 的 base64>
 bunx convex run bootstrap:createSuperAdmin '{"name":"…","pin":"0000"}'
 ```
 
+第一次執行 `bunx convex dev` 會因為還沒有兩把金鑰而停下來，這是刻意的。設定完再執行一次。
+不想登入 Convex 也可以先試：指令前加 `CONVEX_AGENT_MODE=anonymous`，後端就只在自己的電腦上執行。
+
+測試活動（只限開發環境，**正式環境絕對不要設定 `ALLOW_DEV_SEED`**）：
+
+```bash
+bunx convex env set ALLOW_DEV_SEED yes
+bunx convex run dev:seed                # 19 人、2 輪，回傳所有代碼和密碼
+```
+
+把網頁上傳到開發環境：`bunx @convex-dev/static-hosting upload --build`。**不要加 `--prod`**，那會更新正式網站。
+
 產生金鑰：`openssl rand -base64 32`，兩把用不同的值。
 正式環境用 `--prod` 再做一次，**不要和開發環境共用金鑰**。把正式環境的 `PIN_KEY` 存進密碼管理工具，遺失就要重設全部組員密碼。
 
@@ -20,14 +32,13 @@ bunx convex run bootstrap:createSuperAdmin '{"name":"…","pin":"0000"}'
 
 ```bash
 bun run test && bun run typecheck
-bunx convex deploy                      # 後端，目標是正式環境
+bunx convex env list --prod --names-only   # 先確認 PIN_KEY 和 PIN_PEPPER 都在
+bun run deploy                             # 建置網頁、部署後端、上傳網頁，目標是正式環境
 ```
 
-網頁由 GitHub Actions 建置並發佈到 GitHub Pages（workflow 在 GitHub repo 建好後加上）。先部署後端，再發佈網頁。
+在自己的電腦執行，不經過 GitHub，所以 GitHub 上不需要放任何密鑰。
 
-放在 GitHub repository secrets：`HEROUI_AUTH_TOKEN`。放在 repository variables：`VITE_CONVEX_URL`。
-
-部署前先確認目標環境。這兩步會直接更新正在使用的活動。
+部署前先確認目標環境。這個指令會直接更新正在使用的活動。
 
 ## 活動前
 

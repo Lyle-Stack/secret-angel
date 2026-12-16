@@ -22,7 +22,7 @@
 | U13 | 顯示名稱不可重複；開始揭曉後名稱和頭像都不能改 | v1.0 沒寫 |
 | U14 | Super Admin 手動刪除活動，不自動過期 | v1.0 沒寫 |
 | U15 | 加入一鍵隨機發卡 | 新增 |
-| U16 | 前端 Vite＋React＋HeroUI，網頁放 GitHub Pages；後端、資料庫和檔案放 Convex（原本連網頁也放 Convex，2026-12-16 改） | v1.0 只指定 Convex |
+| U16 | 前端 Vite＋React＋HeroUI，全部放在 Convex，包含網頁。查證過官方套件 `@convex-dev/static-hosting` 後，決定不用 GitHub Pages | v1.0 只指定 Convex |
 | U21 | 專案會開源。環境變數、金鑰和 token 一律不進 git，只提交 `.env.example`。套件盡量和既有專案用同一組版本 | 新增 |
 | U17 | 「已離開」底下再加一個「納入計分」開關，預設開。關掉後那個人的任何分數都不算，避免早早離開的人讓別人多拿分 | 新增 |
 | U18 | 登入保持簡單：名字＋4 碼隨機數字。重名就自行改成王大明A、王大明B | 確認 |
@@ -67,7 +67,6 @@
 | D26 | Active 中可以把輪次改到已過去的整點時段，已送出的猜測不受影響 | 提早揭曉和彩排都靠它，不用另外做「提早結束」按鈕 |
 | D27 | 隨機配對和隨機發卡只能在 Draft 使用 | 活動中重抽會把所有人的小主人換掉 |
 | D28 | 進入 Reveal 後，組員自己的主頁也遮住離開的人 | 否則揭曉頁遮了，主頁仍看得到名字 |
-| D30 | 網址用 `#`：`/#/j/<碼>`、`/#/e/<碼>` | GitHub Pages 不支援直接開啟子路徑。用 `#` 就不會先回 404，LINE 預覽和內建瀏覽器都正常 |
 | D29 | 指定的總冠軍若不再是並列第一（例如被設為已離開），指定自動失效 | 用算的，不會留下過期資料 |
 
 ## C. 開工後要確認的
@@ -78,4 +77,4 @@
 | Q2 | 手機網路下，用 mutation 直接傳最大 500KB 的圖片是否順暢 | 第一天用真機試傳 | 改走 HTTP action，檢查規則不變（[ADR 0007](adr/0007-images-in-one-mutation.md)） |
 | Q3 | HeroUI Kanban 的拖拉在 iPad 和手機上是否順手 | 完整版開工時試做 | 手機只留下拉選單 |
 | Q4 | LINE 內建瀏覽器能否選照片並壓縮 | 草稿版用真機測 iOS 和 Android | 顯示「請用瀏覽器開啟」 |
-| Q5 | `crypto.subtle` 的 SHA-256、HMAC、AES-GCM 能否在 Convex 的 query 和 mutation 內執行。文件列為支援，但沒有實測 | 第一天寫一個函式測三種 | 雜湊改用純 JavaScript 套件；加解密移到 action |
+| Q5 | `crypto.subtle` 的 SHA-256、HMAC、AES-GCM 能否在 Convex 的 query 和 mutation 內執行 | **已確認可以**，2026-12-16 在本機的 Convex 後端實測 | — |

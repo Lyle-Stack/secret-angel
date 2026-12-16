@@ -2,7 +2,21 @@
 
 讓一群人玩「神秘小天使」的 Web App：籌備、任務、冒險紀錄、多輪猜測、現場揭曉、賽後回顧。
 
-**目前狀態：只有規劃文件，還沒有程式碼。** 下一步是 [PLAN.md](docs/PLAN.md) 的第 1 步。
+**目前狀態：骨架、規則和登入的後端已完成，還沒有遊戲畫面。** 下一步是 [PLAN.md](docs/PLAN.md) 的第 2 步。
+
+技術：Vite、React、TypeScript、Tailwind、HeroUI，後端和網頁都在 Convex。
+
+## 在自己的電腦執行
+
+需要 Bun 和 Node 24。設定步驟見 [RUNBOOK](docs/RUNBOOK.md#第一次設定)。
+
+```bash
+bun run dev:convex   # 後端
+bun run dev          # 網頁，開另一個終端機
+bun run test         # 測試
+```
+
+介面使用 **HeroUI Pro，這是付費套件**，安裝時需要你自己的授權。這個 repo 不包含它的原始碼或 token。
 
 ## 文件
 

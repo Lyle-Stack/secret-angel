@@ -45,6 +45,8 @@ players: {
 }
   .index("by_event", ["eventId"])
   .index("by_link_code", ["linkCode"])
+  .index("by_name_key", ["nameKey"])        // 這兩個用來擋管理員和組員同名
+  .index("by_display_key", ["displayKey"])
 
 missions: {
   eventId: v.id("events"),

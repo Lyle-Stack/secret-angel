@@ -4,8 +4,6 @@
 
 ## 路由
 
-實際網址在前面加上 `/#`，例如 `/#/j/<碼>`，原因見 [ADR 0001](adr/0001-vite-spa-on-convex.md)。文件中一律省略 `/#`。
-
 | 路徑 | 畫面 | 需要 |
 | --- | --- | --- |
 | `/` | 「請使用主辦人給你的連結」 | — |
@@ -54,6 +52,7 @@
 | { ok: false, reason: "wrong", remaining: number }
 | { ok: false, reason: "locked", retryAfterMs: number }
 | { ok: false, reason: "busy", retryAfterMs: number }   // 來源限流
+| { ok: false, reason: "bad-link" }                     // 連結的代碼不存在
 ```
 
 ### `player`（組員）

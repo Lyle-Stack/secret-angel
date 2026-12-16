@@ -13,6 +13,21 @@
 7. 上限只寫在 `shared/limits.ts`。
 8. `shared/` 不 import React 或 Convex。
 
+## 這是公開的 repo
+
+- **絕不 commit**：`.env.example` 以外的任何 env 檔、金鑰、token、密碼、對話紀錄、HeroUI Pro 的原始碼或 skills。`.env.example` 只放名稱，不放值。
+- `PIN_KEY` 和 `PIN_PEPPER` 只存在 Convex 的環境變數，不寫進任何檔案。
+- 從私人專案複製程式時，清掉註解裡其他產品的名稱和內部討論，也不寫出那個專案的名稱。
+- commit 前看過 `git status` 和 staged diff，用明確路徑加入檔案。小步 commit，壞了才退得回來。
+- 建立 GitHub repo、push、部署到正式環境，都要先得到使用者同意。
+
+## 套件
+
+- 版本固定，和作者的既有專案一致，清單在 `docs/PLAN.md`。新增套件前先問有沒有必要。
+- 套件管理用 Bun，格式和檢查用 oxfmt、oxlint（ultracite 預設），測試用 Vitest＋convex-test。
+- **HeroUI Pro 是付費套件**。裝不起來時停下來，請使用者執行 `bunx heroui-pro login`，不要從別的專案複製。
+- 網頁部署到 Convex（`@convex-dev/static-hosting`），不用 GitHub Pages。
+
 ## 做事方式
 
 - 介面文字用繁體中文，用語對照 CONTEXT。介面優先用 HeroUI v3 元件，寫之前先用 HeroUI MCP 查文件。
@@ -20,3 +35,21 @@
 - 計分、揭曉、配對先寫測試再寫程式。
 - 部署到正式環境前，先說明目標環境並取得同意。活動進行中更要確認。
 - 改變決策時更新 `docs/DECISIONS.md`，技術選擇寫進 `docs/adr/`。
+
+<!-- BEGIN:convex-agent-rules -->
+
+## This is NOT the Convex you know
+
+<!-- prettier-ignore -->
+This version of Convex may differ from your training data: APIs, conventions and
+recommended components may all have changed. Before writing any Convex code,
+read `node_modules/convex/docs/what-to-use-when.md` first, then the relevant
+guide in `node_modules/convex/docs/`. They match the installed version.
+
+`node_modules/convex/docs/index.md` lists every page.
+
+`npx convex dev` adds this block back if it's removed, so commit it with your
+work.
+
+<!-- To turn this off, run npx convex ai-files disable. -->
+<!-- END:convex-agent-rules -->
