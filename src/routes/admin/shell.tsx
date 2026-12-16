@@ -84,16 +84,18 @@ export function EventArea({ token }: { token: string }) {
           <span className="flex items-center gap-2">
             <Link
               aria-label="活動總覽"
-              className="px-2 py-1 text-primary"
+              className="shrink-0 px-2 py-1 whitespace-nowrap text-primary"
               to="/admin"
             >
               {"<-"}
             </Link>
-            <span className="truncate">{event.name}</span>
+            <span className="flex flex-col sm:flex-row sm:items-center sm:gap-3">
+              {event.name}
+              <EventStatus event={event} />
+            </span>
           </span>
         }
       >
-        <EventStatus event={event} />
         {isPlaying ? (
           <Link
             className={buttonVariants({ size: "sm", variant: "ghost" })}

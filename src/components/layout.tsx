@@ -4,6 +4,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { AsciiBackground } from "./ascii/ascii-background";
 import { AsciiSpinner } from "./ascii/ascii-spinner";
 import { Frame } from "./frame";
+import { SourceLink } from "./source-link";
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
 
 /** One box in the middle: logins, and messages with nothing else to show. */
@@ -28,6 +29,7 @@ export function CenteredCard({
         speed={0.4}
         variant="topography"
       />
+      <SourceLink className="absolute top-1.5 right-2 bg-background" />
       <div className="flex w-full max-w-md flex-col gap-2">
         <div className="relative flex flex-col gap-4 bg-card p-6">
           <Frame className="text-primary" />

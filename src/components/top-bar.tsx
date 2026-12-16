@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { SourceLink } from "./source-link";
+
 /** The bar that stays at the top of every signed-in page. */
 export function TopBar({
   children,
@@ -11,11 +13,14 @@ export function TopBar({
 }) {
   return (
     <header className="sticky top-0 z-10 border-b border-border bg-card">
-      <div className="mx-auto flex h-12 max-w-5xl items-center justify-between gap-3 px-4">
-        <h1 className="min-w-0 truncate font-semibold">{title}</h1>
-        {children ? (
-          <div className="flex shrink-0 items-center gap-2">{children}</div>
-        ) : null}
+      <div className="mx-auto flex min-h-12 max-w-5xl items-center justify-between gap-3 px-4 py-1">
+        <h1 className="min-w-0 leading-tight font-semibold wrap-anywhere max-sm:text-sm">
+          {title}
+        </h1>
+        <div className="flex shrink-0 items-center sm:gap-2">
+          {children}
+          <SourceLink className="-me-2" />
+        </div>
       </div>
     </header>
   );

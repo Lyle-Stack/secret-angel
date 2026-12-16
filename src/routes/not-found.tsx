@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { Angel } from "../components/angel";
 import { AsciiBackground } from "../components/ascii/ascii-background";
 import { AsciiText } from "../components/ascii/ascii-text";
+import { SourceLink } from "../components/source-link";
 import { buttonVariants } from "../components/ui/button";
 
 /** For an address that is no page. */
@@ -17,6 +18,7 @@ export default function NotFound() {
         speed={0.4}
         variant="topography"
       />
+      <SourceLink className="absolute top-1.5 right-2 bg-background" />
       <Angel className="w-[min(100%,70dvh)]" />
       <h1 className="w-full max-w-60">
         <AsciiText
