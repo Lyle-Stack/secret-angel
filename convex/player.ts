@@ -86,6 +86,7 @@ export const home = playerQuery({
       event: {
         code: event.code,
         description: event.description,
+        id: event._id,
         name: event.name,
         status: event.status,
       },
@@ -103,6 +104,7 @@ export const home = playerQuery({
     event: v.object({
       code: v.string(),
       description: v.string(),
+      id: v.id("events"),
       name: v.string(),
       status: schema.tables.events.validator.fields.status,
     }),

@@ -51,6 +51,15 @@ export const adminMutation = customMutation(mutation, {
   },
 });
 
+/** Anyone of an event: its players, and the admins who may manage it. */
+export const viewerQuery = customQuery(query, {
+  args: { eventId: v.id("events"), token: v.string() },
+  input: async (ctx, { eventId, token }) => ({
+    args: {},
+    ctx: { event: await readViewedEvent(ctx, token, eventId) },
+  }),
+});
+
 /** Any admin, for what is about them and not about one event. */
 export const accountQuery = customQuery(query, {
   args: { token: v.string() },
@@ -102,6 +111,18 @@ async function readEventAdmin(
   return event && (await mayManage(ctx, admin, eventId))
     ? { admin, event }
     : fail("not-found");
+}
+
+async function readViewedEvent(
+  ctx: QueryCtx,
+  token: string,
+  eventId: Id<"events">
+): Promise<Doc<"events">> {
+  const session = await findSession(ctx, token);
+  const { event } = session?.playerId
+    ? await readPlayer(ctx, token)
+    : await readEventAdmin(ctx, token, eventId);
+  return event._id === eventId ? event : fail("not-found");
 }
 
 async function mayManage(

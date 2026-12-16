@@ -119,14 +119,18 @@ export interface GuessItem {
   target: PublicPerson;
 }
 
-export interface TruthItem {
+/** What an angel was asked to do for whom, and what came of it. */
+export interface Deed {
   angel: PublicPerson;
-  /** One per round, in order. `null`: no guess, or one that does not count. */
-  checks: (GuessCheck | null)[];
-  kind: "truth";
   log: Covered<{ photoUrl: string | null; text: string } | null>;
   mission: Covered<RevealMission | null>;
   ward: PublicPerson;
+}
+
+export interface TruthItem extends Deed {
+  /** One per round, in order. `null`: no guess, or one that does not count. */
+  checks: (GuessCheck | null)[];
+  kind: "truth";
 }
 
 export interface GuessCheck {
@@ -190,6 +194,15 @@ export function projectReveal(
   };
 }
 
+/** What 「揭曉下一筆」 would show. For the organizer alone. */
+export function nextItem(
+  game: RevealGame,
+  position: Position
+): GuessItem | TruthItem | null {
+  const next = movePosition(position, "next", stageSizes(game));
+  return next && (projectReveal(game, next).items[0] ?? null);
+}
+
 /**
  * A person as others see them from the reveal on. The one place that masks
  * who left, so every query shares it.
@@ -224,20 +237,34 @@ function guessItem(game: RevealGame, guessId: string): GuessItem {
     guesser: personOf(game.players, guess.guesserId),
     kind: "guess",
     points: must(game.rounds.get(guess.roundId), "round").pointsDecoy,
-    reason: cover(game, guess.guesserId, guess.isHidden, guess.reason),
+    reason: reasonOf(game, guess),
     target: personOf(game.players, guess.targetId),
   };
 }
 
+export function reasonOf(
+  game: RevealGame,
+  guess: RevealGuess
+): Covered<string> {
+  return cover(game, guess.guesserId, guess.isHidden, guess.reason);
+}
+
 function truthItem(game: RevealGame, wardId: string): TruthItem {
   const angelId = angelOfWard(game, wardId);
-  const log = game.logs.get(angelId);
   return {
-    angel: personOf(game.players, angelId),
+    ...deedFor(game, wardId),
     checks: game.guessOrder.map(({ roundId }) =>
       checkOf(game, roundId, wardId, angelId)
     ),
     kind: "truth",
+  };
+}
+
+export function deedFor(game: RevealGame, wardId: string): Deed {
+  const angelId = angelOfWard(game, wardId);
+  const log = game.logs.get(angelId);
+  return {
+    angel: personOf(game.players, angelId),
     log: cover(
       game,
       angelId,
