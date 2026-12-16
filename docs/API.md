@@ -11,6 +11,7 @@
 | `/e/:code/guess` | 10 猜測 | 組員 |
 | `/e/:code/me` | 11 個人設定 | 組員 |
 | `/e/:code/home` | 9 主頁，Reveal 之後唯讀 | 組員 |
+| `/?j=`、`/?e=`、`/?admin=1` | 短網址用，轉到 `/j/:code`、`/e/:code`、`/admin` | — |
 | `/j/:code` | 8 個人連結登入，成功後轉到 `/e/:code` | — |
 | `/admin` | 1 登入或 2 總覽 | 管理員 |
 | `/admin/:eventId/players` | 3 | 管理員 |

@@ -1,6 +1,13 @@
 import { lazy } from "react";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router";
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+} from "react-router";
 
+import { pageOfShortLink } from "../shared/links";
 import { Hud } from "./components/hud";
 import { CenteredCard } from "./components/layout";
 import { NewVersion } from "./components/new-version";
@@ -61,9 +68,12 @@ export function App() {
   );
 }
 
-/** Everyone arrives by a link, so there is nothing to do here. */
+/** Everyone arrives by a link. A short one ends here, and names the page. */
 function FrontDoor() {
-  return (
+  const page = pageOfShortLink(useLocation().search);
+  return page ? (
+    <Navigate replace to={page} />
+  ) : (
     <CenteredCard description="請使用主辦人給你的連結" title="神秘小天使" />
   );
 }

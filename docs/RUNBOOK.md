@@ -102,7 +102,32 @@ bun run deploy
 
 ## 用自己的短網址
 
-組員點 `https://go.example.com/j/…`，Cloudflare 把他們轉到 `https://<部署名稱>.convex.site/j/…`。後台複製出來的連結會自動用短網址開頭。網域要先在 Cloudflare 管理，免費方案就夠。
+後台複製出來的連結可以用短網址開頭，例如 `https://go.example.com/angel?j=…`。短網址服務把人轉到 `https://<部署名稱>.convex.site/?j=…`，首頁看到參數就打開對應的頁面。
+
+| 連結 | 打開的頁面 |
+| --- | --- |
+| `?j=<代碼>` | 個人連結 `/j/<代碼>` |
+| `?e=<代碼>` | 活動連結 `/e/<代碼>` |
+| `?admin=1` | 後台 `/admin` |
+
+任何短網址服務都可以用，條件是它會**保留 `?` 後面的參數**。路徑不用保留，所以一個短網址就夠所有人用。
+
+1. 建立一個短網址，目標填 `https://<部署名稱>.convex.site/`。沒有短網址服務的話，用下面的 Cloudflare 做法。
+2. 打開 `<短網址>?admin=1`，應該會到後台的登入頁。到了「請使用主辦人給你的連結」，就是參數沒有被保留。
+3. 在專案資料夾建立 `.env.production.local`（不會被 commit）：
+
+   ```
+   VITE_LINK_URL=https://go.example.com/angel
+   ```
+
+4. `bun run deploy`。這個設定是在建置時寫進網頁的，改了就要再部署一次。
+5. 登入後台複製一份文案，用手機打開裡面的連結試一次，再發給大家。
+
+打開之後，網址列顯示的是 `convex.site`。登入狀態也在那裡，所以之後才加短網址，或是更換短網址，已經登入的人都不受影響。測試區不會用到這個設定。
+
+### 用 Cloudflare 做短網址（免費）
+
+網域要先在 Cloudflare 管理。
 
 1. Cloudflare Dashboard → 選你的網域 → **Rules → Overview → Create rule → Redirect Rule**，選 **Wildcard pattern**：
 
@@ -112,23 +137,9 @@ bun run deploy
    | Target URL | `https://<部署名稱>.convex.site/${1}` |
    | Status code | `302` |
 
-   `${1}` 就是 `*` 的內容，**一定要有**，不然每個人都只會被轉到首頁。
+   `${1}` 就是 `*` 的內容，參數也包含在裡面，**一定要有**。
 2. 如果畫面提示要新增 DNS 紀錄就照做。沒有提示的話，到 **DNS → Records** 確認有 `go` 這一筆，而且是 **Proxied**（橘色的雲）。都沒有就新增一筆：類型 `A`，名稱 `go`，內容 `192.0.2.1`，Proxied。這個位址只是佔位，不會真的連過去。
-3. 在專案資料夾建立 `.env.production.local`（不會被 commit）：
-
-   ```
-   VITE_LINK_URL=https://go.example.com
-   ```
-
-4. `bun run deploy`。這個設定是在建置時寫進網頁的，改了就要再部署一次。
-5. 打開 `https://go.example.com/admin`，應該會轉到後台的登入頁。登入後複製一份文案，用手機打開裡面的連結試一次。
-
-要知道的事：
-
-- 打開之後，網址列顯示的是 `convex.site`。登入狀態也在那裡，所以之後才加短網址，或是更換短網址，已經登入的人都不受影響。
-- 短網址可以帶路徑，例如 `https://example.com/angel`，Request URL 就填 `https://example.com/angel/*`。
-- 用其他短網址服務也可以，條件是它會把後面的路徑一起帶過去。一個短網址只能對應一個固定網頁的服務不適用，因為每個人的連結都不一樣。
-- 測試區不會用到這個設定，複製出來的仍然是測試區自己的網址。
+3. `VITE_LINK_URL` 填 `https://go.example.com`，接著做上面的第 4、5 步。
 
 ### 想讓網址列也顯示自己的網域
 
