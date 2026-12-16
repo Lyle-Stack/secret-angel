@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import { CODE_ALPHABET, isCode, newCode, randomFrom } from "./ids";
 import {
+  chainsOf,
   completePairing,
   isPairingComplete,
+  movedInChain,
   pairingProblems,
   ringsOf,
   withoutPerson,
@@ -51,6 +53,47 @@ describe("pairing", () => {
       for (const [angel, ward] of fixed) {
         expect(pairing.get(angel)).toBe(ward);
       }
+    }
+  });
+
+  it("moves someone within a chain, and between rings", () => {
+    const ring = (...ids: string[]) =>
+      ids.map(
+        (id, index) => [id, ids[(index + 1) % ids.length] ?? id] as const
+      );
+    const one = new Map(ring("a", "b", "c", "d"));
+    expect(movedInChain(one, "a", "c", "after")).toEqual(
+      new Map(ring("b", "c", "a", "d"))
+    );
+    expect(movedInChain(one, "a", "c", "before")).toEqual(
+      new Map(ring("b", "a", "c", "d"))
+    );
+    expect(movedInChain(one, "a", "a", "after")).toEqual(one);
+    const two = new Map([...ring("a", "b", "c", "d"), ...ring("x", "y", "z")]);
+    expect(movedInChain(two, "a", "y", "after")).toEqual(
+      new Map([...ring("b", "c", "d"), ...ring("x", "y", "a", "z")])
+    );
+  });
+
+  it("builds a chain from nothing by moving", () => {
+    const none = new Map<string, string>();
+    const two = movedInChain(none, "b", "a", "after");
+    expect(chainsOf(["b", "a", "c"], two)).toEqual([["a", "b"], ["c"]]);
+    const three = movedInChain(two, "c", "a", "before");
+    expect(chainsOf(["a", "b", "c"], three)).toEqual([["c", "a", "b"]]);
+  });
+
+  it("stays legal, and closed, whoever is moved wherever", () => {
+    for (let run = 0; run < 3000; run++) {
+      const ids = people(4 + (run % 27));
+      const anyone = () =>
+        ids[Math.floor(Math.random() * ids.length)] as string;
+      const pairing = completePairing(ids) ?? new Map<string, string>();
+      const side = run % 2 === 0 ? "after" : "before";
+      const moved = movedInChain(pairing, anyone(), anyone(), side);
+      const { withoutAngel, withoutWard } = pairingProblems(ids, moved);
+      expect([withoutAngel, withoutWard]).toEqual([[], []]);
+      expect(chainsOf(ids, moved).flat().toSorted()).toEqual(ids.toSorted());
     }
   });
 

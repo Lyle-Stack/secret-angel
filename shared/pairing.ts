@@ -104,26 +104,78 @@ export function withoutPerson<T extends string>(
   return other ? next.set(other[0], ward).set(angel, other[1]) : null;
 }
 
+/**
+ * The pairing after `person` moved to right before or after `target`, as in a
+ * list where everyone guards the next one. The two they were between join up.
+ */
+export function movedInChain<T extends string>(
+  pairing: ReadonlyMap<T, T>,
+  person: T,
+  target: T,
+  side: "after" | "before"
+): Map<T, T> {
+  const next = new Map(pairing);
+  if (person === target) {
+    return next;
+  }
+  const angelOf = (id: T) => [...next].find(([, ward]) => ward === id)?.[0];
+
+  const former = angelOf(person);
+  const ward = next.get(person);
+  next.delete(person);
+  if (former !== undefined) {
+    next.delete(former);
+    if (ward !== undefined && ward !== former) {
+      next.set(former, ward);
+    }
+  }
+
+  const before = side === "after" ? target : angelOf(target);
+  const after = side === "after" ? next.get(target) : target;
+  if (before !== undefined) {
+    next.set(before, person);
+  }
+  if (after !== undefined) {
+    next.set(person, after);
+  }
+  return next;
+}
+
+/**
+ * Everyone, each followed by whom they guard: first the chains that are still
+ * open, then the rings.
+ */
+export function chainsOf<T extends string>(
+  playerIds: readonly T[],
+  pairing: ReadonlyMap<T, T>
+): T[][] {
+  const guarded = new Set(pairing.values());
+  const seen = new Set<T>();
+  const chains: T[][] = [];
+  for (const first of [
+    ...playerIds.filter((id) => !guarded.has(id)),
+    ...playerIds,
+  ]) {
+    const chain: T[] = [];
+    let at: T | undefined = first;
+    while (at !== undefined && !seen.has(at)) {
+      seen.add(at);
+      chain.push(at);
+      at = pairing.get(at);
+    }
+    if (chain.length > 0) {
+      chains.push(chain);
+    }
+  }
+  return chains;
+}
+
 /** The closed rings of a complete pairing, each starting at its first person. */
 export function ringsOf(
   playerIds: readonly string[],
   pairing: Pairing
 ): string[][] {
-  const seen = new Set<string>();
-  const rings: string[][] = [];
-  for (const first of playerIds) {
-    const ring: string[] = [];
-    let at: string | undefined = first;
-    while (at !== undefined && !seen.has(at)) {
-      seen.add(at);
-      ring.push(at);
-      at = pairing.get(at);
-    }
-    if (ring.length > 0) {
-      rings.push(ring);
-    }
-  }
-  return rings;
+  return chainsOf(playerIds, pairing);
 }
 
 /** A search this long has no answer worth waiting for; 30 people need about 30. */
