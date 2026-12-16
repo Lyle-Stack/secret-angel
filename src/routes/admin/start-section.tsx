@@ -48,7 +48,7 @@ export function StartSection() {
             </Button>
           }
         >
-          啟動後不能再加人或刪人，也不能重抽配對。請先確認名單齊全。
+          啟動後不能再加人，也不能重抽配對。請先確認名單齊全。
         </Confirm>
       }
       title="準備好了嗎？"

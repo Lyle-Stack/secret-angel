@@ -18,7 +18,7 @@ import type { Id } from "../../../convex/_generated/dataModel";
 import { TEXT_MAX } from "../../../shared/limits";
 import { Confirm } from "../../components/confirm";
 import { FormModal } from "../../components/form-modal";
-import { Loading, Nothing, Section } from "../../components/layout";
+import { Loading, Section } from "../../components/layout";
 import { RowMenu } from "../../components/row-menu";
 import { TextInput } from "../../components/text-input";
 import { copy } from "../../lib/copy";
@@ -34,7 +34,7 @@ interface NewPin {
   pin: string;
 }
 
-/** The event admins. For super admins only. */
+/** Who can open the admin pages. For super admins only. */
 export function AccountsPage() {
   const { data, token } = useOverview();
   const accounts = useQuery(api.admin.accounts.list, { token });
@@ -52,13 +52,33 @@ export function AccountsPage() {
   }
   const close = () => setAsked(null);
   const columns: DataGridColumn<Account>[] = [
-    { accessorKey: "name", header: "名稱", id: "name", isRowHeader: true },
     {
-      cell: ({ eventIds }) =>
-        data.events
-          .filter(({ id }) => eventIds.includes(id))
-          .map(({ name }) => name)
-          .join("、") || "（沒有）",
+      cell: ({ isMe, name }) => (isMe ? `${name}（你）` : name),
+      header: "登入名稱",
+      id: "name",
+      isRowHeader: true,
+    },
+    {
+      cell: ({ role }) => (
+        <Chip
+          color={role === "super" ? "accent" : "default"}
+          size="sm"
+          variant="soft"
+        >
+          {role === "super" ? "最高管理員" : "活動管理員"}
+        </Chip>
+      ),
+      header: "身分",
+      id: "role",
+    },
+    {
+      cell: ({ eventIds, role }) =>
+        role === "super"
+          ? "全部活動"
+          : data.events
+              .filter(({ id }) => eventIds.includes(id))
+              .map(({ name }) => name)
+              .join("、") || "（沒有）",
       header: "負責的活動",
       id: "events",
       minWidth: 160,
@@ -78,34 +98,36 @@ export function AccountsPage() {
     },
     {
       align: "end",
-      cell: (account) => (
-        <RowMenu
-          isDisabled={isBusy}
-          items={[
-            { id: "events", text: "指派活動" },
-            { id: "reset", text: "重設密碼" },
-            account.isDisabled
-              ? { id: "enable", text: "恢復使用" }
-              : { id: "disable", isDanger: true, text: "停用" },
-          ]}
-          label={`${account.name} 的操作`}
-          onAction={(what) => {
-            if (what === "enable") {
-              void run(
-                () =>
-                  setDisabled({
-                    adminId: account.id,
-                    isDisabled: false,
-                    token,
-                  }),
-                `${account.name} 可以登入了`
-              );
-            } else {
-              setAsked({ account, what });
-            }
-          }}
-        />
-      ),
+      // Nobody can change a super admin from here, so as not to lock them out.
+      cell: (account) =>
+        account.role === "super" ? null : (
+          <RowMenu
+            isDisabled={isBusy}
+            items={[
+              { id: "events", text: "指派活動" },
+              { id: "reset", text: "重設密碼" },
+              account.isDisabled
+                ? { id: "enable", text: "恢復使用" }
+                : { id: "disable", isDanger: true, text: "停用" },
+            ]}
+            label={`${account.name} 的操作`}
+            onAction={(what) => {
+              if (what === "enable") {
+                void run(
+                  () =>
+                    setDisabled({
+                      adminId: account.id,
+                      isDisabled: false,
+                      token,
+                    }),
+                  `${account.name} 可以登入了`
+                );
+              } else {
+                setAsked({ account, what });
+              }
+            }}
+          />
+        ),
       header: "操作",
       id: "actions",
     },
@@ -115,25 +137,20 @@ export function AccountsPage() {
     <Section
       actions={
         <Button onPress={() => setIsCreating(true)} size="sm">
-          新增管理員
+          新增活動管理員
         </Button>
       }
-      title="活動管理員"
+      title={`管理員 ${accounts.length} 位`}
     >
       <p className="text-sm text-muted">
-        只能管理被指派的活動，不能建立或刪除活動。
+        最高管理員管理全部活動和管理員。活動管理員只能進入被指派的活動，不能建立或刪除活動。
       </p>
       <DataGrid
-        aria-label="活動管理員"
+        aria-label="管理員"
         columns={columns}
         contentClassName="min-w-140"
         data={accounts}
         getRowId={({ id }) => id}
-        renderEmptyState={() => (
-          <Nothing title="還沒有活動管理員">
-            一個人管理的話，不需要新增。
-          </Nothing>
-        )}
       />
       {isCreating ? (
         <CreateForm

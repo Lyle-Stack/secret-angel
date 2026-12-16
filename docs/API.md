@@ -108,7 +108,7 @@
 | `reveal.finish()` | Reveal 的結算總覽 |
 | `content.list()` query：全部猜測理由和冒險紀錄，要按顯示答案才訂閱 | 全部 |
 | `content.setHidden({ isHidden, target })`：`target` 是 `{ guessId }` 或 `{ logId }`，所有畫面立即生效 | 全部 |
-| `accounts.list()` query、`accounts.create({ name, eventIds })`、`accounts.resetPin({ adminId })`、`accounts.setDisabled({ adminId, isDisabled })`、`accounts.setEvents({ adminId, eventIds })`（Super）。新增和重設會回傳新密碼，之後不能再讀取 | — |
+| `accounts.list()` query、`accounts.create({ name, eventIds })`、`accounts.resetPin({ adminId })`、`accounts.setDisabled({ adminId, isDisabled })`、`accounts.setEvents({ adminId, eventIds })`、`accounts.setOfEvent({ eventId, adminIds })`（Super）。`list` 也列出 Super Admin，但其他函式都不能更改。新增和重設會回傳新密碼，之後不能再讀取 | — |
 
 `events.get` 給已離開的組員帶上相關猜測筆數（猜過和被猜的合計），給關閉「納入計分」前的提醒使用。**只有已離開的人才有**，否則主辦人能從數字看出誰被猜了幾次。
 

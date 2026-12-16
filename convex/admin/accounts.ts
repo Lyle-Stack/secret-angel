@@ -8,10 +8,11 @@ import { adminByKey, isOnAnyRoster, sealPin } from "../lib/admins";
 import { fail } from "../lib/fail";
 import { newPin } from "../lib/pins";
 import { endSessions } from "../lib/sessions";
+import schema from "../schema";
 
 /**
- * The event admins, as a super admin manages them. Super admins are made from
- * the command line only, and nothing here can change one.
+ * The admins, as a super admin sees them. Super admins are listed too, but they
+ * are made from the command line only, and nothing here can change one.
  */
 
 export const list = superQuery({
@@ -19,22 +20,28 @@ export const list = superQuery({
   handler: async (ctx) => {
     const admins = await ctx.db.query("admins").collect();
     return await Promise.all(
+      // Super admins first.
       admins
-        .filter(({ role }) => role === "event")
+        .toSorted((a, b) => b.role.localeCompare(a.role))
         .map(async (admin) => ({
           eventIds: (await linksOf(ctx, admin._id)).map((l) => l.eventId),
           id: admin._id,
           isDisabled: admin.disabledAt !== undefined,
+          isMe: admin._id === ctx.admin._id,
           name: admin.name,
+          role: admin.role,
         }))
     );
   },
   returns: v.array(
     v.object({
+      /** Empty for a super admin, who manages every event. */
       eventIds: v.array(v.id("events")),
       id: v.id("admins"),
       isDisabled: v.boolean(),
+      isMe: v.boolean(),
       name: v.string(),
+      role: schema.tables.admins.validator.fields.role,
     })
   ),
 });
@@ -98,6 +105,29 @@ export const setEvents = superMutation({
       await ctx.db.delete("eventAdmins", _id);
     }
     await assign(ctx, adminId, eventIds);
+    return null;
+  },
+  returns: v.null(),
+});
+
+/** The same from the event's side: who manages it, as a whole list. */
+export const setOfEvent = superMutation({
+  args: { adminIds: v.array(v.id("admins")), eventId: v.id("events") },
+  handler: async (ctx, { adminIds, eventId }) => {
+    if (!(await ctx.db.get("events", eventId))) {
+      fail("not-found");
+    }
+    const links = await ctx.db
+      .query("eventAdmins")
+      .withIndex("by_event", (q) => q.eq("eventId", eventId))
+      .collect();
+    for (const { _id } of links) {
+      await ctx.db.delete("eventAdmins", _id);
+    }
+    for (const adminId of new Set(adminIds)) {
+      await requireEventAdmin(ctx, adminId);
+      await ctx.db.insert("eventAdmins", { adminId, eventId });
+    }
     return null;
   },
   returns: v.null(),

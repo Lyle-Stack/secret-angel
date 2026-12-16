@@ -310,9 +310,10 @@ describe("event admins", () => {
     if (!first.ok) {
       throw new Error("login failed");
     }
-    const [helper] = await t.query(api.admin.accounts.list, {
+    const admins = await t.query(api.admin.accounts.list, {
       token: key.token,
     });
+    const helper = admins.find(({ role }) => role === "event");
     return {
       adminId: must(helper).id,
       key,
@@ -339,6 +340,25 @@ describe("event admins", () => {
     await expect(read(t, theirs)).rejects.toThrow("not-found");
   });
 
+  it("are listed after the super admins, and given from the event too", async () => {
+    const { adminId, key, t, theirs } = await withHelper();
+    const { eventId, token } = key;
+    const list = await t.query(api.admin.accounts.list, { token });
+    expect(list).toMatchObject([
+      { eventIds: [], isMe: true, name: ADMIN.name, role: "super" },
+      { eventIds: [eventId], isMe: false, name: "小幫手", role: "event" },
+    ]);
+    const assign = (adminIds: Id<"admins">[]) =>
+      t.mutation(api.admin.accounts.setOfEvent, { adminIds, eventId, token });
+    await assign([]);
+    await expect(read(t, theirs)).rejects.toThrow("not-found");
+    await assign([adminId, adminId]);
+    expect((await read(t, theirs)).event.name).toBe("聖誕");
+    // A super admin has every event already, and the refusal changes nothing.
+    await expect(assign([must(list[0]).id])).rejects.toThrow("not-found");
+    expect((await read(t, theirs)).event.name).toBe("聖誕");
+  });
+
   it("cannot do what is a super admin's", async () => {
     const { adminId, t, theirs } = await withHelper();
     const { eventId, token } = theirs;
@@ -361,6 +381,12 @@ describe("event admins", () => {
         t.mutation(api.admin.accounts.setEvents, {
           adminId,
           eventIds: [eventId],
+          token,
+        }),
+      () =>
+        t.mutation(api.admin.accounts.setOfEvent, {
+          adminIds: [adminId],
+          eventId,
           token,
         }),
       () =>

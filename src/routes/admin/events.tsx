@@ -12,6 +12,7 @@ import { Nothing, Section } from "../../components/layout";
 import { RowMenu } from "../../components/row-menu";
 import { TextInput } from "../../components/text-input";
 import { useRun } from "../../lib/use-run";
+import { EventAdmins } from "./event-admins";
 import { EventForm } from "./event-form";
 import { EventStatus } from "./event-status";
 import { useOverview } from "./overview";
@@ -25,9 +26,12 @@ export function EventsPage() {
   const create = useMutation(api.admin.events.create);
   const navigate = useNavigate();
   const [isCreating, setIsCreating] = useState(false);
-  const [removedId, setRemovedId] = useState<Id<"events"> | null>(null);
+  const [asked, setAsked] = useState<{
+    id: Id<"events">;
+    what: "admins" | "remove";
+  } | null>(null);
   const isSuper = data.admin.role === "super";
-  const removed = data.events.find(({ id }) => id === removedId);
+  const chosen = data.events.find(({ id }) => id === asked?.id);
 
   return (
     <Section
@@ -53,7 +57,7 @@ export function EventsPage() {
             textValue={event.name}
           >
             <ListView.ItemContent>
-              <div className="min-w-0">
+              <div className="flex min-w-0 flex-col">
                 <ListView.Title>{event.name}</ListView.Title>
                 <ListView.Description>{detailsOf(event)}</ListView.Description>
               </div>
@@ -62,9 +66,12 @@ export function EventsPage() {
               <EventStatus event={event} />
               {isSuper ? (
                 <RowMenu
-                  items={[{ id: "remove", isDanger: true, text: "刪除活動" }]}
+                  items={[
+                    { id: "admins", text: "指派管理員" },
+                    { id: "remove", isDanger: true, text: "刪除活動" },
+                  ]}
                   label={`「${event.name}」的操作`}
-                  onAction={() => setRemovedId(event.id)}
+                  onAction={(what) => setAsked({ id: event.id, what })}
                 />
               ) : null}
             </ListView.ItemAction>
@@ -82,16 +89,20 @@ export function EventsPage() {
           title="建立活動"
         />
       ) : null}
-      {removed ? (
-        <RemoveForm event={removed} onClose={() => setRemovedId(null)} />
+      {chosen && asked?.what === "remove" ? (
+        <RemoveForm event={chosen} onClose={() => setAsked(null)} />
+      ) : null}
+      {chosen && asked?.what === "admins" ? (
+        <EventAdmins event={chosen} onClose={() => setAsked(null)} />
       ) : null}
     </Section>
   );
 }
 
 function detailsOf({ admins, players, rounds }: Event): string {
-  const size = `${players} / ${MAX_PLAYERS} 人，${rounds} 輪`;
-  return admins.length > 0 ? `${size}，負責人：${admins.join("、")}` : size;
+  return `${players} / ${MAX_PLAYERS} 人，${rounds} 輪，活動管理員：${
+    admins.join("、") || "沒有指派"
+  }`;
 }
 
 /** The name is typed in full, so that it is never the wrong one of two. */
