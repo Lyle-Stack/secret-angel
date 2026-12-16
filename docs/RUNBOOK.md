@@ -2,17 +2,24 @@
 
 ## 第一次設定
 
+需要 Bun 和 Node.js 24。以下指令在 macOS、Linux 和 Windows 都一樣。
+
 ```bash
 bun install
-bunx convex login                       # 只需要一次
-bunx convex dev                         # 建立開發環境，並把網址寫進 .env.local
-bunx convex env set PIN_KEY <32 bytes 的 base64>
-bunx convex env set PIN_PEPPER <32 bytes 的 base64>
-bunx convex run bootstrap:createSuperAdmin '{"name":"…","pin":"0000"}'
+bunx convex dev          # 選「新專案」。第一次會因為還沒有金鑰而停下來，這是正常的
+bun run setup:keys       # 產生兩把金鑰，直接存進 Convex，不會顯示，也不會寫進檔案
+bunx convex dev          # 再執行一次，讓它一直開著
 ```
 
-第一次執行 `bunx convex dev` 會因為還沒有兩把金鑰而停下來，這是刻意的。設定完再執行一次。
-不想登入 Convex 也可以先試：指令前加 `CONVEX_AGENT_MODE=anonymous`，後端就只在自己的電腦上執行。
+另外開一個終端機：
+
+```bash
+bun run setup:admin      # 輸入名稱和 4 碼密碼，建立第一位最高管理員
+bun run dev              # 打開畫面上的網址，後台在 /admin
+```
+
+`bunx convex dev` 會把網址寫進 `.env.local`。這個檔案不會被 commit。
+不想註冊 Convex 也可以先試：先設定環境變數 `CONVEX_AGENT_MODE=anonymous` 再執行，後端就只在自己的電腦上。
 
 ### 用本機還是雲端
 
@@ -54,22 +61,91 @@ bun run deploy:test
 
 ### 金鑰和管理員
 
-產生金鑰：`openssl rand -base64 32`，兩把用不同的值。
-正式環境用 `--prod` 再做一次，**不要和開發環境共用金鑰**。把正式環境的 `PIN_KEY` 存進密碼管理工具，遺失就要重設全部組員密碼。
+| 金鑰 | 用途 | 遺失或換掉的話 |
+| --- | --- | --- |
+| `PIN_KEY` | 加密組員的密碼，主辦人才能再查看 | 看不到原本的密碼，組員也無法登入，只能全部重設 |
+| `PIN_PEPPER` | 保護管理員的密碼 | 所有管理員都無法登入，只能重設 |
 
-管理員名稱不要用本名或暱稱，原因見 [SECURITY.md](SECURITY.md)。在命令列輸入的密碼會留在終端機紀錄裡。正式的管理員密碼建議從 Convex Dashboard 執行同一個函式。
+- `bun run setup:keys` 發現已經有金鑰時會停下來，不會覆蓋。**不要加 `--force`。**
+- 本機、測試區和正式環境各用不同的金鑰，各自建立管理員。
+- 兩個指令後面都可以加 Convex 的選項，例如 `--prod`，或 `--env-file .env.test-area`。
+- 管理員名稱不要用本名或暱稱，原因見 [SECURITY.md](SECURITY.md)。
+- 最高管理員忘記密碼：到 Convex Dashboard 的 Functions，執行 `bootstrap:resetAdminPin`。
 
-## 部署
+## 部署到正式環境
 
-```bash
-bun run test && bun run typecheck
-bunx convex env list --prod --names-only   # 先確認 PIN_KEY 和 PIN_PEPPER 都在
-bun run deploy                             # 建置網頁、部署後端、上傳網頁，目標是正式環境
+### 第一次
+
+有自己的網域時，先建立 `.env.production.local`（不會被 commit），讓分享連結時的預覽圖用對網址。沒有的話跳過。
+
+```
+SITE_URL=https://angel.example.com
 ```
 
-在自己的電腦執行，不經過 GitHub，所以 GitHub 上不需要放任何密鑰。
+然後依序執行：
 
-部署前先確認目標環境。這個指令會直接更新正在使用的活動。
+```bash
+bun run check && bun run typecheck && bun run test
+bun run setup:keys --prod      # 1. 先設定正式環境的金鑰，否則部署會失敗
+bun run deploy                 # 2. 建置網頁、部署後端、上傳網頁。最後一行是正式網址
+bun run setup:admin --prod     # 3. 建立正式環境的最高管理員
+```
+
+4. 備份金鑰：Convex Dashboard → 選 Production → Settings → Environment Variables，把 `PIN_KEY` 和 `PIN_PEPPER` 存進密碼管理工具。
+5. 確認正式環境**沒有** `ALLOW_DEV_SEED`：`bunx convex env list --prod --names-only`。
+6. 打開 `https://<部署名稱>.convex.site/admin` 登入，建立一場小活動走一遍，再刪除。
+
+### 之後更新
+
+```bash
+bun run deploy
+```
+
+它會直接更新正在使用的網站，資料不受影響。活動進行中盡量不要更新，揭曉當天絕對不要。
+部署是從自己的電腦執行，不經過 GitHub，所以 GitHub 上不需要放任何密鑰。
+
+## 換成自己的網域
+
+**請在把連結發給組員之前換好。** 登入狀態跟著網址走，換網址後每個人都要重新登入。後台複製出來的連結用的是當下打開的網址，所以換好後要從新網址進後台，再複製文案。舊的 `convex.site` 網址仍然可以用。
+
+只把 CNAME 指到 `convex.site` 是行不通的，Convex 不認得你的網域。有兩種做法：
+
+### 做法一：Cloudflare Worker（免費）
+
+網域要先在 Cloudflare 管理。Worker 只把網頁轉送過去，遊戲的即時資料仍然由瀏覽器直接連到 Convex。
+
+1. Cloudflare Dashboard → **Workers & Pages** → 建立一個 Worker（選最簡單的 Hello World 範本）→ 部署。
+2. 按 **Edit code**，整份換成下面這段，第一行改成你的正式網址，再部署一次：
+
+   ```js
+   const SITE = "https://<部署名稱>.convex.site";
+
+   export default {
+     fetch(request) {
+       const { pathname, search } = new URL(request.url);
+       return fetch(new Request(SITE + pathname + search, request));
+     },
+   };
+   ```
+
+3. 這個 Worker 的 **Settings → Domains & Routes → Add → Custom Domain**，輸入你的網域，例如 `angel.example.com`。DNS 紀錄和 HTTPS 憑證會自動建立。如果這個名稱已經有 DNS 紀錄，要先刪掉舊的。
+4. 確認 `.env.production.local` 的 `SITE_URL` 是這個網域，再執行一次 `bun run deploy`。
+5. 打開 `https://angel.example.com/admin`，登入後複製一份文案，確認裡面是新的網址。
+
+Cloudflare 免費方案每天有 10 萬次請求，打開一次網頁大約用 10 到 20 次。
+
+### 做法二：Convex 內建的自訂網域（要 Convex Pro）
+
+1. Convex Dashboard → Production → **Settings → Custom Domains**，輸入網域，類型選 **HTTP Actions**（網頁是由它提供的）。
+2. 到 Cloudflare 的 **DNS → Records**，照畫面新增兩筆：`CNAME` 指到 `convex.domains`，以及驗證用的 `TXT`。`CNAME` 先設成 **DNS only**（灰色的雲）。
+3. 等狀態變成 Verified。第一次打開可能要等一分鐘。
+4. 同上面的第 4、5 步。
+
+### 檢查分享預覽
+
+把網址貼到 LINE 或 Facebook，應該看到「神秘小天使」和天使的圖。預覽會被快取，改過圖片後要用 [Facebook 分享偵錯工具](https://developers.facebook.com/tools/debug/)或 [LINE 的 Page Poker](https://poker.line.naver.jp/) 重新抓取。
+
+所有頁面共用同一組標題和圖片，設定在 `index.html`，圖片是 `public/og.png`（1200×630，主角放在中間的正方形裡，裁成 1:1 或 4:3 也看得到）。
 
 ## 活動前
 

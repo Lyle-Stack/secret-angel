@@ -926,39 +926,62 @@
 
 ## 自己架設
 
-需要 [Bun](https://bun.sh)、Node.js 24，以及一個免費的 [Convex](https://convex.dev) 帳號。網頁和後端都放在 Convex，不需要其他主機。
+網頁和後端都放在 [Convex](https://www.convex.dev)，不需要其他主機，一般規模的活動用免費方案就夠。
+
+### 1. 在自己的電腦執行
+
+先安裝 [Bun](https://bun.sh) 和 [Node.js 24](https://nodejs.org)，然後：
 
 ```bash
+git clone https://github.com/Lyle-Stack/secret-angel.git
+cd secret-angel
 bun install
-bunx convex login
-bunx convex dev        # 第一次會停下來，因為還沒有兩把金鑰
+bunx convex dev          # 登入並建立新專案。第一次會因為沒有金鑰而停下來，這是正常的
+bun run setup:keys       # 產生金鑰，直接存進你的 Convex
+bunx convex dev          # 再執行一次，讓它一直開著
 ```
 
-設定兩把不同的金鑰，並建立第一位最高管理員：
+開另一個終端機：
 
 ```bash
-bunx convex env set PIN_KEY "$(openssl rand -base64 32)"
-bunx convex env set PIN_PEPPER "$(openssl rand -base64 32)"
-bunx convex dev --once
-bunx convex run bootstrap:createSuperAdmin '{"name":"登入名稱","pin":"4 碼數字"}'
+bun run setup:admin      # 建立第一位最高管理員
+bun run dev              # 打開畫面上的網址，後台在 /admin
 ```
 
-開兩個終端機，分別執行後端和網頁：
+### 2. 部署到網路上
 
 ```bash
-bun run dev:convex
-bun run dev            # 後台在 /admin
+bun run setup:keys --prod      # 只有第一次需要
+bun run deploy                 # 最後一行就是你的網址
+bun run setup:admin --prod     # 只有第一次需要
 ```
 
-檢查和測試：
+之後更新只要 `bun run deploy`。部署前要注意：
+
+- **備份金鑰**：到 Convex Dashboard 把正式環境的 `PIN_KEY` 和 `PIN_PEPPER` 存進密碼管理工具。遺失的話，所有密碼都要重設。
+- **不要 commit 任何 `.env` 檔案**。`.gitignore` 已經擋住，只有 `.env.example` 例外。
+- **正式環境不要設定 `ALLOW_DEV_SEED`**，那是用來產生測試資料的。
+- **換成自己的網域**：用 Cloudflare 可以免費做到，請在發連結給組員之前換好。步驟見 [RUNBOOK](docs/RUNBOOK.md#換成自己的網域)。
+- 活動進行中盡量不要更新，揭曉當天絕對不要。
+
+### 3. 修改程式
 
 ```bash
-bun run check          # 格式和程式碼檢查
+bun run check          # 格式和程式碼檢查，`bun run fix` 自動修正
 bun run typecheck
 bun run test
 ```
 
-正式部署、測試區、備份金鑰和活動當天的檢查清單，見 [RUNBOOK](docs/RUNBOOK.md)。金鑰只放在 Convex，**不要 commit 到 Git**。
+| 想改什麼 | 在哪裡 |
+| --- | --- |
+| 人數、輪數、字數上限，預設分數 | `shared/limits.ts` |
+| 顏色 | `src/styles.css` 最上面 |
+| 網站名稱、分享預覽的圖片 | `index.html`、`public/og.png` |
+| 計分、配對、揭曉的規則 | `shared/`，都有測試 |
+| 畫面 | `src/routes/`：`admin` 後台、`player` 組員、`show` 揭曉和結算 |
+| 後端 | `convex/` |
+
+測試區、產生測試資料和活動當天的檢查清單，見 [RUNBOOK](docs/RUNBOOK.md)。
 
 使用的技術：Vite、React、TypeScript、Tailwind CSS、shadcn/ui（Base UI）、Convex。
 
@@ -993,7 +1016,7 @@ bun run test
 | [asciicn](https://github.com/antoniosumak/ascii-cn)（Antonio Šumak） | 整體的 ASCII 風格：外框、背景、動態文字、進度條、圖片先以字元出現的效果，以及隨機頭像的圖案 |
 | [shadcn/ui](https://ui.shadcn.com) | 按鈕、輸入欄、表格、對話框等基本元件的起點 |
 | [Base UI](https://base-ui.com) | 這些元件底下的操作行為和無障礙支援 |
-| [Convex](https://www.convex.dev) | 資料庫、後端、即時同步和網頁託管 |
+| [Convex](https://www.convex.dev) | 資料庫、後端、即時同步和網頁託管，這個專案用的是它的免費方案 |
 | [React](https://react.dev)、[React Router](https://reactrouter.com)、[Vite](https://vite.dev)、[Tailwind CSS](https://tailwindcss.com) | 網頁 |
 | [dnd kit](https://dndkit.com) | 拖拉調整配對 |
 | [Sonner](https://sonner.emilkowal.ski)、[input-otp](https://input-otp.rodz.dev) | 提示訊息、4 碼密碼輸入 |

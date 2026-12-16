@@ -72,6 +72,7 @@
 
 - 使用者文字一律當純文字顯示，不用 `dangerouslySetInnerHTML`。
 - 網頁加上 `<meta name="robots" content="noindex">` 和 `<meta name="referrer" content="no-referrer">`。後者避免個人連結代碼隨外部連結送出。
+- 分享預覽只有網站名稱和一張固定的圖，每一頁都相同，不會透露是哪場活動或誰的連結。
 - 錯誤回報和 console 不印出密碼、token 或個人連結。
 
 ## 資料生命週期

@@ -81,7 +81,7 @@ convex/
   admin/     events  players  missions  pairing  rounds  reveal  content  accounts
   bootstrap.ts  dev.ts
   lib/       密碼、登入狀態、圖片、限流等共用程式
-scripts/test-area.ts                            ← 部署到測試區
+scripts/    test-area 部署到測試區，keys 和 admin 是第一次設定
 shared/                                         ← 前後端共用的純函式
   scoring  reveal  results  pairing  dealing  guessing  roster  rounds  start  text  time  ids  limits  errors
 src/
