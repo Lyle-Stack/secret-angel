@@ -43,6 +43,11 @@ export const save = adminMutation({
  * and the pictures are checked here like any that a person sent, and a picture
  * becomes a file of the event's own. Ten pictures at most: Convex lets one
  * mutation store no more files, so the browser sends more in several calls.
+ *
+ * A card whose title the event already has is left out, and costs nothing: a
+ * task of the library is told by its title, so sending the same ones again,
+ * from another tab or by another administrator, adds none of them twice.
+ * Answers how many were added.
  */
 export const addMany = adminMutation({
   args: {
@@ -59,27 +64,34 @@ export const addMany = adminMutation({
     if (cards.length === 0 || cards.length > MAX_MISSIONS) {
       fail("limit-reached");
     }
-    const texts = cards.map(parseCard);
     const missions = await listMissions(ctx, ctx.event._id);
-    if (missions.length + texts.length > MAX_MISSIONS) {
+    const taken = new Set(missions.map(({ title }) => title));
+    const fresh = [];
+    for (const card of cards) {
+      const text = parseCard(card);
+      if (!taken.has(text.title)) {
+        taken.add(text.title);
+        fresh.push({ ...text, image: card.image });
+      }
+    }
+    if (missions.length + fresh.length > MAX_MISSIONS) {
       fail("limit-reached");
     }
-    const pictures = cards.filter(({ image }) => image !== undefined).length;
+    const pictures = fresh.filter(({ image }) => image !== undefined).length;
     if (pictures > ADD_MAX_PICTURES) {
       fail("limit-reached");
     }
     if (pictures > 0) {
       await limitRate(ctx, "pictures", ctx.admin.id, pictures);
     }
-    for (const [at, text] of texts.entries()) {
-      const image = cards[at]?.image;
+    for (const { image, ...text } of fresh) {
       await ctx.db.insert("missions", {
         ...text,
         eventId: ctx.event._id,
         imageId: image && (await replaceImage(ctx, undefined, image)),
       });
     }
-    return texts.length;
+    return fresh.length;
   },
   returns: v.number(),
 });

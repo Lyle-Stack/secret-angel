@@ -16,6 +16,11 @@ import { Form } from "./ui/field";
  * A form over the page, mounted while it is open. It closes only once saving
  * worked, so a refusal never loses what was typed, and neither does a press
  * beside it.
+ *
+ * `isKeptWhileBusy` is for a form that saves in several calls: it cannot be
+ * left until the last one ended, so what it tells is the whole outcome. Any
+ * other form can be left while it saves, which matters when the connection is
+ * gone and saving does not end.
  */
 export function FormModal({
   action = "儲存",
@@ -24,6 +29,7 @@ export function FormModal({
   isBusy,
   isDanger = false,
   isDisabled = false,
+  isKeptWhileBusy = false,
   onClose,
   onSave,
   title,
@@ -36,11 +42,13 @@ export function FormModal({
   isDanger?: boolean;
   /** Nothing to save yet. */
   isDisabled?: boolean;
+  isKeptWhileBusy?: boolean;
   onClose: () => void;
   onSave: () => Promise<boolean>;
   title: string;
 }) {
   const id = useId();
+  const isKept = isKeptWhileBusy && isBusy;
 
   async function submit() {
     if (!isBusy && !isDisabled && (await onSave())) {
@@ -52,9 +60,7 @@ export function FormModal({
     <Dialog
       disablePointerDismissal
       onOpenChange={(isOpen) => {
-        // What it is saving goes on without it, so it stays to tell the end:
-        // closed and opened again, the same could be sent twice.
-        if (!isOpen && !isBusy) {
+        if (!isOpen && !isKept) {
           onClose();
         }
       }}
@@ -76,7 +82,7 @@ export function FormModal({
           </Form>
         </DialogBody>
         <DialogFooter>
-          <DialogClose disabled={isBusy} render={<Button variant="ghost" />}>
+          <DialogClose disabled={isKept} render={<Button variant="ghost" />}>
             取消
           </DialogClose>
           <Button

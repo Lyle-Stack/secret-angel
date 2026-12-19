@@ -340,10 +340,10 @@ describe("cards", () => {
 });
 
 describe("cards added together", () => {
-  const cards = (count: number) =>
+  const cards = (count: number, from = 0) =>
     Array.from({ length: count }, (_, at) => ({
       body: " 說明 ",
-      title: `任務 ${at + 1}`,
+      title: `任務 ${from + at + 1}`,
     }));
 
   it("come in the order given, with their text cleaned", async () => {
@@ -378,9 +378,41 @@ describe("cards added together", () => {
     expect((await read(t, key)).missions).toHaveLength(0);
 
     await addCards(cards(MAX_MISSIONS - 1));
-    await expect(addCards(cards(2))).rejects.toThrow("limit-reached");
+    await expect(addCards(cards(2, MAX_MISSIONS))).rejects.toThrow(
+      "limit-reached"
+    );
     expect((await read(t, key)).missions).toHaveLength(MAX_MISSIONS - 1);
-    await expect(addCards(cards(1))).resolves.toBe(1);
+    await expect(addCards(cards(1, MAX_MISSIONS))).resolves.toBe(1);
+  });
+
+  it("leave out what the event already has, at no cost", async () => {
+    const { key, t } = await newEvent();
+    const addCards = (
+      list: { body: string; image?: ArrayBuffer; title: string }[]
+    ) => t.mutation(api.admin.missions.addMany, { ...key, cards: list });
+    const first = { body: "", image: jpeg(), title: "有圖" };
+    const second = { body: "", image: jpeg(), title: "也有圖" };
+
+    await expect(addCards([first])).resolves.toBe(1);
+    // The same again, as from another tab: nothing, and not a refusal.
+    await expect(addCards([first])).resolves.toBe(0);
+    // With spaces around it, it is still the same title.
+    await expect(addCards([{ ...first, title: " 有圖 " }])).resolves.toBe(0);
+    await expect(addCards([first, second, second])).resolves.toBe(1);
+    const { missions } = await read(t, key);
+    expect(missions.map(({ title }) => title)).toEqual(["有圖", "也有圖"]);
+    expect(await filesOf(t)).toBe(2);
+
+    // What is left out counts neither towards the ten pictures nor the room.
+    const many = Array.from({ length: ADD_MAX_PICTURES }, (_, at) => ({
+      body: "",
+      image: jpeg(),
+      title: `更多 ${at}`,
+    }));
+    await expect(addCards([first, second, ...many])).resolves.toBe(
+      ADD_MAX_PICTURES
+    );
+    expect(await filesOf(t)).toBe(ADD_MAX_PICTURES + 2);
   });
 
   it("bring their pictures, each a file of the event's own", async () => {
@@ -474,9 +506,14 @@ describe("cards added together", () => {
       await t.mutation(api.admin.missions.remove, { ...key, missionId: id });
     }
     await expect(addPictures(2, MAX_MISSIONS)).rejects.toThrow("too-fast");
+    // Neither are the ones that are here already, however many are sent.
+    await expect(addPictures(ADD_MAX_PICTURES, 2)).resolves.toBe(0);
     // Cards without a picture are not counted.
     await expect(
-      t.mutation(api.admin.missions.addMany, { ...key, cards: cards(2) })
+      t.mutation(api.admin.missions.addMany, {
+        ...key,
+        cards: cards(2, MAX_MISSIONS),
+      })
     ).resolves.toBe(2);
   });
 

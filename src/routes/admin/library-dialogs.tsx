@@ -23,7 +23,7 @@ import { TaskPicture, useTaskFilter } from "../../components/task-filter";
 import { TextInput } from "../../components/text-input";
 import { Button } from "../../components/ui/button";
 import { HINT, LABEL } from "../../components/ui/field";
-import { ToldError } from "../../lib/errors";
+import { messageOf, ToldError } from "../../lib/errors";
 import { download, readPicture, useLibrary } from "../../lib/library";
 import { useRun } from "../../lib/use-run";
 import { useAdminPage } from "./shell";
@@ -31,8 +31,10 @@ import { useAdminPage } from "./shell";
 /**
  * Copies tasks of the library into the event, each with its picture. All the
  * pictures are read before anything is sent, so one that cannot be read adds
- * nothing. More than ten pictures go in several calls: should a later call
- * fail, the cards of the earlier ones are in, and show here as taken.
+ * nothing. More than ten pictures go in several calls, and the form stays
+ * until the last one ended. Should a later call fail, the cards of the earlier
+ * ones are in: the toast says how many, they show here as taken, and pressing
+ * again sends only the rest.
  */
 export function PickTasks({ onClose }: { onClose: () => void }) {
   const { data, key } = useAdminPage();
@@ -71,6 +73,7 @@ export function PickTasks({ onClose }: { onClose: () => void }) {
       action={hasNothing ? "知道了" : `加入 ${chosen.length} 張`}
       isBusy={isBusy}
       isDisabled={!hasNothing && (chosen.length === 0 || chosen.length > room)}
+      isKeptWhileBusy
       onClose={onClose}
       onSave={() =>
         hasNothing
@@ -98,10 +101,26 @@ export function PickTasks({ onClose }: { onClose: () => void }) {
                   of: ({ image }) => image?.byteLength ?? 0,
                 },
               ]);
+              let added = 0;
               for (const part of parts) {
-                await addMany({ ...key, cards: part });
+                try {
+                  added += await addMany({ ...key, cards: part });
+                } catch (error) {
+                  throw added === 0
+                    ? error
+                    : new ToldError(
+                        `已加入 ${added} 張，其餘沒有加入：${messageOf(error)}。再按一次可以加入剩下的`
+                      );
+                }
               }
-            }, `已加入 ${chosen.length} 張任務卡`)
+              // The server leaves out what the event got in the meantime.
+              const left = cards.length - added;
+              toast.success(
+                left === 0
+                  ? `已加入 ${added} 張任務卡`
+                  : `已加入 ${added} 張任務卡，另外 ${left} 張已經在這場活動裡`
+              );
+            })
       }
       title="從任務庫加入"
     >
