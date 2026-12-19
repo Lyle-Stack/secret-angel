@@ -7,6 +7,9 @@ export const MAX_ROUNDS = 4;
 
 /** Cards per event: enough for one each and as many spare. */
 export const MAX_MISSIONS = 60;
+/** The library: as many cards per set as one event may hold. */
+export const MAX_SETS = 50;
+export const MAX_SET_CARDS = MAX_MISSIONS;
 export const POINTS_MAX = 99;
 
 export const CODE_LENGTH = 7;
@@ -32,6 +35,8 @@ export const TEXT_MAX = {
   missionTitle: 40,
   name: 20,
   reason: 300,
+  setDescription: 300,
+  setName: 40,
 } as const;
 
 export const REASON_MIN_VISIBLE = 2;

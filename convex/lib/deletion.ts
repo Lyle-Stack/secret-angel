@@ -1,5 +1,6 @@
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
+import { dropCardImage } from "./images";
 import {
   listGuesses,
   listLogs,
@@ -61,8 +62,8 @@ export async function deleteEvent(
     await ctx.db.delete("eventAdmins", _id);
   }
   for (const mission of await listMissions(ctx, eventId)) {
-    await deleteFile(ctx, mission.imageId);
     await ctx.db.delete("missions", mission._id);
+    await dropCardImage(ctx, mission.imageId);
   }
   for (const round of await listRounds(ctx, eventId)) {
     await ctx.db.delete("rounds", round._id);

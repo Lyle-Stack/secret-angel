@@ -6,7 +6,8 @@
 
 | 路徑 | 畫面 | 需要 |
 | --- | --- | --- |
-| `/` | 「請使用主辦人給你的連結」，以及管理員登入的按鈕 | — |
+| `/` | 首頁：「請使用主辦人給你的連結」、管理員登入的按鈕，以及公開的任務卡庫 | — |
+| `/cards/:setId` | 任務卡庫裡的一組，列出每張卡的標題、說明、配圖 | — |
 | `/e/:code` | 8 登入；登入後依狀態顯示 9、12 或 13 | 組員 |
 | `/e/:code/guess` | 10 猜測 | 組員 |
 | `/e/:code/me` | 11 個人設定 | 組員 |
@@ -21,6 +22,7 @@
 | `/admin/:eventId/content` | 6 的內容審查 | 管理員 |
 | `/admin/:eventId/reveal` | 7 | 管理員 |
 | `/admin/accounts` | 2 的管理員列表 | Super Admin |
+| `/admin/library` | 任務庫：每一組和裡面的卡（`?set=` 指定哪一組） | 管理員 |
 | `/stage/:eventId` | 12 或 13 的投影版，沒有任何控制項 | 管理員 |
 | 其他 | 404 | — |
 
@@ -30,8 +32,8 @@
 
 ## 共用規則
 
-- 除了登入和連結查詢，每個公開函式都有 `token` 引數，並由共用的包裝函式換成身分。handler 只能從包裝後的 `ctx` 取得「我是誰」，**不接受用戶端傳來的玩家 ID 當身分**。
-- 包裝有八種：`playerQuery`、`playerMutation`；`viewerQuery` 給揭曉頁，這場活動的組員和管理員都能用；`adminQuery`、`adminMutation` 需帶 `eventId` 並檢查權限；`accountQuery` 給不屬於單一活動的資料（活動清單）；`superQuery`、`superMutation` 再多檢查角色。活動關閉後，組員的包裝一律回 `event-closed`，登入狀態保留。組員和管理員的寫入都有限流。
+- 除了登入、連結查詢和公開的任務卡庫（`library.sets`、`library.cards`），每個公開函式都有 `token` 引數，並由共用的包裝函式換成身分。handler 只能從包裝後的 `ctx` 取得「我是誰」，**不接受用戶端傳來的玩家 ID 當身分**。
+- 包裝有九種：`playerQuery`、`playerMutation`；`viewerQuery` 給揭曉頁，這場活動的組員和管理員都能用；`adminQuery`、`adminMutation` 需帶 `eventId` 並檢查權限；`accountQuery`、`accountMutation` 給不屬於單一活動的資料（活動清單、任務庫）；`superQuery`、`superMutation` 再多檢查角色。活動關閉後，組員的包裝一律回 `event-closed`，登入狀態保留。組員和管理員的寫入都有限流。
 - 所有公開函式都寫 `args` 和 `returns` 驗證。
 - 時間判斷只在 mutation 裡做。query 不使用 `Date.now()`。
 - 登入失敗要**回傳結果，不能丟出錯誤**。丟出錯誤會讓整筆交易復原，錯誤次數就不會被記住，登入鎖定形同虛設。
@@ -112,6 +114,21 @@
 | `content.list()` query：全部猜測理由和冒險紀錄，要按顯示答案才訂閱 | 全部 |
 | `content.setHidden({ isHidden, target })`：`target` 是 `{ guessId }` 或 `{ logId }`，所有畫面立即生效 | 全部 |
 | `accounts.list()` query、`accounts.create({ name, eventIds })`、`accounts.resetPin({ adminId })`、`accounts.setDisabled({ adminId, isDisabled })`、`accounts.setEvents({ adminId, eventIds })`、`accounts.setOfEvent({ eventId, adminIds, playerIds })`（Super，`playerIds` 是也要當管理員的組員）。`list` 也列出 Super Admin，但其他函式都不能更改。新增和重設會回傳新密碼，之後不能再讀取 | — |
+
+### `library`：任務卡庫
+
+任務卡庫是管理員從活動分享出來的任務卡，分成一組一組，**任何人不用登入都讀得到**。分享和加入都是複製：之後改活動的卡不會改到任務庫，反過來也一樣。只有配圖是同一個檔案，最後一張用到它的卡消失時才刪除。
+
+| 函式 | 誰 | 說明 |
+| --- | --- | --- |
+| `library.sets()` query | 任何人 | 有卡的每一組：名稱、說明、張數。新的在前 |
+| `library.cards({ setId })` query | 任何人 | 一組的名稱、說明和每張卡的標題、說明、配圖網址；不是任務組的字串回 `null` |
+| `admin.library.list()` query | 管理員 | 每一組（含空的）和 `canEdit` |
+| `admin.library.share({ eventId, missionIds, to })` | 這場活動的管理員 | 把活動的卡複製進任務庫。`to` 是 `{ name, description }`（新的一組）或 `{ setId }`（自己能改的一組）。任何狀態都可以 |
+| `admin.library.pick({ eventId, cardIds })` | 這場活動的管理員 | 把任務庫的卡複製進活動，回傳張數。Reveal 之前，而且不超過 60 張 |
+| `admin.library.updateSet({ setId, name, description })`、`admin.library.removeSet({ setId })`、`admin.library.removeCard({ cardId })` | 分享的人和 Super Admin | 別人的任務組一律回「找不到」 |
+
+公開的兩個查詢**不回傳是誰分享的、來自哪場活動**，也沒有任何人的 ID。
 
 `events.get` 給已離開的組員帶上相關猜測筆數（猜過和被猜的合計），給關閉「納入計分」前的提醒使用。**只有已離開的人才有**，否則主辦人能從數字看出誰被猜了幾次。
 

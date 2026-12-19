@@ -140,7 +140,7 @@ describe("closing a finished event", () => {
 });
 
 describe("deleting an event", () => {
-  it("leaves nothing behind but the admins", async () => {
+  it("leaves nothing behind but the admins and what was shared", async () => {
     const game = await finished();
     const { key, t } = game;
     const { missions, event } = await read(t, key);
@@ -148,6 +148,11 @@ describe("deleting an event", () => {
       await ctx.db.patch("missions", must(missions[0]).id, {
         imageId: await ctx.storage.store(new Blob(["x"])),
       });
+    });
+    await t.mutation(api.admin.library.share, {
+      ...key,
+      missionIds: missions.map(({ id }) => id),
+      to: { description: "", name: "暖心" },
     });
     // A wrong PIN for someone real, and one for nobody.
     for (const name of ["甲", "沒有這個人"]) {
@@ -176,7 +181,14 @@ describe("deleting an event", () => {
     const left = Object.entries(await census(game)).filter(
       ([, count]) => count > 0
     );
-    expect(Object.fromEntries(left)).toEqual({ admins: 2, sessions: 1 });
+    // The library keeps its copy of the card, and the picture with it.
+    expect(Object.fromEntries(left)).toEqual({
+      admins: 2,
+      files: 1,
+      missionSetCards: 1,
+      missionSets: 1,
+      sessions: 1,
+    });
   });
 
   it("does not touch another event", async () => {

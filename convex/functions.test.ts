@@ -8,6 +8,9 @@ const WITHOUT_SESSION = new Set([
   "auth.ts:loginByName",
   "auth.ts:logout",
   "auth.ts:lookup",
+  // The front page: the library of cards is public.
+  "library.ts:cards",
+  "library.ts:sets",
 ]);
 
 const sources = import.meta.glob<string>(
@@ -39,6 +42,10 @@ describe("public functions", () => {
         )
       )
       .map(([path]) => path);
-    expect(importers.toSorted()).toEqual(["./auth.ts", "./functions.ts"]);
+    expect(importers.toSorted()).toEqual([
+      "./auth.ts",
+      "./functions.ts",
+      "./library.ts",
+    ]);
   });
 });

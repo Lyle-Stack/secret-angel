@@ -78,6 +78,15 @@ export const accountQuery = customQuery(query, {
   }),
 });
 
+export const accountMutation = customMutation(mutation, {
+  args: { token: v.string() },
+  input: async (ctx, { token }) => {
+    const admin = await readManager(ctx, token);
+    await limitRate(ctx, "adminWrite", admin.id);
+    return { args: {}, ctx: { admin } };
+  },
+});
+
 /** A super admin, for what belongs to no single event. */
 export const superQuery = customQuery(query, {
   args: { token: v.string() },

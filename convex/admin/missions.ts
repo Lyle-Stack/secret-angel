@@ -6,7 +6,7 @@ import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
 import { adminMutation } from "../functions";
 import { fail, requireStatus } from "../lib/fail";
-import { replaceImage } from "../lib/images";
+import { dropCardImage, storeImage } from "../lib/images";
 import { limitRate } from "../lib/rateLimits";
 import { listMissions } from "../lib/rows";
 
@@ -49,8 +49,9 @@ export const setImage = adminMutation({
     await limitRate(ctx, "image", ctx.admin.id);
     const mission = await requireMission(ctx, ctx.event, missionId);
     await ctx.db.patch("missions", missionId, {
-      imageId: await replaceImage(ctx, mission.imageId, bytes),
+      imageId: bytes === null ? undefined : await storeImage(ctx, bytes),
     });
+    await dropCardImage(ctx, mission.imageId);
     return null;
   },
   returns: v.null(),
@@ -68,8 +69,8 @@ export const remove = adminMutation({
     if (use) {
       fail("in-use");
     }
-    await replaceImage(ctx, mission.imageId, null);
     await ctx.db.delete("missions", missionId);
+    await dropCardImage(ctx, mission.imageId);
     return null;
   },
   returns: v.null(),

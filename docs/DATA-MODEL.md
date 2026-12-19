@@ -56,6 +56,22 @@ missions: {
   imageId: v.optional(v.id("_storage")),
 }
   .index("by_event", ["eventId"])
+  .index("by_image", ["imageId"])
+
+missionSets: {                      // 任務卡庫的一組，任何人都讀得到
+  name: v.string(), description: v.string(),
+  cardCount: v.number(),            // 有幾張卡，列表不用把卡讀出來
+  ownerAdminId: v.optional(v.id("admins")),    // 兩個最多有一個：
+  ownerPlayerId: v.optional(v.id("players")),  // 當管理員的組員沒有後台帳號
+}
+
+missionSetCards: {                  // 從活動的任務卡複製來的
+  setId: v.id("missionSets"),
+  title: v.string(), body: v.string(),
+  imageId: v.optional(v.id("_storage")),       // 和複本是同一個檔案
+}
+  .index("by_set", ["setId"])
+  .index("by_image", ["imageId"])
 
 assignments: {                      // 每位小天使、每條軌道一列，匯入時就建立
   eventId: v.id("events"),
@@ -147,6 +163,9 @@ Convex 沒有唯一鍵、外鍵或 CHECK。以下規則只靠 mutation 維持。
 | 每位組員在軌道 1 有一列 `assignments` | 新增組員時一起建立，刪除時一起刪 |
 | 輪次連續編號、不重疊、整點 | 儲存任何一輪時，把整場輪次一起檢查並重新編號。Active 中改時間若會改變各輪先後就拒絕 |
 | 檔案跟著資料列走 | 換圖、移除、刪除時在同一交易刪掉舊檔 |
+| 任務卡的配圖是共用的 | 分享到任務庫、從任務庫加入都不複製檔案，兩邊指向同一個。卡不再指向它之後，查 `missions` 和 `missionSetCards` 的 `by_image`，沒有別張卡在用才刪檔（`dropCardImage`）。**刪任務卡的配圖只能走這個函式** |
+| `missionSets.cardCount` 等於它的卡數 | 分享和移除卡時在同一交易更新 |
+| 任務組只有分享的人和 Super Admin 能改 | `ownerAdminId` 或 `ownerPlayerId` 比對登入的人。活動刪除後，當管理員的組員跟著消失，他分享的任務組留下來，只剩 Super Admin 能改 |
 
 ## 名稱正規化
 
@@ -188,6 +207,7 @@ Convex 沒有唯一鍵、外鍵或 CHECK。以下規則只靠 mutation 維持。
 | `/e/<碼>` | 活動名稱、說明、是否已關閉 |
 | `/j/<碼>` | 活動名稱、說明、是否已關閉。**不含這是誰的連結** |
 | 代碼不存在 | 同一個「連結無效」 |
+| `/`、`/cards/<任務組>` | 任務卡庫：每一組的名稱、說明、張數，每張卡的標題、說明、配圖。**不含誰分享的、來自哪場活動、誰拿到哪張** |
 
 ### 後台
 
@@ -202,6 +222,7 @@ Event Admin 不在該活動的 `eventAdmins` 內，或 `isOrganizer` 的組員�
 - 名單依顯示名稱排序，不依建立時間或配對順序。
 - 組員的錯誤訊息不提及配對。例如某人的小天使離開時，不能出現「你的小天使已離開」。
 - 揭曉查詢回傳的總筆數可以公開，但不回傳後面還有誰。
+- 分享到任務庫等於公開。活動進行中分享，組員能在首頁看到這場有哪些任務卡（看不到誰拿到哪張），所以分享前的視窗會先說明。
 - 圖片網址知道的人就能打開，所以沒揭曉的圖片連網址都不能送出。隱藏一張已公開過的照片，不會讓先前拿到網址的人失效。
 
 ## 預留的擴充

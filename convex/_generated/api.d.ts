@@ -11,6 +11,7 @@
 import type * as admin_accounts from "../admin/accounts.js";
 import type * as admin_content from "../admin/content.js";
 import type * as admin_events from "../admin/events.js";
+import type * as admin_library from "../admin/library.js";
 import type * as admin_missions from "../admin/missions.js";
 import type * as admin_pairing from "../admin/pairing.js";
 import type * as admin_players from "../admin/players.js";
@@ -36,6 +37,7 @@ import type * as lib_publicValues from "../lib/publicValues.js";
 import type * as lib_rateLimits from "../lib/rateLimits.js";
 import type * as lib_rows from "../lib/rows.js";
 import type * as lib_sessions from "../lib/sessions.js";
+import type * as library from "../library.js";
 import type * as player from "../player.js";
 import type * as reveal from "../reveal.js";
 import type * as staticHosting from "../staticHosting.js";
@@ -50,6 +52,7 @@ declare const fullApi: ApiFromModules<{
   "admin/accounts": typeof admin_accounts;
   "admin/content": typeof admin_content;
   "admin/events": typeof admin_events;
+  "admin/library": typeof admin_library;
   "admin/missions": typeof admin_missions;
   "admin/pairing": typeof admin_pairing;
   "admin/players": typeof admin_players;
@@ -75,6 +78,7 @@ declare const fullApi: ApiFromModules<{
   "lib/rateLimits": typeof lib_rateLimits;
   "lib/rows": typeof lib_rows;
   "lib/sessions": typeof lib_sessions;
+  library: typeof library;
   player: typeof player;
   reveal: typeof reveal;
   staticHosting: typeof staticHosting;

@@ -19,7 +19,34 @@ export async function replaceImage(
   return next;
 }
 
-async function storeImage(
+/**
+ * A card's picture is one file for the card and all its copies, in events and
+ * in the library. Call this once a card no longer points to it: the file goes
+ * with the last card that did.
+ */
+export async function dropCardImage(
+  ctx: MutationCtx,
+  id: Id<"_storage"> | undefined
+): Promise<void> {
+  if (!id) {
+    return;
+  }
+  const [mission, card] = await Promise.all([
+    ctx.db
+      .query("missions")
+      .withIndex("by_image", (q) => q.eq("imageId", id))
+      .first(),
+    ctx.db
+      .query("missionSetCards")
+      .withIndex("by_image", (q) => q.eq("imageId", id))
+      .first(),
+  ]);
+  if (!mission && !card) {
+    await ctx.storage.delete(id);
+  }
+}
+
+export async function storeImage(
   ctx: MutationCtx,
   bytes: ArrayBuffer
 ): Promise<Id<"_storage">> {
