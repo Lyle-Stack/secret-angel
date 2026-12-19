@@ -1,7 +1,6 @@
 import { lazy, Suspense } from "react";
 import {
   BrowserRouter,
-  Link,
   Navigate,
   Route,
   Routes,
@@ -10,9 +9,8 @@ import {
 
 import { pageOfShortLink } from "../shared/links";
 import { Hud } from "./components/hud";
-import { CenteredCard, Loading } from "./components/layout";
+import { Loading } from "./components/layout";
 import { NewVersion } from "./components/new-version";
-import { buttonVariants } from "./components/ui/button";
 import { Toaster } from "./components/ui/sonner";
 import { PlayerIndex } from "./routes/player/front";
 import { GuessPage } from "./routes/player/guess";
@@ -23,6 +21,9 @@ import { PlayerArea } from "./routes/player/shell";
 
 /** Only the organizer opens it, so phones do not download it. */
 const AdminRoutes = lazy(() => import("./routes/admin/routes"));
+/** For whoever comes without a link: players never download them. */
+const Board = lazy(() => import("./routes/board/board"));
+const CardSet = lazy(() => import("./routes/board/card-set"));
 const NotFound = lazy(() => import("./routes/not-found"));
 const Projector = lazy(() => import("./routes/show/projector"));
 
@@ -67,6 +68,14 @@ export function App() {
           <Route
             element={
               <Suspense fallback={<Loading />}>
+                <CardSet />
+              </Suspense>
+            }
+            path="cards/:setId"
+          />
+          <Route
+            element={
+              <Suspense fallback={<Loading />}>
                 <NotFound />
               </Suspense>
             }
@@ -78,26 +87,17 @@ export function App() {
   );
 }
 
-/** Everyone arrives by a link. A short one ends here, and names the page. */
+/**
+ * Players arrive by a link. A short one ends here and names the page; without
+ * one, this is the front page.
+ */
 function FrontDoor() {
   const page = pageOfShortLink(useLocation().search);
   return page ? (
     <Navigate replace to={page} />
   ) : (
-    <CenteredCard
-      description="請使用主辦人給你的連結"
-      footer={
-        <Link
-          className={buttonVariants({
-            className: "bg-background",
-            variant: "ghost",
-          })}
-          to="/admin"
-        >
-          以管理員登入
-        </Link>
-      }
-      title="神秘小天使"
-    />
+    <Suspense fallback={<Loading />}>
+      <Board />
+    </Suspense>
   );
 }

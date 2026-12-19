@@ -41,19 +41,16 @@ export function OverviewArea({ token }: { token: string }) {
         />
       </TopBar>
       <main className="mx-auto flex max-w-5xl flex-col gap-6 p-4">
-        {isSuper ? (
-          <PageTabs
-            label="後台頁面"
-            pages={[
-              { text: "活動", to: "/admin" },
-              { text: "管理員", to: "/admin/accounts" },
-            ]}
-          >
-            {page}
-          </PageTabs>
-        ) : (
-          page
-        )}
+        <PageTabs
+          label="後台頁面"
+          pages={[
+            { text: "活動", to: "/admin" },
+            { text: "任務庫", to: "/admin/library" },
+            ...(isSuper ? [{ text: "管理員", to: "/admin/accounts" }] : []),
+          ]}
+        >
+          {page}
+        </PageTabs>
       </main>
     </>
   );

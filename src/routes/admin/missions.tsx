@@ -16,6 +16,7 @@ import { TextInput } from "../../components/text-input";
 import { Button } from "../../components/ui/button";
 import { preparePhoto } from "../../lib/image";
 import { useRun } from "../../lib/use-run";
+import { PickCards, ShareCards } from "./library-dialogs";
 import { useAdminPage, useAnswers } from "./shell";
 import type { EventData } from "./shell";
 
@@ -30,6 +31,7 @@ export function MissionsPage() {
   const { run } = useRun();
   const [edited, setEdited] = useState<"new" | Mission | null>(null);
   const [removed, setRemoved] = useState<Mission | null>(null);
+  const [library, setLibrary] = useState<"pick" | "share" | null>(null);
   const { event, missions, players } = data;
   const isEditable = event.status === "draft" || event.status === "active";
   const unused = missions.filter(({ usedBy }) => usedBy === 0).length;
@@ -138,6 +140,25 @@ export function MissionsPage() {
               新增任務卡
             </Button>
           ) : null}
+          {isEditable ? (
+            <Button
+              disabled={missions.length >= MAX_MISSIONS}
+              onClick={() => setLibrary("pick")}
+              size="sm"
+              variant="outline"
+            >
+              從任務庫加入
+            </Button>
+          ) : null}
+          {missions.length > 0 ? (
+            <Button
+              onClick={() => setLibrary("share")}
+              size="sm"
+              variant="outline"
+            >
+              分享到任務庫
+            </Button>
+          ) : null}
         </>
       }
       title={`任務卡 ${missions.length} 張，${unused} 張沒人用`}
@@ -157,6 +178,12 @@ export function MissionsPage() {
           mission={edited === "new" ? null : edited}
           onClose={() => setEdited(null)}
         />
+      ) : null}
+      {library === "pick" ? (
+        <PickCards onClose={() => setLibrary(null)} />
+      ) : null}
+      {library === "share" ? (
+        <ShareCards onClose={() => setLibrary(null)} />
       ) : null}
       {removed ? (
         <Confirm

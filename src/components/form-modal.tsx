@@ -23,6 +23,7 @@ export function FormModal({
   errors,
   isBusy,
   isDanger = false,
+  isDisabled = false,
   onClose,
   onSave,
   title,
@@ -33,6 +34,8 @@ export function FormModal({
   errors?: Record<string, string>;
   isBusy: boolean;
   isDanger?: boolean;
+  /** Nothing to save yet. */
+  isDisabled?: boolean;
   onClose: () => void;
   onSave: () => Promise<boolean>;
   title: string;
@@ -40,7 +43,7 @@ export function FormModal({
   const id = useId();
 
   async function submit() {
-    if (!isBusy && (await onSave())) {
+    if (!isBusy && !isDisabled && (await onSave())) {
       onClose();
     }
   }
@@ -73,6 +76,7 @@ export function FormModal({
         <DialogFooter>
           <DialogClose render={<Button variant="ghost" />}>取消</DialogClose>
           <Button
+            disabled={isDisabled}
             form={id}
             isPending={isBusy}
             type="submit"
