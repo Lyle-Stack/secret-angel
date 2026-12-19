@@ -9,7 +9,13 @@ export function CheckList<Id extends string>({
   onChange,
   value,
 }: {
-  choices: readonly { id: Id; text: string }[];
+  choices: readonly {
+    id: Id;
+    /** Cannot be chosen, and `note` says why. */
+    isDisabled?: boolean;
+    note?: string;
+    text: string;
+  }[];
   hint: string;
   label: string;
   onChange: (value: Id[]) => void;
@@ -19,20 +25,28 @@ export function CheckList<Id extends string>({
     <fieldset className="flex min-w-0 flex-col gap-1">
       <legend className={LABEL}>{label}</legend>
       <p className={HINT}>{hint}</p>
-      {choices.map(({ id, text }) => (
+      {choices.map(({ id, isDisabled = false, note, text }) => (
         <label
-          className="flex min-h-9 cursor-pointer items-center gap-3"
+          className={`flex min-h-9 items-center gap-3 ${
+            isDisabled ? "text-muted-foreground" : "cursor-pointer"
+          }`}
           key={id}
         >
           <Checkbox
             checked={value.includes(id)}
+            disabled={isDisabled}
             onCheckedChange={(isChecked) =>
               onChange(
                 isChecked ? [...value, id] : value.filter((each) => each !== id)
               )
             }
           />
-          <span className="min-w-0 wrap-anywhere">{text}</span>
+          <span className="min-w-0 wrap-anywhere">
+            {text}
+            {note ? (
+              <span className="text-sm text-muted-foreground"> {note}</span>
+            ) : null}
+          </span>
         </label>
       ))}
     </fieldset>

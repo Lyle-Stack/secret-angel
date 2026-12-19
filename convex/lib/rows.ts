@@ -31,17 +31,6 @@ export function listMissions(
     .collect();
 }
 
-/** In the order they were shared. At most `MAX_SET_CARDS`. */
-export function listSetCards(
-  ctx: QueryCtx,
-  setId: Id<"missionSets">
-): Promise<Doc<"missionSetCards">[]> {
-  return ctx.db
-    .query("missionSetCards")
-    .withIndex("by_set", (q) => q.eq("setId", setId))
-    .collect();
-}
-
 /** In order of their number. */
 export function listRounds(
   ctx: QueryCtx,

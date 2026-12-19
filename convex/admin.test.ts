@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { IMAGE_MAX_BYTES } from "../shared/limits";
+import { IMAGE_MAX_BYTES, MAX_MISSIONS, TEXT_MAX } from "../shared/limits";
 import { HOUR_MS } from "../shared/time";
 import { api } from "./_generated/api";
 import {
@@ -331,6 +331,64 @@ describe("cards", () => {
 
     await t.mutation(api.admin.missions.remove, { ...key, missionId });
     expect(await filesOf(t)).toBe(0);
+  });
+});
+
+describe("cards added together", () => {
+  const cards = (count: number) =>
+    Array.from({ length: count }, (_, at) => ({
+      body: " 說明 ",
+      title: `任務 ${at + 1}`,
+    }));
+
+  it("come in the order given, with their text cleaned", async () => {
+    const { key, t } = await newEvent();
+    await addMission(t, key, "原本的");
+    expect(
+      await t.mutation(api.admin.missions.addMany, { ...key, cards: cards(2) })
+    ).toBe(2);
+    const { missions } = await read(t, key);
+    expect(missions.map(({ body, title }) => [title, body])).toEqual([
+      ["原本的", ""],
+      ["任務 1", "說明"],
+      ["任務 2", "說明"],
+    ]);
+  });
+
+  it("are all refused when one is wrong or there is no room", async () => {
+    const { key, t } = await newEvent();
+    const addCards = (list: { body: string; title: string }[]) =>
+      t.mutation(api.admin.missions.addMany, { ...key, cards: list });
+
+    await expect(addCards([])).rejects.toThrow("limit-reached");
+    await expect(addCards(cards(MAX_MISSIONS + 1))).rejects.toThrow(
+      "limit-reached"
+    );
+    await expect(
+      addCards([...cards(2), { body: "", title: " " }])
+    ).rejects.toThrow("invalid-text");
+    await expect(
+      addCards([{ body: "字".repeat(TEXT_MAX.missionBody + 1), title: "太長" }])
+    ).rejects.toThrow("invalid-text");
+    expect((await read(t, key)).missions).toHaveLength(0);
+
+    await addCards(cards(MAX_MISSIONS - 1));
+    await expect(addCards(cards(2))).rejects.toThrow("limit-reached");
+    expect((await read(t, key)).missions).toHaveLength(MAX_MISSIONS - 1);
+    await expect(addCards(cards(1))).resolves.toBe(1);
+  });
+
+  it("are refused once the event has been revealed", async () => {
+    const { key, t } = await runningGame();
+    await expect(
+      t.mutation(api.admin.missions.addMany, { ...key, cards: cards(1) })
+    ).resolves.toBe(1);
+    await t.run(async (ctx) => {
+      await ctx.db.patch("events", key.eventId, { status: "reveal" });
+    });
+    await expect(
+      t.mutation(api.admin.missions.addMany, { ...key, cards: cards(1) })
+    ).rejects.toThrow("wrong-state");
   });
 });
 

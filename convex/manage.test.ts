@@ -140,7 +140,7 @@ describe("closing a finished event", () => {
 });
 
 describe("deleting an event", () => {
-  it("leaves nothing behind but the admins and what was shared", async () => {
+  it("leaves nothing behind but the admins", async () => {
     const game = await finished();
     const { key, t } = game;
     const { missions, event } = await read(t, key);
@@ -148,11 +148,6 @@ describe("deleting an event", () => {
       await ctx.db.patch("missions", must(missions[0]).id, {
         imageId: await ctx.storage.store(new Blob(["x"])),
       });
-    });
-    await t.mutation(api.admin.library.share, {
-      ...key,
-      missionIds: missions.map(({ id }) => id),
-      to: { description: "", name: "暖心" },
     });
     // A wrong PIN for someone real, and one for nobody.
     for (const name of ["甲", "沒有這個人"]) {
@@ -181,14 +176,7 @@ describe("deleting an event", () => {
     const left = Object.entries(await census(game)).filter(
       ([, count]) => count > 0
     );
-    // The library keeps its copy of the card, and the picture with it.
-    expect(Object.fromEntries(left)).toEqual({
-      admins: 2,
-      files: 1,
-      missionSetCards: 1,
-      missionSets: 1,
-      sessions: 1,
-    });
+    expect(Object.fromEntries(left)).toEqual({ admins: 2, sessions: 1 });
   });
 
   it("does not touch another event", async () => {
@@ -344,6 +332,10 @@ describe("event admins", () => {
       admin: { role: "event" },
       events: [{ admins: ["小幫手"] }],
     });
+    const me = (token: string) => t.query(api.admin.accounts.me, { token });
+    expect(await me(theirs.token)).toEqual({ name: "小幫手", role: "event" });
+    expect(await me(key.token)).toEqual({ name: ADMIN.name, role: "super" });
+    await expect(me("nobody")).rejects.toThrow("signed-out");
     await t.mutation(api.admin.accounts.setEvents, {
       adminId,
       eventIds: [],
@@ -501,6 +493,9 @@ describe("an organizer, who is a player too", () => {
       admin: { name: "甲", role: "event" },
       events: [{ admins: ["甲"], name: "聖誕" }],
     });
+    expect(await t.query(api.admin.accounts.me, { token: mine.token })).toEqual(
+      { name: "甲", role: "event" }
+    );
     const { me } = await t.query(api.player.home, { token: who.token });
     expect(me.isOrganizer).toBe(true);
     await t.mutation(api.admin.events.update, {

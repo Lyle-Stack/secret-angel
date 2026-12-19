@@ -6,7 +6,7 @@ import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
 import { adminMutation } from "../functions";
 import { fail, requireStatus } from "../lib/fail";
-import { dropCardImage, storeImage } from "../lib/images";
+import { replaceImage } from "../lib/images";
 import { limitRate } from "../lib/rateLimits";
 import { listMissions } from "../lib/rows";
 
@@ -19,12 +19,7 @@ export const save = adminMutation({
   },
   handler: async (ctx, args): Promise<Id<"missions">> => {
     requireStatus(ctx.event, "draft", "active");
-    const text = {
-      body: parseText(args.body, TEXT_MAX.missionBody) ?? fail("invalid-text"),
-      title:
-        parseText(args.title, TEXT_MAX.missionTitle, { required: true }) ??
-        fail("invalid-text"),
-    };
+    const text = parseCard(args);
     if (args.missionId !== null) {
       const { _id } = await requireMission(ctx, ctx.event, args.missionId);
       await ctx.db.patch("missions", _id, text);
@@ -42,6 +37,33 @@ export const save = adminMutation({
   returns: v.id("missions"),
 });
 
+/**
+ * Several new cards at once, as when they are taken from the library: all of
+ * them, or none. The library is a file that the browser read, so the texts are
+ * checked here like any that a person typed.
+ */
+export const addMany = adminMutation({
+  args: {
+    cards: v.array(v.object({ body: v.string(), title: v.string() })),
+  },
+  handler: async (ctx, { cards }): Promise<number> => {
+    requireStatus(ctx.event, "draft", "active");
+    if (cards.length === 0 || cards.length > MAX_MISSIONS) {
+      fail("limit-reached");
+    }
+    const texts = cards.map(parseCard);
+    const missions = await listMissions(ctx, ctx.event._id);
+    if (missions.length + texts.length > MAX_MISSIONS) {
+      fail("limit-reached");
+    }
+    for (const text of texts) {
+      await ctx.db.insert("missions", { ...text, eventId: ctx.event._id });
+    }
+    return texts.length;
+  },
+  returns: v.number(),
+});
+
 export const setImage = adminMutation({
   args: { bytes: v.union(v.null(), v.bytes()), missionId: v.id("missions") },
   handler: async (ctx, { bytes, missionId }) => {
@@ -49,9 +71,8 @@ export const setImage = adminMutation({
     await limitRate(ctx, "image", ctx.admin.id);
     const mission = await requireMission(ctx, ctx.event, missionId);
     await ctx.db.patch("missions", missionId, {
-      imageId: bytes === null ? undefined : await storeImage(ctx, bytes),
+      imageId: await replaceImage(ctx, mission.imageId, bytes),
     });
-    await dropCardImage(ctx, mission.imageId);
     return null;
   },
   returns: v.null(),
@@ -69,12 +90,21 @@ export const remove = adminMutation({
     if (use) {
       fail("in-use");
     }
+    await replaceImage(ctx, mission.imageId, null);
     await ctx.db.delete("missions", missionId);
-    await dropCardImage(ctx, mission.imageId);
     return null;
   },
   returns: v.null(),
 });
+
+function parseCard(card: { body: string; title: string }) {
+  return {
+    body: parseText(card.body, TEXT_MAX.missionBody) ?? fail("invalid-text"),
+    title:
+      parseText(card.title, TEXT_MAX.missionTitle, { required: true }) ??
+      fail("invalid-text"),
+  };
+}
 
 async function requireMission(
   ctx: MutationCtx,

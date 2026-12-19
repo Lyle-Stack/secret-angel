@@ -1,77 +1,110 @@
-import { useMutation, useQuery } from "convex/react";
+import { useMutation } from "convex/react";
 import { useState } from "react";
+import { toast } from "sonner";
 
 import { api } from "../../../convex/_generated/api";
-import type { Id } from "../../../convex/_generated/dataModel";
-import { MAX_MISSIONS } from "../../../shared/limits";
+import { libraryFile, parseTags, tagsOf } from "../../../shared/library";
+import { MAX_MISSIONS, MAX_TASK_TAGS, TEXT_MAX } from "../../../shared/limits";
 import { CheckList } from "../../components/check-list";
 import { FormModal } from "../../components/form-modal";
-import { Notice } from "../../components/layout";
-import { Pick } from "../../components/pick";
+import { Loading } from "../../components/layout";
+import { useTaskFilter } from "../../components/task-filter";
+import { TextInput } from "../../components/text-input";
+import { Button } from "../../components/ui/button";
+import { HINT, LABEL } from "../../components/ui/field";
+import { download, useLibrary } from "../../lib/library";
 import { useRun } from "../../lib/use-run";
-import { SetFields } from "./library";
 import { useAdminPage } from "./shell";
 
-/** Copies cards of the library into the event: a whole set, or some of it. */
-export function PickCards({ onClose }: { onClose: () => void }) {
+/** Copies tasks of the library into the event. */
+export function PickTasks({ onClose }: { onClose: () => void }) {
   const { data, key } = useAdminPage();
-  const sets = useQuery(api.library.sets, {});
-  const pick = useMutation(api.admin.library.pick);
+  const library = useLibrary();
+  const addMany = useMutation(api.admin.missions.addMany);
   const { isBusy, run } = useRun();
-  const [asked, setAsked] = useState<string | null>(null);
-  // Every card of a set is wanted until it is taken out.
-  const [skipped, setSkipped] = useState<readonly string[]>([]);
-  const setId = asked ?? sets?.[0]?.id ?? null;
-  const found = useQuery(api.library.cards, setId ? { setId } : "skip");
+  const [wanted, setWanted] = useState<readonly string[]>([]);
+  const tasks = library ?? [];
+  const { controls, shown } = useTaskFilter(tasks);
 
-  const cards = found?.cards ?? [];
-  const chosen = cards.filter(({ id }) => !skipped.includes(id));
+  // A task is told by its title, in the library and here.
+  const taken = new Set(data.missions.map(({ title }) => title));
+  const isFree = ({ title }: { title: string }) => !taken.has(title);
+  const chosen = tasks.filter(
+    (task) => wanted.includes(task.title) && isFree(task)
+  );
   const room = MAX_MISSIONS - data.missions.length;
-  const isEmpty = sets?.length === 0;
+  const hasNothing = tasks.length === 0;
+  const free = shown.filter(isFree).map(({ title }) => title);
+
+  if (library === undefined) {
+    return (
+      <FormModal
+        isBusy={false}
+        isDisabled
+        onClose={onClose}
+        onSave={() => Promise.resolve(false)}
+        title="從任務庫加入"
+      >
+        <Loading />
+      </FormModal>
+    );
+  }
   return (
     <FormModal
-      action={isEmpty ? "知道了" : `加入 ${chosen.length} 張`}
+      action={hasNothing ? "知道了" : `加入 ${chosen.length} 張`}
       isBusy={isBusy}
-      isDisabled={!isEmpty && (chosen.length === 0 || chosen.length > room)}
+      isDisabled={!hasNothing && (chosen.length === 0 || chosen.length > room)}
       onClose={onClose}
       onSave={() =>
-        isEmpty
+        hasNothing
           ? Promise.resolve(true)
           : run(
-              () => pick({ ...key, cardIds: chosen.map(({ id }) => id) }),
+              () =>
+                addMany({
+                  ...key,
+                  cards: chosen.map(({ body, title }) => ({ body, title })),
+                }),
               `已加入 ${chosen.length} 張任務卡`
             )
       }
       title="從任務庫加入"
     >
-      {isEmpty ? (
-        <p>
-          任務庫還是空的。在任何一場活動的「任務卡」頁按「分享到任務庫」，之後每一場都可以直接拿來用。
-        </p>
+      {hasNothing ? (
+        <p>{library === null ? "任務庫暫時無法顯示。" : "任務庫還是空的。"}</p>
       ) : (
         <>
-          <Pick
-            choices={(sets ?? []).map(({ cards: count, id, name }) => ({
-              id,
-              text: `${name}（${count} 張）`,
-            }))}
-            label="任務組"
-            onChange={(id) => {
-              setAsked(id);
-              setSkipped([]);
-            }}
-            value={setId ?? ""}
-          />
+          {controls}
+          <div className="flex flex-wrap gap-2">
+            <Button
+              disabled={free.every((title) => wanted.includes(title))}
+              onClick={() => setWanted([...new Set([...wanted, ...free])])}
+              size="sm"
+              variant="outline"
+            >
+              全選這 {free.length} 個
+            </Button>
+            <Button
+              disabled={chosen.length === 0}
+              onClick={() => setWanted([])}
+              size="sm"
+              variant="ghost"
+            >
+              全部取消
+            </Button>
+          </div>
           <CheckList
-            choices={cards.map(({ id, title }) => ({ id, text: title }))}
-            hint={`加進來的是複本，之後可以在這場活動裡修改。這場活動還能加 ${room} 張`}
-            label="要加入的任務卡"
-            onChange={(wanted) =>
-              setSkipped(
-                cards.flatMap(({ id }) => (wanted.includes(id) ? [] : [id]))
-              )
-            }
-            value={chosen.map(({ id }) => id)}
+            choices={shown.map((task) => ({
+              id: task.title,
+              isDisabled: !isFree(task),
+              note: isFree(task)
+                ? task.tags.map((tag) => `#${tag}`).join(" ")
+                : "（已在這場活動裡）",
+              text: task.title,
+            }))}
+            hint={`加進來的是複本，之後可以在這場活動裡修改和加配圖。這場活動還能加 ${room} 張，已選 ${chosen.length} 張`}
+            label="要加入的任務"
+            onChange={setWanted}
+            value={wanted}
           />
         </>
       )}
@@ -79,75 +112,113 @@ export function PickCards({ onClose }: { onClose: () => void }) {
   );
 }
 
-const NEW_SET = "new";
+/**
+ * Writes cards of the event as a file like the library's, for whoever keeps
+ * the repository to put into it. Nothing is sent anywhere: the cards are the
+ * ones this page already shows.
+ */
+export function ExportTasks({ onClose }: { onClose: () => void }) {
+  const { data } = useAdminPage();
+  const library = useLibrary();
+  const [asked, setAsked] = useState<readonly string[] | null>(null);
+  const [usedTags, setUsedTags] = useState<readonly string[]>([]);
+  const [newTags, setNewTags] = useState("");
 
-/** Copies cards of the event into the library, where anyone can read them. */
-export function ShareCards({ onClose }: { onClose: () => void }) {
-  const { data, key } = useAdminPage();
-  const sets = useQuery(api.admin.library.list, { token: key.token });
-  const share = useMutation(api.admin.library.share);
-  const { errors, isBusy, run } = useRun({ "invalid-text": "name" });
-  const [target, setTarget] = useState(NEW_SET);
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [missionIds, setMissionIds] = useState(() =>
-    data.missions.map(({ id }) => id)
+  const known = new Set((library ?? []).map(({ title }) => title));
+  // The library tells tasks by their title, so one of each.
+  const cards = data.missions.filter(
+    ({ title }, at, all) => all.findIndex((each) => each.title === title) === at
   );
-  const own = (sets ?? []).filter(({ canEdit }) => canEdit);
+  // Until something is chosen: every card that the library does not have.
+  const wanted =
+    asked ?? cards.filter(({ title }) => !known.has(title)).map(({ id }) => id);
+  const chosen = cards.filter(({ id }) => wanted.includes(id));
+  const tagsOfAll = (typed: string) =>
+    parseTags([...usedTags, typed].join(" "));
+  const tags = tagsOfAll(newTags);
+
   return (
     <FormModal
-      action={`分享 ${missionIds.length} 張`}
-      errors={errors}
-      isBusy={isBusy}
-      isDisabled={missionIds.length === 0}
+      action={`下載 ${chosen.length} 個任務`}
+      isBusy={false}
+      isDisabled={chosen.length === 0}
       onClose={onClose}
-      onSave={() =>
-        run(
-          () =>
-            share({
-              ...key,
-              missionIds,
-              to:
-                target === NEW_SET
-                  ? { description, name }
-                  : { setId: target as Id<"missionSets"> },
-            }),
-          "已分享到任務庫"
-        )
-      }
-      title="分享到任務庫"
+      onSave={() => {
+        // The form does not come here while the field of the tags is wrong.
+        if (tags === null) {
+          return Promise.resolve(false);
+        }
+        download(
+          "library-tasks.json",
+          libraryFile(
+            chosen.map(({ body, title }) => ({
+              body,
+              image: null,
+              tags,
+              title,
+            }))
+          )
+        );
+        toast.success(`已下載 ${chosen.length} 個任務`);
+        return Promise.resolve(true);
+      }}
+      title="匯出 JSON"
     >
-      <Notice status="warning" title="分享後任何人都看得到">
-        任務卡的標題、說明和配圖會顯示在首頁，不用登入。誰拿到哪一張不會公開。
-      </Notice>
-      {own.length === 0 ? null : (
-        <Pick
-          choices={[
-            { id: NEW_SET, text: "新的任務組" },
-            ...own.map(({ id, name: text }) => ({
-              id,
-              text: `加到「${text}」`,
-            })),
-          ]}
-          label="分享到"
-          onChange={setTarget}
-          value={target}
-        />
-      )}
-      {target === NEW_SET ? (
-        <SetFields
-          description={description}
-          name={name}
-          onDescription={setDescription}
-          onName={setName}
-        />
+      <p className={HINT}>
+        下載的檔案和 <code>public/library.json</code>{" "}
+        同一個格式。把裡面的任務貼進那個檔案的 <code>tasks</code>，commit
+        並部署後，就會出現在首頁的任務庫。配圖不會匯出。
+      </p>
+      {library && tagsOf(library).length > 0 ? (
+        <fieldset className="flex min-w-0 flex-col gap-1">
+          <legend className={LABEL}>用過的標籤</legend>
+          <div className="flex flex-wrap gap-1">
+            {tagsOf(library).map(({ tag }) => {
+              const isOn = usedTags.includes(tag);
+              return (
+                <Button
+                  aria-pressed={isOn}
+                  key={tag}
+                  onClick={() =>
+                    setUsedTags(
+                      isOn
+                        ? usedTags.filter((each) => each !== tag)
+                        : [...usedTags, tag]
+                    )
+                  }
+                  size="sm"
+                  variant={isOn ? "default" : "ghost"}
+                >
+                  {tag}
+                </Button>
+              );
+            })}
+          </div>
+        </fieldset>
       ) : null}
+      <TextInput
+        check={(typed) =>
+          tagsOfAll(typed) === null
+            ? `標籤合計最多 ${MAX_TASK_TAGS} 個，每個最多 ${TEXT_MAX.tag} 個字`
+            : null
+        }
+        hint="用空格分開。這裡選的標籤會加在匯出的每一個任務上，個別的再到檔案裡改"
+        label="新標籤（選填）"
+        max={MAX_TASK_TAGS * (TEXT_MAX.tag + 1)}
+        name="tags"
+        onChange={setNewTags}
+        value={newTags}
+      />
       <CheckList
-        choices={data.missions.map(({ id, title }) => ({ id, text: title }))}
-        hint="分享的是複本，之後修改這場活動的任務卡不會改到任務庫"
-        label="要分享的任務卡"
-        onChange={setMissionIds}
-        value={missionIds}
+        choices={cards.map(({ id, title }) => ({
+          id,
+          note: known.has(title) ? "（任務庫已有同標題的任務）" : undefined,
+          text: title,
+        }))}
+        hint="標題相同的任務卡只列一張"
+        label="要匯出的任務卡"
+        onChange={setAsked}
+        value={wanted}
       />
     </FormModal>
   );

@@ -21,9 +21,8 @@ import { PlayerArea } from "./routes/player/shell";
 
 /** Only the organizer opens it, so phones do not download it. */
 const AdminRoutes = lazy(() => import("./routes/admin/routes"));
-/** For whoever comes without a link: players never download them. */
+/** For whoever comes without a link: players never download it. */
 const Board = lazy(() => import("./routes/board/board"));
-const CardSet = lazy(() => import("./routes/board/card-set"));
 const NotFound = lazy(() => import("./routes/not-found"));
 const Projector = lazy(() => import("./routes/show/projector"));
 
@@ -64,14 +63,6 @@ export function App() {
               </Hud>
             }
             path="stage/:eventId"
-          />
-          <Route
-            element={
-              <Suspense fallback={<Loading />}>
-                <CardSet />
-              </Suspense>
-            }
-            path="cards/:setId"
           />
           <Route
             element={

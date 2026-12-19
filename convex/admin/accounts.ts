@@ -3,13 +3,23 @@ import { v } from "convex/values";
 import { nameKey, parseName } from "../../shared/text";
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
-import { superMutation, superQuery } from "../functions";
+import { accountQuery, superMutation, superQuery } from "../functions";
 import { adminByKey, isOnAnyRoster, sealPin } from "../lib/admins";
 import { fail } from "../lib/fail";
 import { newPin } from "../lib/pins";
 import { listPlayers } from "../lib/rows";
 import { endSessions } from "../lib/sessions";
 import schema from "../schema";
+
+/** Who is signed in, for a page that shows a super admin more. */
+export const me = accountQuery({
+  args: {},
+  handler: (ctx) => ({ name: ctx.admin.name, role: ctx.admin.role }),
+  returns: v.object({
+    name: v.string(),
+    role: schema.tables.admins.validator.fields.role,
+  }),
+});
 
 /**
  * The admins, as a super admin sees them. Super admins are listed too, but they

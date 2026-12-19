@@ -1,19 +1,20 @@
-import { useQuery } from "convex/react";
 import { Link } from "react-router";
 
-import { api } from "../../../convex/_generated/api";
+import type { LibraryTask } from "../../../shared/library";
 import { AsciiBackground } from "../../components/ascii/ascii-background";
 import { Frame } from "../../components/frame";
 import { Loading, Nothing, Section } from "../../components/layout";
 import { SourceLink } from "../../components/source-link";
+import { TaskTags, useTaskFilter } from "../../components/task-filter";
 import { buttonVariants } from "../../components/ui/button";
+import { useLibrary } from "../../lib/library";
 
 /**
  * The front page, for whoever comes without a link: where to go, and the
- * library of cards, which anyone may read.
+ * library of tasks, which anyone may read.
  */
 export default function Board() {
-  const sets = useQuery(api.library.sets, {});
+  const tasks = useLibrary();
   return (
     <main className="flex min-h-dvh flex-col">
       <div className="relative isolate flex justify-center px-4 pt-12 pb-6">
@@ -45,46 +46,88 @@ export default function Board() {
         </div>
       </div>
       <div className="mx-auto w-full max-w-5xl p-4">
-        {sets === undefined ? (
+        {tasks === undefined ? (
           <Loading />
         ) : (
-          <Section title={`任務卡庫 ${sets.length} 組`}>
-            <p className="text-sm text-muted-foreground">
-              主辦人分享出來的任務卡。辦活動時，可以在後台把整組或其中幾張加進活動。
-            </p>
-            {sets.length === 0 ? (
-              <Nothing title="還沒有人分享任務卡" />
-            ) : (
-              // Not the table of the back office: that one can be dragged,
-              // which is a lot to download for a list of links.
-              <ul className="border-t border-border">
-                {sets.map(({ cards, description, id, name }) => (
-                  <li className="border-b border-border" key={id}>
-                    <Link
-                      className="flex items-baseline justify-between gap-4 px-2 py-3 outline-none hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
-                      to={`/cards/${id}`}
-                    >
-                      <span className="min-w-0">
-                        <span className="font-medium wrap-anywhere text-primary">
-                          {name}
-                        </span>
-                        {description ? (
-                          <span className="line-clamp-2 block text-sm whitespace-pre-line text-muted-foreground">
-                            {description}
-                          </span>
-                        ) : null}
-                      </span>
-                      <span className="shrink-0 whitespace-nowrap">
-                        {cards} 張
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Section>
+          <Library tasks={tasks ?? []} isBroken={tasks === null} />
         )}
       </div>
     </main>
+  );
+}
+
+function Library({
+  isBroken,
+  tasks,
+}: {
+  isBroken: boolean;
+  tasks: readonly LibraryTask[];
+}) {
+  const { controls, isNarrowed, shown } = useTaskFilter(tasks);
+  if (isBroken || tasks.length === 0) {
+    return (
+      <Section title="任務庫">
+        <Nothing title={isBroken ? "任務庫暫時無法顯示" : "任務庫還是空的"} />
+      </Section>
+    );
+  }
+  return (
+    <Section title={`任務庫 ${tasks.length} 個`}>
+      <p className="text-sm text-muted-foreground">
+        小天使可以偷偷為小主人做的事。辦活動時，主辦人可以在後台把這些任務加進活動。
+      </p>
+      {controls}
+      {isNarrowed ? (
+        <p aria-live="polite" className="text-sm text-muted-foreground">
+          符合 {shown.length} 個
+        </p>
+      ) : null}
+      {shown.length === 0 ? (
+        <Nothing title="沒有符合的任務" />
+      ) : (
+        // Not the table of the back office: that one can be dragged, which
+        // is a lot to download for a list to read.
+        <ul className="border-t border-border">
+          {shown.map((task) => (
+            <li className="border-b border-border" key={task.title}>
+              <Task task={task} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </Section>
+  );
+}
+
+/** The title and the tags. What to do opens below them, where there is any. */
+function Task({ task: { body, tags, title } }: { task: LibraryTask }) {
+  const head = (
+    <span className="flex min-w-0 grow flex-wrap items-baseline justify-between gap-x-4">
+      <span className="font-medium wrap-anywhere">{title}</span>
+      <TaskTags tags={tags} />
+    </span>
+  );
+  return body === "" ? (
+    <div className="flex gap-2 px-2 py-3">
+      <span aria-hidden className="whitespace-pre text-muted-foreground">
+        {"   "}
+      </span>
+      {head}
+    </div>
+  ) : (
+    <details className="group">
+      <summary className="flex cursor-pointer list-none gap-2 px-2 py-3 outline-none hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+        <span aria-hidden className="text-primary group-open:hidden">
+          [+]
+        </span>
+        <span aria-hidden className="hidden text-primary group-open:inline">
+          [-]
+        </span>
+        {head}
+      </summary>
+      <p className="px-2 pb-3 text-sm wrap-anywhere whitespace-pre-line text-muted-foreground">
+        {body}
+      </p>
+    </details>
   );
 }

@@ -1,0 +1,158 @@
+import { describe, expect, it } from "vitest";
+
+import file from "../public/library.json";
+import fileText from "../public/library.json?raw";
+import {
+  checkLibrary,
+  filterTasks,
+  libraryFile,
+  parseLibrary,
+  parseTags,
+  tagsOf,
+} from "./library";
+import type { LibraryTask } from "./library";
+import { MAX_TASK_TAGS, TEXT_MAX } from "./limits";
+
+function task(title: string, ...tags: string[]): LibraryTask {
+  return { body: "", image: null, tags, title };
+}
+
+describe("the file of the library", () => {
+  // 🚨 What keeps a wrong edit of the file out of the repository.
+  it("is right, and not empty", () => {
+    const { problems, tasks } = checkLibrary(file);
+    expect(problems).toEqual([]);
+    expect(tasks.length).toBeGreaterThan(0);
+  });
+
+  it("is written the way the export writes it", () => {
+    expect(libraryFile(parseLibrary(file) ?? [])).toBe(
+      fileText.replaceAll("\r\n", "\n")
+    );
+  });
+});
+
+describe("writing a library", () => {
+  it("gives a file that reads back the same", () => {
+    const tasks = [
+      { body: '兩行\n「引號」"', image: null, tags: [], title: "一" },
+      { body: "", image: "library/a.webp", tags: ["甲", "乙"], title: "二" },
+    ];
+    expect(parseLibrary(JSON.parse(libraryFile(tasks)))).toEqual(tasks);
+    expect(parseLibrary(JSON.parse(libraryFile([])))).toEqual([]);
+  });
+});
+
+describe("reading a library", () => {
+  const problemsOf = (...tasks: unknown[]) => checkLibrary({ tasks }).problems;
+
+  it("fills in what a task may leave out", () => {
+    expect(parseLibrary({ tasks: [{ title: "任務" }] })).toEqual([
+      { body: "", image: null, tags: [], title: "任務" },
+    ]);
+    expect(parseLibrary({ tasks: [] })).toEqual([]);
+  });
+
+  it("refuses what is not a library", () => {
+    for (const raw of [null, [], "tasks", {}, { tasks: {} }]) {
+      expect(parseLibrary(raw)).toBeNull();
+    }
+    expect(parseLibrary({ sets: [], tasks: [] })).toBeNull();
+  });
+
+  it("names the task and what is wrong with it", () => {
+    expect(problemsOf({ title: "好的" }, { title: "好的" })).toEqual([
+      "第 2 個任務「好的」：標題和前面的任務重複",
+    ]);
+    expect(problemsOf({ tag: ["a"], title: "打錯字" })).toEqual([
+      "第 1 個任務「打錯字」：不認得「tag」",
+    ]);
+    expect(problemsOf("任務")).toHaveLength(1);
+  });
+
+  it("holds every text to the limits of a card", () => {
+    const long = (length: number) => "字".repeat(length);
+    const wrong = [
+      {},
+      { title: "" },
+      { title: " 前後空白 " },
+      { title: 5 },
+      { title: long(TEXT_MAX.missionTitle + 1) },
+      { body: long(TEXT_MAX.missionBody + 1), title: "說明太長" },
+      { body: null, title: "說明不是文字" },
+      { tags: "簡單", title: "標籤不是清單" },
+      { tags: ["有 空白"], title: "標籤" },
+      { tags: [""], title: "標籤" },
+      { tags: ["重複", "重複"], title: "標籤" },
+      { tags: [long(TEXT_MAX.tag + 1)], title: "標籤" },
+      {
+        tags: Array.from({ length: MAX_TASK_TAGS + 1 }, (_, at) => `標籤${at}`),
+        title: "標籤太多",
+      },
+      { image: "", title: "圖片" },
+      { image: 3, title: "圖片" },
+    ];
+    for (const entry of wrong) {
+      expect(problemsOf(entry), JSON.stringify(entry)).toHaveLength(1);
+    }
+    expect(
+      problemsOf({
+        body: long(TEXT_MAX.missionBody),
+        image: "library/a.webp",
+        tags: [long(TEXT_MAX.tag)],
+        title: long(TEXT_MAX.missionTitle),
+      })
+    ).toEqual([]);
+  });
+
+  it("counts an emoji as one", () => {
+    expect(
+      problemsOf({ tags: ["👨‍👩‍👧‍👦".repeat(TEXT_MAX.tag)], title: "家" })
+    ).toEqual([]);
+  });
+});
+
+describe("tags", () => {
+  it("are listed with the most used first", () => {
+    expect(
+      tagsOf([task("一", "室內", "簡單"), task("二", "簡單"), task("三")])
+    ).toEqual([
+      { count: 2, tag: "簡單" },
+      { count: 1, tag: "室內" },
+    ]);
+  });
+
+  it("are typed in one line", () => {
+    expect(parseTags(" 室內，簡單、室內 a,b")).toBeNull();
+    expect(parseTags(" 室內，簡單、室內 a")).toEqual(["室內", "簡單", "a"]);
+    expect(parseTags("")).toEqual([]);
+    expect(parseTags("字".repeat(TEXT_MAX.tag + 1))).toBeNull();
+  });
+});
+
+describe("searching", () => {
+  const tasks = [
+    task("留一張小紙條", "文字", "簡單"),
+    task("請喝 Ａ 牌飲料", "禮物"),
+    task("合照", "簡單"),
+  ];
+  const titles = (search: string, tag: string | null = null) =>
+    filterTasks(tasks, { search, tag }).map(({ title }) => title);
+
+  it("looks in the title and the tags, for every word", () => {
+    expect(titles("")).toHaveLength(3);
+    expect(titles("紙條")).toEqual(["留一張小紙條"]);
+    expect(titles("簡單")).toEqual(["留一張小紙條", "合照"]);
+    expect(titles("簡單 合")).toEqual(["合照"]);
+    expect(titles("沒有")).toEqual([]);
+  });
+
+  it("takes full-width for half-width, and any case", () => {
+    expect(titles("a 牌")).toEqual(["請喝 Ａ 牌飲料"]);
+  });
+
+  it("keeps to the tag that was chosen", () => {
+    expect(titles("", "簡單")).toEqual(["留一張小紙條", "合照"]);
+    expect(titles("紙", "禮物")).toEqual([]);
+  });
+});

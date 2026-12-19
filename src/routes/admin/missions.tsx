@@ -1,4 +1,4 @@
-import { useMutation } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import { useState } from "react";
 
 import { api } from "../../../convex/_generated/api";
@@ -16,7 +16,7 @@ import { TextInput } from "../../components/text-input";
 import { Button } from "../../components/ui/button";
 import { preparePhoto } from "../../lib/image";
 import { useRun } from "../../lib/use-run";
-import { PickCards, ShareCards } from "./library-dialogs";
+import { ExportTasks, PickTasks } from "./library-dialogs";
 import { useAdminPage, useAnswers } from "./shell";
 import type { EventData } from "./shell";
 
@@ -31,7 +31,9 @@ export function MissionsPage() {
   const { run } = useRun();
   const [edited, setEdited] = useState<"new" | Mission | null>(null);
   const [removed, setRemoved] = useState<Mission | null>(null);
-  const [library, setLibrary] = useState<"pick" | "share" | null>(null);
+  const [library, setLibrary] = useState<"export" | "pick" | null>(null);
+  // Only whoever keeps the library's file has a use for the export.
+  const me = useQuery(api.admin.accounts.me, { token: key.token });
   const { event, missions, players } = data;
   const isEditable = event.status === "draft" || event.status === "active";
   const unused = missions.filter(({ usedBy }) => usedBy === 0).length;
@@ -150,13 +152,13 @@ export function MissionsPage() {
               從任務庫加入
             </Button>
           ) : null}
-          {missions.length > 0 ? (
+          {me?.role === "super" && missions.length > 0 ? (
             <Button
-              onClick={() => setLibrary("share")}
+              onClick={() => setLibrary("export")}
               size="sm"
               variant="outline"
             >
-              分享到任務庫
+              匯出 JSON
             </Button>
           ) : null}
         </>
@@ -180,10 +182,10 @@ export function MissionsPage() {
         />
       ) : null}
       {library === "pick" ? (
-        <PickCards onClose={() => setLibrary(null)} />
+        <PickTasks onClose={() => setLibrary(null)} />
       ) : null}
-      {library === "share" ? (
-        <ShareCards onClose={() => setLibrary(null)} />
+      {library === "export" ? (
+        <ExportTasks onClose={() => setLibrary(null)} />
       ) : null}
       {removed ? (
         <Confirm

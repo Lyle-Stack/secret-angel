@@ -7,7 +7,6 @@ import { storeAdmin, useAdminToken } from "../../lib/sessions";
 import { AccountsPage } from "./accounts";
 import { ContentPage } from "./content";
 import { EventsPage } from "./events";
-import { LibraryPage } from "./library";
 import { AdminLogin } from "./login";
 import { MissionsPage } from "./missions";
 import { OverviewArea } from "./overview";
@@ -29,7 +28,6 @@ export default function AdminRoutes() {
         <Route element={<OverviewArea token={token} />}>
           <Route element={<EventsPage />} index />
           <Route element={<AccountsPage />} path="accounts" />
-          <Route element={<LibraryPage />} path="library" />
         </Route>
         <Route element={<EventArea token={token} />} path=":eventId">
           <Route element={<Navigate replace to="players" />} index />

@@ -82,38 +82,12 @@ export default defineSchema({
     lockedUntil: v.number(),
   }).index("by_key", ["key"]),
 
-  /**
-   * A card of the library, copied from an event's card. 🚨 Anyone may read it
-   * without signing in. Its picture is the same file as its copies have.
-   */
-  missionSetCards: defineTable({
-    body: v.string(),
-    imageId: v.optional(v.id("_storage")),
-    setId: v.id("missionSets"),
-    title: v.string(),
-  })
-    .index("by_set", ["setId"])
-    .index("by_image", ["imageId"]),
-
-  /** Cards that a manager shared, for any event to take. Newest first. */
-  missionSets: defineTable({
-    /** How many `missionSetCards` it has, so that a list need not read them. */
-    cardCount: v.number(),
-    description: v.string(),
-    name: v.string(),
-    /** At most one of the two. Neither, or a row that is gone: super admins only. */
-    ownerAdminId: v.optional(v.id("admins")),
-    ownerPlayerId: v.optional(v.id("players")),
-  }),
-
   missions: defineTable({
     body: v.string(),
     eventId: v.id("events"),
     imageId: v.optional(v.id("_storage")),
     title: v.string(),
-  })
-    .index("by_event", ["eventId"])
-    .index("by_image", ["imageId"]),
+  }).index("by_event", ["eventId"]),
 
   players: defineTable({
     avatarId: v.optional(v.id("_storage")),
