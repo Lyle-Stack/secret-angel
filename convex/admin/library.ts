@@ -141,7 +141,8 @@ export const removeSet = accountMutation({
     for (const { _id } of cards) {
       await ctx.db.delete("missionSetCards", _id);
     }
-    for (const { imageId } of cards) {
+    // Once each: two cards of a set may have the same picture.
+    for (const imageId of new Set(cards.map((card) => card.imageId))) {
       await dropCardImage(ctx, imageId);
     }
     await ctx.db.delete("missionSets", setId);

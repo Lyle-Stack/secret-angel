@@ -145,6 +145,20 @@ describe("the library of cards", () => {
     expect(must(missions[0]).imageUrl).not.toBeNull();
   });
 
+  it("lets go of a picture that two cards of one set have", async () => {
+    const { first, key, setId, t } = await sharedSet();
+    // The same card again, so the same file.
+    await t.mutation(api.admin.library.share, {
+      ...key,
+      missionIds: [first],
+      to: { setId },
+    });
+    await t.mutation(api.admin.missions.remove, { ...key, missionId: first });
+    expect(await filesOf(t)).toBe(1);
+    await t.mutation(api.admin.library.removeSet, { setId, token: key.token });
+    expect(await filesOf(t)).toBe(0);
+  });
+
   it("gives cards only to an event that can change and has room", async () => {
     const { key, setId, t } = await sharedSet();
     const cardIds = (await cardsOf(t, setId)).map(({ id }) => id);
