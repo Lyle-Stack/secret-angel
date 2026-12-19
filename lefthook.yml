@@ -16,10 +16,13 @@ pre-commit:
       run: bunx oxlint {staged_files}
       glob: "*.{js,ts,tsx}"
     # The library is a file edited by hand, and a wrong one would leave the
-    # front page without it.
+    # front page without it. Its pictures have to be there, and of a kind and
+    # size that an event can keep a copy of.
     - name: library
-      run: bunx vitest run shared/library.test.ts
+      run: bunx vitest run shared/library
       glob:
         - "public/library.json"
+        - "public/images/*"
         - "shared/library*.ts"
+        - "shared/images.ts"
         - "shared/limits.ts"

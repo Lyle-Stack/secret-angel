@@ -378,6 +378,79 @@ describe("cards added together", () => {
     await expect(addCards(cards(1))).resolves.toBe(1);
   });
 
+  it("bring their pictures, each a file of the event's own", async () => {
+    const { key, t } = await newEvent();
+    await t.mutation(api.admin.missions.addMany, {
+      ...key,
+      cards: [
+        { body: "", image: jpeg(), title: "有圖" },
+        { body: "", title: "沒圖" },
+        { body: "", image: jpeg(), title: "也有圖" },
+      ],
+    });
+    const { missions } = await read(t, key);
+    expect(missions.map(({ imageUrl }) => imageUrl !== null)).toEqual([
+      true,
+      false,
+      true,
+    ]);
+    expect(await filesOf(t)).toBe(2);
+
+    await t.mutation(api.admin.missions.remove, {
+      ...key,
+      missionId: must(missions[0]).id,
+    });
+    expect(await filesOf(t)).toBe(1);
+  });
+
+  it("leave nothing behind when one picture is refused", async () => {
+    const { key, t } = await newEvent();
+    const withPicture = (image: ArrayBuffer) =>
+      t.mutation(api.admin.missions.addMany, {
+        ...key,
+        cards: [
+          { body: "", image: jpeg(), title: "好的" },
+          { body: "", image, title: "不行的" },
+        ],
+      });
+    await expect(withPicture(jpeg(IMAGE_MAX_BYTES + 1))).rejects.toThrow(
+      "bad-image"
+    );
+    // What a path without a file answers with: the page of the app.
+    await expect(
+      withPicture(
+        new TextEncoder().encode("<!doctype html>").buffer as ArrayBuffer
+      )
+    ).rejects.toThrow("bad-image");
+    expect((await read(t, key)).missions).toHaveLength(0);
+    expect(await filesOf(t)).toBe(0);
+  });
+
+  it("take a whole event of pictures at once, and not much more", async () => {
+    const { key, t } = await newEvent();
+    const many = (count: number, from = 0) =>
+      Array.from({ length: count }, (_, at) => ({
+        body: "",
+        image: jpeg(),
+        title: `任務 ${from + at}`,
+      }));
+    await t.mutation(api.admin.missions.addMany, {
+      ...key,
+      cards: many(MAX_MISSIONS),
+    });
+    // Room for two more, which the limit of cards would refuse otherwise.
+    for (const { id } of (await read(t, key)).missions.slice(0, 2)) {
+      await t.mutation(api.admin.missions.remove, { ...key, missionId: id });
+    }
+    await expect(
+      t.mutation(api.admin.missions.addMany, { ...key, cards: many(2) })
+    ).rejects.toThrow("too-fast");
+    // Cards without a picture are not counted.
+    await expect(
+      t.mutation(api.admin.missions.addMany, { ...key, cards: cards(2) })
+    ).resolves.toBe(2);
+  });
+
   it("are refused once the event has been revealed", async () => {
     const { key, t } = await runningGame();
     await expect(

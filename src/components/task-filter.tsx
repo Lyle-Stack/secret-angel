@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { useState } from "react";
 
 import { filterTasks, tagsOf } from "../../shared/library";
@@ -56,11 +57,62 @@ export function useTaskFilter(tasks: readonly LibraryTask[]) {
   };
 }
 
-/** The tags of one task. */
+/** The tags of one task. Each stays whole, and they take a second line. */
 export function TaskTags({ tags }: { tags: readonly string[] }) {
   return tags.length === 0 ? null : (
-    <span className="text-sm whitespace-nowrap text-muted-foreground">
-      {tags.map((tag) => `#${tag}`).join(" ")}
+    <span className="flex flex-wrap gap-x-2 text-sm text-primary/85">
+      {tags.map((tag) => (
+        <span className="whitespace-nowrap" key={tag}>
+          #{tag}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+const NO_PICTURE = " ·:· \n:+*+:\n ·:· ";
+
+/**
+ * The picture of a task, filling the place given with `className`. A task
+ * without one keeps the place, so that a list of them stays in line.
+ */
+export function TaskPicture({
+  className,
+  image,
+  isSmall = false,
+}: {
+  className?: string;
+  image: string | null;
+  /** Too small for the sign that says there is none. */
+  isSmall?: boolean;
+}) {
+  const [broken, setBroken] = useState<string | null>(null);
+  const hasPicture = image !== null && image !== broken;
+  return (
+    <span
+      className={cn(
+        "relative block shrink-0 overflow-hidden bg-field",
+        className
+      )}
+    >
+      {hasPicture ? (
+        // Its task is named beside it.
+        <img
+          alt=""
+          className="absolute inset-0 size-full object-cover"
+          loading="lazy"
+          onError={() => setBroken(image)}
+          src={image}
+        />
+      ) : null}
+      {hasPicture || isSmall ? null : (
+        <span
+          aria-hidden
+          className="absolute inset-0 grid place-items-center text-sm/none whitespace-pre text-border [word-spacing:0]"
+        >
+          {NO_PICTURE}
+        </span>
+      )}
     </span>
   );
 }

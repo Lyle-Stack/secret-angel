@@ -39,12 +39,19 @@ export const save = adminMutation({
 
 /**
  * Several new cards at once, as when they are taken from the library: all of
- * them, or none. The library is a file that the browser read, so the texts are
- * checked here like any that a person typed.
+ * this call, or none. The library is files that the browser read, so the texts
+ * and the pictures are checked here like any that a person sent, and a picture
+ * becomes a file of the event's own.
  */
 export const addMany = adminMutation({
   args: {
-    cards: v.array(v.object({ body: v.string(), title: v.string() })),
+    cards: v.array(
+      v.object({
+        body: v.string(),
+        image: v.optional(v.bytes()),
+        title: v.string(),
+      })
+    ),
   },
   handler: async (ctx, { cards }): Promise<number> => {
     requireStatus(ctx.event, "draft", "active");
@@ -56,8 +63,17 @@ export const addMany = adminMutation({
     if (missions.length + texts.length > MAX_MISSIONS) {
       fail("limit-reached");
     }
-    for (const text of texts) {
-      await ctx.db.insert("missions", { ...text, eventId: ctx.event._id });
+    const pictures = cards.filter(({ image }) => image !== undefined).length;
+    if (pictures > 0) {
+      await limitRate(ctx, "pictures", ctx.admin.id, pictures);
+    }
+    for (const [at, text] of texts.entries()) {
+      const image = cards[at]?.image;
+      await ctx.db.insert("missions", {
+        ...text,
+        eventId: ctx.event._id,
+        imageId: image && (await replaceImage(ctx, undefined, image)),
+      });
     }
     return texts.length;
   },

@@ -1,12 +1,13 @@
 import { useMutation } from "convex/react";
 import { useState } from "react";
+import { Link } from "react-router";
 
 import { api } from "../../../convex/_generated/api";
 import { PIN_LENGTH } from "../../../shared/limits";
 import { CenteredCard } from "../../components/layout";
 import { LoginFailureNotice } from "../../components/login-failure";
 import type { LoginFailure } from "../../components/login-failure";
-import { Button } from "../../components/ui/button";
+import { Button, buttonVariants } from "../../components/ui/button";
 import { Field, FieldLabel, Form } from "../../components/ui/field";
 import { Input } from "../../components/ui/input";
 import { storeAdmin } from "../../lib/sessions";
@@ -26,7 +27,20 @@ export function AdminLogin() {
   const isReady = name.trim() !== "" && pin.length === PIN_LENGTH;
 
   return (
-    <CenteredCard title="神秘小天使 管理後台">
+    <CenteredCard
+      footer={
+        <Link
+          className={buttonVariants({
+            className: "bg-background",
+            variant: "ghost",
+          })}
+          to="/"
+        >
+          回首頁
+        </Link>
+      }
+      title="神秘小天使 管理後台"
+    >
       <Form
         className="flex flex-col gap-4"
         onSubmit={(event) => {

@@ -1,7 +1,9 @@
 import { useSyncExternalStore } from "react";
 
+import { imageType } from "../../shared/images";
 import { parseLibrary } from "../../shared/library";
 import type { LibraryTask } from "../../shared/library";
+import { IMAGE_MAX_BYTES } from "../../shared/limits";
 
 /** `undefined` until the file was read, and `null` when it cannot be. */
 let tasks: LibraryTask[] | null | undefined;
@@ -42,6 +44,24 @@ function subscribe(onChange: () => void): () => void {
  */
 export function useLibrary(): LibraryTask[] | null | undefined {
   return useSyncExternalStore(subscribe, () => tasks);
+}
+
+/**
+ * A picture of the library as bytes, for an event to keep a copy of its own.
+ * Throws when it is not a picture that an event takes.
+ */
+export async function readPicture(path: string): Promise<ArrayBuffer> {
+  const response = await fetch(path);
+  const bytes = await response.arrayBuffer();
+  // A path without a file answers with the app, and says that all is well.
+  if (
+    !response.ok ||
+    imageType(new Uint8Array(bytes)) === null ||
+    bytes.byteLength > IMAGE_MAX_BYTES
+  ) {
+    throw new Error(`no picture at ${path}`);
+  }
+  return bytes;
 }
 
 /** Hands the browser a file to keep. */

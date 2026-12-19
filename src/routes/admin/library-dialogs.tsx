@@ -3,20 +3,35 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { api } from "../../../convex/_generated/api";
-import { libraryFile, parseTags, tagsOf } from "../../../shared/library";
-import { MAX_MISSIONS, MAX_TASK_TAGS, TEXT_MAX } from "../../../shared/limits";
+import {
+  inBatches,
+  libraryFile,
+  parseTags,
+  tagsOf,
+} from "../../../shared/library";
+import {
+  ADD_MAX_BYTES,
+  MAX_MISSIONS,
+  MAX_TASK_TAGS,
+  TEXT_MAX,
+} from "../../../shared/limits";
 import { CheckList } from "../../components/check-list";
 import { FormModal } from "../../components/form-modal";
 import { Loading } from "../../components/layout";
-import { useTaskFilter } from "../../components/task-filter";
+import { TaskPicture, useTaskFilter } from "../../components/task-filter";
 import { TextInput } from "../../components/text-input";
 import { Button } from "../../components/ui/button";
 import { HINT, LABEL } from "../../components/ui/field";
-import { download, useLibrary } from "../../lib/library";
+import { download, readPicture, useLibrary } from "../../lib/library";
 import { useRun } from "../../lib/use-run";
 import { useAdminPage } from "./shell";
 
-/** Copies tasks of the library into the event. */
+/**
+ * Copies tasks of the library into the event, each with its picture. All the
+ * pictures are read before anything is sent, so one that cannot be read adds
+ * nothing. Many large ones go in several calls: should a later call fail, the
+ * cards of the earlier ones are in, and show here as taken.
+ */
 export function PickTasks({ onClose }: { onClose: () => void }) {
   const { data, key } = useAdminPage();
   const library = useLibrary();
@@ -58,14 +73,25 @@ export function PickTasks({ onClose }: { onClose: () => void }) {
       onSave={() =>
         hasNothing
           ? Promise.resolve(true)
-          : run(
-              () =>
-                addMany({
-                  ...key,
-                  cards: chosen.map(({ body, title }) => ({ body, title })),
-                }),
-              `已加入 ${chosen.length} 張任務卡`
-            )
+          : run(async () => {
+              const cards = await Promise.all(
+                chosen.map(async ({ body, image, title }) => ({
+                  body,
+                  title,
+                  ...(image === null
+                    ? {}
+                    : { image: await readPicture(image) }),
+                }))
+              );
+              const parts = inBatches(
+                cards,
+                ({ image }) => image?.byteLength ?? 0,
+                ADD_MAX_BYTES
+              );
+              for (const part of parts) {
+                await addMany({ ...key, cards: part });
+              }
+            }, `已加入 ${chosen.length} 張任務卡`)
       }
       title="從任務庫加入"
     >
@@ -94,6 +120,9 @@ export function PickTasks({ onClose }: { onClose: () => void }) {
           </div>
           <CheckList
             choices={shown.map((task) => ({
+              before: (
+                <TaskPicture className="size-10" image={task.image} isSmall />
+              ),
               id: task.title,
               isDisabled: !isFree(task),
               note: isFree(task)
@@ -101,7 +130,7 @@ export function PickTasks({ onClose }: { onClose: () => void }) {
                 : "（已在這場活動裡）",
               text: task.title,
             }))}
-            hint={`加進來的是複本，之後可以在這場活動裡修改和加配圖。這場活動還能加 ${room} 張，已選 ${chosen.length} 張`}
+            hint={`加進來的是複本，配圖也一起複製，之後可以在這場活動裡修改。這場活動還能加 ${room} 張，已選 ${chosen.length} 張`}
             label="要加入的任務"
             onChange={setWanted}
             value={wanted}

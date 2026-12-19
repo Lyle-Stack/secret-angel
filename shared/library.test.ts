@@ -4,6 +4,7 @@ import file from "../public/library.json";
 import {
   checkLibrary,
   filterTasks,
+  inBatches,
   libraryFile,
   parseLibrary,
   parseTags,
@@ -29,7 +30,7 @@ describe("writing a library", () => {
   it("gives a file that reads back the same", () => {
     const tasks = [
       { body: '兩行\n「引號」"', image: null, tags: [], title: "一" },
-      { body: "", image: "library/a.webp", tags: ["甲", "乙"], title: "二" },
+      { body: "", image: "/images/a.webp", tags: ["甲", "乙"], title: "二" },
     ];
     expect(parseLibrary(JSON.parse(libraryFile(tasks)))).toEqual(tasks);
     expect(
@@ -87,6 +88,14 @@ describe("reading a library", () => {
       },
       { image: "", title: "圖片" },
       { image: 3, title: "圖片" },
+      { image: "images/a.webp", title: "圖片" },
+      { image: "/images/a.png", title: "圖片" },
+      { image: "/images/A.webp", title: "圖片" },
+      { image: "/images/../library.json", title: "圖片" },
+      { image: "/images/sub/a.webp", title: "圖片" },
+      { image: "/images/a.webp?x=1", title: "圖片" },
+      { image: "https://example.com/images/a.webp", title: "圖片" },
+      { image: "//example.com/images/a.webp", title: "圖片" },
     ];
     for (const entry of wrong) {
       expect(problemsOf(entry), JSON.stringify(entry)).toHaveLength(1);
@@ -94,17 +103,46 @@ describe("reading a library", () => {
     expect(
       problemsOf({
         body: long(TEXT_MAX.missionBody),
-        image: "library/a.webp",
+        image: "/images/a.webp",
         tags: [long(TEXT_MAX.tag)],
         title: long(TEXT_MAX.missionTitle),
       })
     ).toEqual([]);
   });
 
+  it("takes a picture of the site's own folder, in three kinds", () => {
+    for (const image of [
+      "/images/a.webp",
+      "/images/note-2.jpg",
+      "/images/9.jpeg",
+    ]) {
+      expect(problemsOf({ image, title: "圖片" }), image).toEqual([]);
+    }
+  });
+
   it("counts an emoji as one", () => {
     expect(
       problemsOf({ tags: ["👨‍👩‍👧‍👦".repeat(TEXT_MAX.tag)], title: "家" })
     ).toEqual([]);
+  });
+});
+
+describe("parts of a list", () => {
+  const parts = (sizes: number[], limit: number) =>
+    inBatches(sizes, (size) => size, limit);
+
+  it("stay under the limit, in the order given", () => {
+    expect(parts([], 10)).toEqual([]);
+    expect(parts([4, 4, 4, 0, 6], 10)).toEqual([
+      [4, 4],
+      [4, 0, 6],
+    ]);
+    expect(parts([0, 0, 0], 10)).toEqual([[0, 0, 0]]);
+    expect(parts([5, 5], 10)).toEqual([[5, 5]]);
+  });
+
+  it("leave what is too large alone in its part", () => {
+    expect(parts([3, 12, 3, 3], 10)).toEqual([[3], [12], [3, 3]]);
   });
 });
 

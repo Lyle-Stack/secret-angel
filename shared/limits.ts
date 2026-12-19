@@ -18,6 +18,11 @@ export const LOGIN_MAX_FAILS = 5;
 export const LOGIN_LOCK_MS = 60_000;
 
 export const IMAGE_MAX_BYTES = 500_000;
+/**
+ * Pictures sent with one call that adds cards. A call has a size that the
+ * backend accepts, and this stays well below it.
+ */
+export const ADD_MAX_BYTES = 3_000_000;
 
 export const DEFAULT_POINTS = {
   pointsCorrect: 2,

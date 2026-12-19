@@ -1,5 +1,6 @@
 import { MINUTE, RateLimiter } from "@convex-dev/rate-limiter";
 
+import { MAX_MISSIONS } from "../../shared/limits";
 import { components } from "../_generated/api";
 import type { MutationCtx } from "../_generated/server";
 import { fail } from "./fail";
@@ -14,16 +15,27 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
    * the address is unknown everyone shares one bucket.
    */
   login: { capacity: 60, kind: "token bucket", period: MINUTE, rate: 30 },
+  /**
+   * Pictures that come with cards of the library, counted one by one. A whole
+   * event of them at once, which `image` would refuse after five.
+   */
+  pictures: {
+    capacity: MAX_MISSIONS,
+    kind: "token bucket",
+    period: MINUTE,
+    rate: 30,
+  },
   save: { capacity: 10, kind: "token bucket", period: MINUTE, rate: 20 },
 });
 
-/** Refuses with `too-fast` once `key` did this too often. */
+/** Refuses with `too-fast` once `key` did this too often, `count` at a time. */
 export async function limitRate(
   ctx: MutationCtx,
-  name: "adminWrite" | "guess" | "image" | "save",
-  key: string
+  name: "adminWrite" | "guess" | "image" | "pictures" | "save",
+  key: string,
+  count = 1
 ): Promise<void> {
-  const { ok, retryAfter } = await rateLimiter.limit(ctx, name, { key });
+  const { ok, retryAfter } = await rateLimiter.limit(ctx, name, { count, key });
   if (!ok) {
     fail("too-fast", { retryAfterMs: retryAfter });
   }

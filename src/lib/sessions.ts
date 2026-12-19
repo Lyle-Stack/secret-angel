@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from "react";
 
+import { isCode } from "../../shared/ids";
+
 /**
  * Who this browser is signed in as. An admin and players are kept apart,
  * because the organizer plays too and is both at once.
@@ -24,6 +26,11 @@ export function useAdminToken(): string | null {
 
 export function usePlayerSession(eventCode: string): PlayerSession | null {
   return parse(useStoredPlayers())[eventCode] ?? null;
+}
+
+/** The codes of the events that this browser is signed in to, the latest first. */
+export function usePlayerEvents(): string[] {
+  return Object.keys(parse(useStoredPlayers())).filter(isCode).toReversed();
 }
 
 /** The event that the owner of this personal link is signed in to. */

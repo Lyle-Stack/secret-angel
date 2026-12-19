@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { Checkbox } from "./ui/checkbox";
 import { HINT, LABEL } from "./ui/field";
 
@@ -10,6 +12,8 @@ export function CheckList<Id extends string>({
   value,
 }: {
   choices: readonly {
+    /** Between the box and the text: a small picture. */
+    before?: ReactNode;
     id: Id;
     /** Cannot be chosen, and `note` says why. */
     isDisabled?: boolean;
@@ -25,9 +29,9 @@ export function CheckList<Id extends string>({
     <fieldset className="flex min-w-0 flex-col gap-1">
       <legend className={LABEL}>{label}</legend>
       <p className={HINT}>{hint}</p>
-      {choices.map(({ id, isDisabled = false, note, text }) => (
+      {choices.map(({ before, id, isDisabled = false, note, text }) => (
         <label
-          className={`flex min-h-9 items-center gap-3 ${
+          className={`flex min-h-9 items-center gap-3 py-0.5 ${
             isDisabled ? "text-muted-foreground" : "cursor-pointer"
           }`}
           key={id}
@@ -41,6 +45,7 @@ export function CheckList<Id extends string>({
               )
             }
           />
+          {before}
           <span className="min-w-0 wrap-anywhere">
             {text}
             {note ? (

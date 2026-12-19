@@ -2,14 +2,15 @@ import { MAX_TASK_TAGS, TEXT_MAX } from "./limits";
 import { countCharacters } from "./text";
 
 /**
- * The library of tasks is a file, `public/library.json`. Whoever may push to
- * the repository may change it; nothing of it is in the database.
+ * The library of tasks is a file, `public/library.json`, and its pictures are
+ * files of `public/images/`. Whoever may push to the repository may change
+ * them; nothing of it is in the database.
  */
 
 /** One task, as the file holds it. */
 export interface LibraryTask {
   body: string;
-  /** Kept for a picture, later. Nothing reads it yet. */
+  /** Its picture, as the path the site serves it at: `/images/note.webp`. */
   image: string | null;
   tags: string[];
   /** Tells the tasks apart: no two have the same. */
@@ -17,6 +18,13 @@ export interface LibraryTask {
 }
 
 const KEYS = new Set(["body", "image", "tags", "title"]);
+
+/**
+ * A file of `public/images/`, named in small letters, digits and `-`. From the
+ * root of the site, so it holds on any domain; and never an address elsewhere,
+ * since the page shows whatever this names.
+ */
+const IMAGE_PATH = /^\/images\/[a-z0-9][a-z0-9-]*\.(?:webp|jpe?g)$/u;
 
 /**
  * Reads what the file holds, and says what is wrong with it in words for
@@ -115,6 +123,30 @@ export function filterTasks(
   });
 }
 
+/**
+ * Cuts a list where the next item would bring a part over `limit`, in the
+ * order given. An item larger than the limit is a part by itself.
+ */
+export function inBatches<Item>(
+  items: readonly Item[],
+  sizeOf: (item: Item) => number,
+  limit: number
+): Item[][] {
+  const batches: Item[][] = [];
+  let size = 0;
+  for (const item of items) {
+    const last = batches.at(-1);
+    if (last === undefined || size + sizeOf(item) > limit) {
+      batches.push([item]);
+      size = sizeOf(item);
+    } else {
+      last.push(item);
+      size += sizeOf(item);
+    }
+  }
+  return batches;
+}
+
 function quoted(value: string | null): string {
   return JSON.stringify(value);
 }
@@ -150,8 +182,13 @@ function checkTask(entry: unknown): {
       `標籤最多 ${MAX_TASK_TAGS} 個，每個 1 到 ${TEXT_MAX.tag} 個字，不含空白，不重複`
     );
   }
-  if (image !== null && (typeof image !== "string" || image === "")) {
-    problems.push("image 要是 null 或一段文字");
+  if (
+    image !== null &&
+    (typeof image !== "string" || !IMAGE_PATH.test(image))
+  ) {
+    problems.push(
+      'image 要是 null，或 public/images/ 裡的檔案，像 "/images/note.webp"：檔名用小寫英文、數字和 -，副檔名 webp、jpg 或 jpeg'
+    );
   }
   return problems.length === 0
     ? { problems, task: { body, image, tags, title } as LibraryTask }

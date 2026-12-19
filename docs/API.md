@@ -6,7 +6,7 @@
 
 | 路徑 | 畫面 | 需要 |
 | --- | --- | --- |
-| `/` | 首頁：「請使用主辦人給你的連結」、管理員登入的按鈕，以及任務庫（讀 `/library.json`，可以搜尋和按標籤篩選） | — |
+| `/` | 首頁：「請使用主辦人給你的連結」、這個瀏覽器登入過的活動（「你參加的活動」，按了回到那場活動）、管理員登入的按鈕，以及任務庫（讀 `/library.json`，可以搜尋和按標籤篩選，按一張卡看大圖和完整說明） | — |
 | `/e/:code` | 8 登入；登入後依狀態顯示 9、12 或 13 | 組員 |
 | `/e/:code/guess` | 10 猜測 | 組員 |
 | `/e/:code/me` | 11 個人設定 | 組員 |
@@ -97,7 +97,7 @@
 | `players.remove({ playerId })` | Draft；Active 時要沒有任何猜測紀錄、剩下至少 3 人，並自動接好配對 |
 | `players.setLeft({ playerId, hasLeft, countsInScore })` | Active、Reveal、Finished。`countsInScore` 只在 Active 可改；不納入計分的人在 Active 之後不能改回沒離開 |
 | `missions.save({ missionId \| null, title, body })`、`missions.setImage({ missionId, bytes \| null })`、`missions.remove({ missionId })` | Reveal 之前 |
-| `missions.addMany({ cards: [{ title, body }] })`：一次新增幾張，回傳張數。給「從任務庫加入」用。每張的文字照 `save` 的規則檢查，有一張不合格或超過 60 張就全部不加 | Reveal 之前 |
+| `missions.addMany({ cards: [{ title, body, image? }] })`：一次新增幾張，回傳張數。給「從任務庫加入」用。每張的文字照 `save` 的規則檢查，`image` 是配圖的位元組，照 `setImage` 的規則檢查後存成這場活動自己的檔案。有一張不合格或超過 60 張，這一次呼叫就全部不加，也不留下任何檔案 | Reveal 之前 |
 | `pairing.save({ expectedVersion, rows: [{ angelId, wardId, missionId }] })` | Draft（可不完整）、Active（每人都有小主人和任務卡，而且合法） |
 | `pairing.randomize({ expectedVersion, mode: "fill" \| "all" })` | Draft |
 | `pairing.deal({ expectedVersion })` | Draft |
@@ -119,12 +119,12 @@
 
 ### 任務庫（`public/library.json`）
 
-任務庫**不在資料庫裡**，是 repo 裡的一個檔案，跟網站一起部署，任何人都讀得到。能 push 的人才能改，所以沒有相關的查詢、權限或上限。
+任務庫**不在資料庫裡**，是 repo 裡的一個檔案，配圖是 `public/images/` 裡的檔案，都跟網站一起部署，任何人都讀得到。能 push 的人才能改，所以沒有相關的查詢或權限。
 
 ```json
 {
   "tasks": [
-    { "title": "標題", "body": "說明", "tags": ["標籤"], "image": null }
+    { "title": "標題", "body": "說明", "tags": ["標籤"], "image": "/images/note.webp" }
   ]
 }
 ```
@@ -134,13 +134,17 @@
 | `title` | 必填，1 到 40 個字，前後不留空白。**不能重複**：程式用標題分辨任務 |
 | `body` | 可省略，最多 1000 個字 |
 | `tags` | 可省略，最多 3 個，每個 1 到 8 個字，不含空白，不重複 |
-| `image` | 可省略。為之後的配圖保留，目前程式不讀 |
+| `image` | 可省略或填 `null`。配圖在網站上的路徑，從根目錄寫起：`/images/檔名`，檔案放在 `public/images/`。檔名只用小寫英文、數字和 `-`，副檔名 `webp`、`jpg` 或 `jpeg`。**不接受別的網址**：頁面會直接顯示這個欄位指到的東西 |
 
-- 規則寫在 `shared/library.ts` 的 `checkLibrary`。`shared/library.test.ts` 會檢查這個檔案，寫錯時測試不會過，並指出是第幾個任務、哪裡不對。commit 這個檔案時，`lefthook.yml` 會自動跑這個測試。
+- 規則寫在 `shared/library.ts` 的 `checkLibrary`。`shared/library.test.ts` 會檢查這個檔案，寫錯時測試不會過，並指出是第幾個任務、哪裡不對。
+- `shared/library-images.test.ts` 檢查每一張配圖：檔案要存在，內容要真的是 JPEG 或 WebP，而且不超過 500 KB（活動收配圖的上限）。
+- commit 這個檔案或 `public/images/` 裡的檔案時，`lefthook.yml` 會自動跑這兩個測試。
 - 瀏覽器讀檔時用同一個函式檢查；讀不到或格式不對，首頁顯示「任務庫暫時無法顯示」。
 - 搜尋和標籤篩選都在瀏覽器裡做，比對標題和標籤，全形半形、大小寫視為相同。
 - 「從任務庫加入」把勾選的任務用 `missions.addMany` 複製進活動，之後和任務庫互不影響。標題和活動裡的任務卡相同的，視為已經加過，不能再選。
-- 「匯出 JSON」只有 Super Admin 看得到，在瀏覽器裡把這場活動的任務卡寫成同一個格式的檔案下載，不經過伺服器。把內容貼進 `public/library.json` 的 `tasks`，commit 並部署後才會出現在任務庫。
+- 配圖也是複製：瀏覽器先把勾選的配圖全部讀進來，再把位元組交給 `missions.addMany`，伺服器存成這場活動自己的檔案。有一張讀不到（或讀到的不是圖片），就什麼都不加。
+- 一次呼叫帶的配圖合計不超過 3 MB（`ADD_MAX_BYTES`；Convex 的上限是 16 MiB）。超過時瀏覽器分成幾次呼叫，每一次各自「全部加入或全部不加」。後面的呼叫失敗時，前面加進去的任務卡會留著，並在視窗裡標示成已加過。
+- 「匯出 JSON」只有 Super Admin 看得到，在瀏覽器裡把這場活動的任務卡寫成同一個格式的檔案下載，不經過伺服器。只有文字，`image` 一律是 `null`。把內容貼進 `public/library.json` 的 `tasks`，commit 並部署後才會出現在任務庫。
 
 ### 內部函式
 
