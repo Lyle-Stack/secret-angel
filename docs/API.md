@@ -6,8 +6,7 @@
 
 | 路徑 | 畫面 | 需要 |
 | --- | --- | --- |
-| `/` | 首頁：「請使用主辦人給你的連結」、管理員登入的按鈕，以及公開的任務卡庫 | — |
-| `/cards/:setId` | 任務卡庫裡的一組，列出每張卡的標題、說明、配圖 | — |
+| `/` | 首頁：「請使用主辦人給你的連結」、管理員登入的按鈕，以及任務庫（讀 `/library.json`，可以搜尋和按標籤篩選） | — |
 | `/e/:code` | 8 登入；登入後依狀態顯示 9、12 或 13 | 組員 |
 | `/e/:code/guess` | 10 猜測 | 組員 |
 | `/e/:code/me` | 11 個人設定 | 組員 |
@@ -22,7 +21,6 @@
 | `/admin/:eventId/content` | 6 的內容審查 | 管理員 |
 | `/admin/:eventId/reveal` | 7 | 管理員 |
 | `/admin/accounts` | 2 的管理員列表 | Super Admin |
-| `/admin/library` | 任務庫：每一組和裡面的卡（`?set=` 指定哪一組） | 管理員 |
 | `/stage/:eventId` | 12 或 13 的投影版，沒有任何控制項 | 管理員 |
 | 其他 | 404 | — |
 
@@ -32,8 +30,8 @@
 
 ## 共用規則
 
-- 除了登入、連結查詢和公開的任務卡庫（`library.sets`、`library.cards`），每個公開函式都有 `token` 引數，並由共用的包裝函式換成身分。handler 只能從包裝後的 `ctx` 取得「我是誰」，**不接受用戶端傳來的玩家 ID 當身分**。
-- 包裝有九種：`playerQuery`、`playerMutation`；`viewerQuery` 給揭曉頁，這場活動的組員和管理員都能用；`adminQuery`、`adminMutation` 需帶 `eventId` 並檢查權限；`accountQuery`、`accountMutation` 給不屬於單一活動的資料（活動清單、任務庫）；`superQuery`、`superMutation` 再多檢查角色。活動關閉後，組員的包裝一律回 `event-closed`，登入狀態保留。組員和管理員的寫入都有限流。
+- 除了登入和連結查詢，每個公開函式都有 `token` 引數，並由共用的包裝函式換成身分。handler 只能從包裝後的 `ctx` 取得「我是誰」，**不接受用戶端傳來的玩家 ID 當身分**。
+- 包裝有八種：`playerQuery`、`playerMutation`；`viewerQuery` 給揭曉頁，這場活動的組員和管理員都能用；`adminQuery`、`adminMutation` 需帶 `eventId` 並檢查權限；`accountQuery` 給不屬於單一活動的資料（活動清單）；`superQuery`、`superMutation` 再多檢查角色。活動關閉後，組員的包裝一律回 `event-closed`，登入狀態保留。組員和管理員的寫入都有限流。
 - 所有公開函式都寫 `args` 和 `returns` 驗證。
 - 時間判斷只在 mutation 裡做。query 不使用 `Date.now()`。
 - 登入失敗要**回傳結果，不能丟出錯誤**。丟出錯誤會讓整筆交易復原，錯誤次數就不會被記住，登入鎖定形同虛設。
@@ -99,6 +97,7 @@
 | `players.remove({ playerId })` | Draft；Active 時要沒有任何猜測紀錄、剩下至少 3 人，並自動接好配對 |
 | `players.setLeft({ playerId, hasLeft, countsInScore })` | Active、Reveal、Finished。`countsInScore` 只在 Active 可改；不納入計分的人在 Active 之後不能改回沒離開 |
 | `missions.save({ missionId \| null, title, body })`、`missions.setImage({ missionId, bytes \| null })`、`missions.remove({ missionId })` | Reveal 之前 |
+| `missions.addMany({ cards: [{ title, body }] })`：一次新增幾張，回傳張數。給「從任務庫加入」用。每張的文字照 `save` 的規則檢查，有一張不合格或超過 60 張就全部不加 | Reveal 之前 |
 | `pairing.save({ expectedVersion, rows: [{ angelId, wardId, missionId }] })` | Draft（可不完整）、Active（每人都有小主人和任務卡，而且合法） |
 | `pairing.randomize({ expectedVersion, mode: "fill" \| "all" })` | Draft |
 | `pairing.deal({ expectedVersion })` | Draft |
@@ -113,24 +112,35 @@
 | `reveal.finish()` | Reveal 的結算總覽 |
 | `content.list()` query：全部猜測理由和冒險紀錄，要按顯示答案才訂閱 | 全部 |
 | `content.setHidden({ isHidden, target })`：`target` 是 `{ guessId }` 或 `{ logId }`，所有畫面立即生效 | 全部 |
+| `accounts.me()` query：登入的人的名稱和角色。任何管理員都能呼叫，當管理員的組員回 `event`。「匯出 JSON」按鈕靠它決定要不要顯示 | — |
 | `accounts.list()` query、`accounts.create({ name, eventIds })`、`accounts.resetPin({ adminId })`、`accounts.setDisabled({ adminId, isDisabled })`、`accounts.setEvents({ adminId, eventIds })`、`accounts.setOfEvent({ eventId, adminIds, playerIds })`（Super，`playerIds` 是也要當管理員的組員）。`list` 也列出 Super Admin，但其他函式都不能更改。新增和重設會回傳新密碼，之後不能再讀取 | — |
 
-### `library`：任務卡庫
-
-任務卡庫是管理員從活動分享出來的任務卡，分成一組一組，**任何人不用登入都讀得到**。分享和加入都是複製：之後改活動的卡不會改到任務庫，反過來也一樣。只有配圖是同一個檔案，最後一張用到它的卡消失時才刪除。
-
-| 函式 | 誰 | 說明 |
-| --- | --- | --- |
-| `library.sets()` query | 任何人 | 有卡的每一組：名稱、說明、張數。新的在前 |
-| `library.cards({ setId })` query | 任何人 | 一組的名稱、說明和每張卡的標題、說明、配圖網址；不是任務組的字串回 `null` |
-| `admin.library.list()` query | 管理員 | 每一組（含空的）和 `canEdit` |
-| `admin.library.share({ eventId, missionIds, to })` | 這場活動的管理員 | 把活動的卡複製進任務庫。`to` 是 `{ name, description }`（新的一組）或 `{ setId }`（自己能改的一組）。任何狀態都可以 |
-| `admin.library.pick({ eventId, cardIds })` | 這場活動的管理員 | 把任務庫的卡複製進活動，回傳張數。Reveal 之前，而且不超過 60 張 |
-| `admin.library.updateSet({ setId, name, description })`、`admin.library.removeSet({ setId })`、`admin.library.removeCard({ cardId })` | 分享的人和 Super Admin | 別人的任務組一律回「找不到」 |
-
-公開的兩個查詢**不回傳是誰分享的、來自哪場活動**，也沒有任何人的 ID。
-
 `events.get` 給已離開的組員帶上相關猜測筆數（猜過和被猜的合計），給關閉「納入計分」前的提醒使用。**只有已離開的人才有**，否則主辦人能從數字看出誰被猜了幾次。
+
+### 任務庫（`public/library.json`）
+
+任務庫**不在資料庫裡**，是 repo 裡的一個檔案，跟網站一起部署，任何人都讀得到。能 push 的人才能改，所以沒有相關的查詢、權限或上限。
+
+```json
+{
+  "tasks": [
+    { "title": "標題", "body": "說明", "tags": ["標籤"], "image": null }
+  ]
+}
+```
+
+| 欄位 | 規則 |
+| --- | --- |
+| `title` | 必填，1 到 40 個字，前後不留空白。**不能重複**：程式用標題分辨任務 |
+| `body` | 可省略，最多 1000 個字 |
+| `tags` | 可省略，最多 3 個，每個 1 到 8 個字，不含空白，不重複 |
+| `image` | 可省略。為之後的配圖保留，目前程式不讀 |
+
+- 規則寫在 `shared/library.ts` 的 `checkLibrary`。`shared/library.test.ts` 會檢查這個檔案，寫錯時測試不會過，並指出是第幾個任務、哪裡不對。
+- 瀏覽器讀檔時用同一個函式檢查；讀不到或格式不對，首頁顯示「任務庫暫時無法顯示」。
+- 搜尋和標籤篩選都在瀏覽器裡做，比對標題和標籤，全形半形、大小寫視為相同。
+- 「從任務庫加入」把勾選的任務用 `missions.addMany` 複製進活動，之後和任務庫互不影響。標題和活動裡的任務卡相同的，視為已經加過，不能再選。
+- 「匯出 JSON」只有 Super Admin 看得到，在瀏覽器裡把這場活動的任務卡寫成同一個格式的檔案下載，不經過伺服器。把內容貼進 `public/library.json` 的 `tasks`，commit 並部署後才會出現在任務庫。
 
 ### 內部函式
 
