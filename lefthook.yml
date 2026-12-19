@@ -19,10 +19,10 @@ pre-commit:
     # front page without it. Its pictures have to be there, and of a kind and
     # size that an event can keep a copy of.
     - name: library
-      run: bunx vitest run shared/library
+      run: bunx vitest run shared/library shared/images
       glob:
         - "public/library.json"
         - "public/images/*"
         - "shared/library*.ts"
-        - "shared/images.ts"
+        - "shared/images*.ts"
         - "shared/limits.ts"

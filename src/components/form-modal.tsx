@@ -52,7 +52,9 @@ export function FormModal({
     <Dialog
       disablePointerDismissal
       onOpenChange={(isOpen) => {
-        if (!isOpen) {
+        // What it is saving goes on without it, so it stays to tell the end:
+        // closed and opened again, the same could be sent twice.
+        if (!isOpen && !isBusy) {
           onClose();
         }
       }}
@@ -74,7 +76,9 @@ export function FormModal({
           </Form>
         </DialogBody>
         <DialogFooter>
-          <DialogClose render={<Button variant="ghost" />}>取消</DialogClose>
+          <DialogClose disabled={isBusy} render={<Button variant="ghost" />}>
+            取消
+          </DialogClose>
           <Button
             disabled={isDisabled}
             form={id}

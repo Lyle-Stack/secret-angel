@@ -16,8 +16,9 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
    */
   login: { capacity: 60, kind: "token bucket", period: MINUTE, rate: 30 },
   /**
-   * Pictures that come with cards of the library, counted one by one. A whole
-   * event of them at once, which `image` would refuse after five.
+   * Pictures that come with cards of the library, counted one by one, ten a
+   * call. A whole event of them in a row, which `image` would refuse after
+   * five.
    */
   pictures: {
     capacity: MAX_MISSIONS,

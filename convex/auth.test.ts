@@ -11,7 +11,7 @@ const modules = import.meta.glob(["./**/*.ts", "!./**/*.test.ts"]);
 const ADMIN = { name: "藏鏡人", pin: "4827" };
 
 function setup() {
-  const t = convexTest(schema, modules);
+  const t = convexTest({ modules, schema, transactionLimits: true });
   register(t);
   return t;
 }

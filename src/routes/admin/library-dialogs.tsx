@@ -11,6 +11,7 @@ import {
 } from "../../../shared/library";
 import {
   ADD_MAX_BYTES,
+  ADD_MAX_PICTURES,
   MAX_MISSIONS,
   MAX_TASK_TAGS,
   TEXT_MAX,
@@ -22,6 +23,7 @@ import { TaskPicture, useTaskFilter } from "../../components/task-filter";
 import { TextInput } from "../../components/text-input";
 import { Button } from "../../components/ui/button";
 import { HINT, LABEL } from "../../components/ui/field";
+import { ToldError } from "../../lib/errors";
 import { download, readPicture, useLibrary } from "../../lib/library";
 import { useRun } from "../../lib/use-run";
 import { useAdminPage } from "./shell";
@@ -29,8 +31,8 @@ import { useAdminPage } from "./shell";
 /**
  * Copies tasks of the library into the event, each with its picture. All the
  * pictures are read before anything is sent, so one that cannot be read adds
- * nothing. Many large ones go in several calls: should a later call fail, the
- * cards of the earlier ones are in, and show here as taken.
+ * nothing. More than ten pictures go in several calls: should a later call
+ * fail, the cards of the earlier ones are in, and show here as taken.
  */
 export function PickTasks({ onClose }: { onClose: () => void }) {
   const { data, key } = useAdminPage();
@@ -80,14 +82,22 @@ export function PickTasks({ onClose }: { onClose: () => void }) {
                   title,
                   ...(image === null
                     ? {}
-                    : { image: await readPicture(image) }),
+                    : {
+                        image: await readPicture(image).catch(() => {
+                          throw new ToldError(
+                            `「${title}」的配圖讀不到，沒有加入任何任務卡。請先取消勾選它，或稍後再試`
+                          );
+                        }),
+                      }),
                 }))
               );
-              const parts = inBatches(
-                cards,
-                ({ image }) => image?.byteLength ?? 0,
-                ADD_MAX_BYTES
-              );
+              const parts = inBatches(cards, [
+                { limit: ADD_MAX_PICTURES, of: ({ image }) => (image ? 1 : 0) },
+                {
+                  limit: ADD_MAX_BYTES,
+                  of: ({ image }) => image?.byteLength ?? 0,
+                },
+              ]);
               for (const part of parts) {
                 await addMany({ ...key, cards: part });
               }

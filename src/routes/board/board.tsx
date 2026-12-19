@@ -1,5 +1,5 @@
 import { useQuery } from "convex/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 
 import { api } from "../../../convex/_generated/api";
@@ -22,7 +22,7 @@ import {
   DialogTitle,
 } from "../../components/ui/dialog";
 import { useLibrary } from "../../lib/library";
-import { usePlayerEvents } from "../../lib/sessions";
+import { storePlayer, usePlayerEvents } from "../../lib/sessions";
 
 const FOCUS =
   "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
@@ -85,6 +85,14 @@ export default function Board() {
  */
 function MyEvent({ code }: { code: string }) {
   const event = useQuery(api.auth.lookup, { code, kind: "event" });
+  const isGone = event === null;
+  // A deleted event never comes back, so it is not asked about again. A
+  // closed one may be opened again, and is kept.
+  useEffect(() => {
+    if (isGone) {
+      storePlayer(code, null);
+    }
+  }, [code, isGone]);
   if (!event || event.isClosed) {
     return null;
   }
@@ -153,7 +161,7 @@ function Library({
         </ul>
       )}
       <Dialog onOpenChange={setIsOpen} open={isOpen}>
-        {opened ? <Opened task={opened} /> : null}
+        {opened ? <Opened key={opened.title} task={opened} /> : null}
       </Dialog>
     </Section>
   );
@@ -186,16 +194,20 @@ function Task({
 }
 
 function Opened({ task: { body, image, tags, title } }: { task: LibraryTask }) {
+  const [isBroken, setIsBroken] = useState(false);
   return (
     <DialogContent>
       <DialogTitle>{title}</DialogTitle>
       <TaskTags tags={tags} />
       <DialogBody className="flex flex-col gap-3">
-        {image === null ? null : (
+        {image === null || isBroken ? null : (
+          // Its place is there before it is, so nothing moves when it comes.
+          // All of it shows, whatever its shape.
           <Picture
             alt={`「${title}」的配圖`}
-            className="w-full"
-            imageClassName="w-full"
+            className="aspect-4/3 w-full shrink-0 bg-field"
+            imageClassName="size-full object-contain"
+            onBroken={() => setIsBroken(true)}
             url={image}
           />
         )}

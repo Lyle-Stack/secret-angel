@@ -12,11 +12,14 @@ export function Picture({
   alt,
   className,
   imageClassName,
+  onBroken,
   url,
 }: {
   alt: string;
   className?: string;
   imageClassName?: string;
+  /** It cannot be shown at all. */
+  onBroken?: () => void;
   url: string;
 }) {
   const [image, setImage] = useState<HTMLImageElement | null>(null);
@@ -31,7 +34,7 @@ export function Picture({
         crossOrigin={isPlain ? undefined : "anonymous"}
         key={String(isPlain)}
         loading="lazy"
-        onError={() => setIsPlain(true)}
+        onError={() => (isPlain ? onBroken?.() : setIsPlain(true))}
         onLoad={(event) => setImage(event.currentTarget)}
         src={url}
       />

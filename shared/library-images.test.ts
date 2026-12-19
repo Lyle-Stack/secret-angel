@@ -4,9 +4,9 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import file from "../public/library.json";
-import { imageType } from "./images";
+import { hasMetadata, imageType } from "./images";
 import { checkLibrary } from "./library";
-import { IMAGE_MAX_BYTES } from "./limits";
+import { LIBRARY_IMAGE_MAX_BYTES } from "./limits";
 
 const KINDS = {
   jpeg: "image/jpeg",
@@ -33,14 +33,18 @@ function problemOf(image: string): string | null {
   if (imageType(bytes) !== kind) {
     return `${path} 的內容不是它副檔名說的那種圖片（只收 JPEG 和 WebP）`;
   }
-  return bytes.byteLength > IMAGE_MAX_BYTES
-    ? `${path} 超過 ${IMAGE_MAX_BYTES / 1000} KB`
+  if (hasMetadata(bytes)) {
+    return `${path} 帶著拍攝資訊（EXIF、XMP 或 IPTC），可能有地點和時間：請另存一份不含這些資訊的再放進來`;
+  }
+  return bytes.byteLength > LIBRARY_IMAGE_MAX_BYTES
+    ? `${path} 超過 ${LIBRARY_IMAGE_MAX_BYTES / 1000} KB`
     : null;
 }
 
 describe("the pictures of the library", () => {
-  // 🚨 A task whose picture is missing, or one that an event would refuse to
-  // copy, never reaches the front page.
+  // 🚨 A task whose picture is missing, too heavy for the front page, of a
+  // kind that an event would refuse to copy, or that tells where it was taken,
+  // never reaches the repository.
   it("are files that an event can take", () => {
     const problems = checkLibrary(file).tasks.flatMap(({ image, title }) => {
       const problem = image === null ? null : problemOf(image);

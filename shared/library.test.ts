@@ -129,7 +129,7 @@ describe("reading a library", () => {
 
 describe("parts of a list", () => {
   const parts = (sizes: number[], limit: number) =>
-    inBatches(sizes, (size) => size, limit);
+    inBatches(sizes, [{ limit, of: (size) => size }]);
 
   it("stay under the limit, in the order given", () => {
     expect(parts([], 10)).toEqual([]);
@@ -143,6 +143,22 @@ describe("parts of a list", () => {
 
   it("leave what is too large alone in its part", () => {
     expect(parts([3, 12, 3, 3], 10)).toEqual([[3], [12], [3, 3]]);
+  });
+
+  it("hold to every limit at once", () => {
+    // Pictures by their size, and three of them at most: 0 is a card without.
+    const cut = (sizes: number[]) =>
+      inBatches(sizes, [
+        { limit: 10, of: (size) => size },
+        { limit: 3, of: (size) => (size > 0 ? 1 : 0) },
+      ]);
+    expect(cut([1, 1, 1, 1, 1])).toEqual([
+      [1, 1, 1],
+      [1, 1],
+    ]);
+    expect(cut([1, 0, 1, 0, 1, 0, 1])).toEqual([[1, 0, 1, 0, 1, 0], [1]]);
+    expect(cut([6, 6, 1, 1, 1])).toEqual([[6], [6, 1, 1], [1]]);
+    expect(cut([0, 0, 0, 0])).toEqual([[0, 0, 0, 0]]);
   });
 });
 

@@ -28,7 +28,10 @@ export function usePlayerSession(eventCode: string): PlayerSession | null {
   return parse(useStoredPlayers())[eventCode] ?? null;
 }
 
-/** The codes of the events that this browser is signed in to, the latest first. */
+/**
+ * The codes of the events that this browser is signed in to, the latest
+ * first. One whose event is gone is taken out with `storePlayer(code, null)`.
+ */
 export function usePlayerEvents(): string[] {
   return Object.keys(parse(useStoredPlayers())).filter(isCode).toReversed();
 }

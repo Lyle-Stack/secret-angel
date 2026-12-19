@@ -1,6 +1,6 @@
 import { v } from "convex/values";
 
-import { MAX_MISSIONS, TEXT_MAX } from "../../shared/limits";
+import { ADD_MAX_PICTURES, MAX_MISSIONS, TEXT_MAX } from "../../shared/limits";
 import { parseText } from "../../shared/text";
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
@@ -41,7 +41,8 @@ export const save = adminMutation({
  * Several new cards at once, as when they are taken from the library: all of
  * this call, or none. The library is files that the browser read, so the texts
  * and the pictures are checked here like any that a person sent, and a picture
- * becomes a file of the event's own.
+ * becomes a file of the event's own. Ten pictures at most: Convex lets one
+ * mutation store no more files, so the browser sends more in several calls.
  */
 export const addMany = adminMutation({
   args: {
@@ -64,6 +65,9 @@ export const addMany = adminMutation({
       fail("limit-reached");
     }
     const pictures = cards.filter(({ image }) => image !== undefined).length;
+    if (pictures > ADD_MAX_PICTURES) {
+      fail("limit-reached");
+    }
     if (pictures > 0) {
       await limitRate(ctx, "pictures", ctx.admin.id, pictures);
     }

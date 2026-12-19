@@ -5,6 +5,17 @@ import type { ErrorCode } from "../../shared/errors";
 
 const UNEXPECTED = "發生問題，請再試一次";
 
+/**
+ * A failure that happened in the browser, already in words for the person.
+ * The server's refusals come as codes instead.
+ */
+export class ToldError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ToldError";
+  }
+}
+
 interface Refusal {
   code: ErrorCode;
   retryAfterMs?: number;
@@ -25,6 +36,9 @@ export function codeOf(error: unknown): ErrorCode | null {
 }
 
 export function messageOf(error: unknown): string {
+  if (error instanceof ToldError) {
+    return error.message;
+  }
   const refusal = refusalOf(error);
   if (!refusal) {
     return UNEXPECTED;

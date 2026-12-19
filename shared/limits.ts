@@ -19,9 +19,16 @@ export const LOGIN_LOCK_MS = 60_000;
 
 export const IMAGE_MAX_BYTES = 500_000;
 /**
- * Pictures sent with one call that adds cards. A call has a size that the
- * backend accepts, and this stays well below it.
+ * A picture of the library. Smaller than what an event takes, since the front
+ * page shows every one of them, each in the size of its file.
  */
+export const LIBRARY_IMAGE_MAX_BYTES = 150_000;
+/**
+ * Pictures that come with one call that adds cards. Convex lets one mutation
+ * store ten files, and no more.
+ */
+export const ADD_MAX_PICTURES = 10;
+/** Their size together, well below the 16 MiB that one call may carry. */
 export const ADD_MAX_BYTES = 3_000_000;
 
 export const DEFAULT_POINTS = {

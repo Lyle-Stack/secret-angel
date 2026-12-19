@@ -1,6 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { IMAGE_MAX_BYTES, MAX_MISSIONS, TEXT_MAX } from "../shared/limits";
+import {
+  ADD_MAX_PICTURES,
+  IMAGE_MAX_BYTES,
+  MAX_MISSIONS,
+  TEXT_MAX,
+} from "../shared/limits";
 import { HOUR_MS } from "../shared/time";
 import { api } from "./_generated/api";
 import {
@@ -416,7 +421,7 @@ describe("cards added together", () => {
     await expect(withPicture(jpeg(IMAGE_MAX_BYTES + 1))).rejects.toThrow(
       "bad-image"
     );
-    // What a path without a file answers with: the page of the app.
+    // What a server may answer for a path without a file: a page, not a picture.
     await expect(
       withPicture(
         new TextEncoder().encode("<!doctype html>").buffer as ArrayBuffer
@@ -426,25 +431,49 @@ describe("cards added together", () => {
     expect(await filesOf(t)).toBe(0);
   });
 
-  it("take a whole event of pictures at once, and not much more", async () => {
+  it("take ten pictures a call, which is all that Convex stores at once", async () => {
     const { key, t } = await newEvent();
-    const many = (count: number, from = 0) =>
+    const addCards = (
+      list: { body: string; image?: ArrayBuffer; title: string }[]
+    ) => t.mutation(api.admin.missions.addMany, { ...key, cards: list });
+    const withPictures = (count: number, from = 0) =>
       Array.from({ length: count }, (_, at) => ({
         body: "",
         image: jpeg(),
-        title: `任務 ${from + at}`,
+        title: `有圖 ${from + at}`,
       }));
-    await t.mutation(api.admin.missions.addMany, {
-      ...key,
-      cards: many(MAX_MISSIONS),
-    });
+
+    await expect(addCards(withPictures(ADD_MAX_PICTURES + 1))).rejects.toThrow(
+      "limit-reached"
+    );
+    expect(await filesOf(t)).toBe(0);
+    // Cards without a picture do not count towards the ten.
+    await expect(
+      addCards([...withPictures(ADD_MAX_PICTURES), ...cards(5)])
+    ).resolves.toBe(ADD_MAX_PICTURES + 5);
+    expect(await filesOf(t)).toBe(ADD_MAX_PICTURES);
+  });
+
+  it("take a whole event of pictures in a row, and not much more", async () => {
+    const { key, t } = await newEvent();
+    const addPictures = (count: number, from: number) =>
+      t.mutation(api.admin.missions.addMany, {
+        ...key,
+        cards: Array.from({ length: count }, (_, at) => ({
+          body: "",
+          image: jpeg(),
+          title: `任務 ${from + at}`,
+        })),
+      });
+    for (let from = 0; from < MAX_MISSIONS; from += ADD_MAX_PICTURES) {
+      await addPictures(ADD_MAX_PICTURES, from);
+    }
+    expect(await filesOf(t)).toBe(MAX_MISSIONS);
     // Room for two more, which the limit of cards would refuse otherwise.
     for (const { id } of (await read(t, key)).missions.slice(0, 2)) {
       await t.mutation(api.admin.missions.remove, { ...key, missionId: id });
     }
-    await expect(
-      t.mutation(api.admin.missions.addMany, { ...key, cards: many(2) })
-    ).rejects.toThrow("too-fast");
+    await expect(addPictures(2, MAX_MISSIONS)).rejects.toThrow("too-fast");
     // Cards without a picture are not counted.
     await expect(
       t.mutation(api.admin.missions.addMany, { ...key, cards: cards(2) })

@@ -23,7 +23,7 @@ export const NOW = 1_800_000 * 1_000_000 - ((1_800_000 * 1_000_000) % HOUR_MS);
 export type Backend = ReturnType<typeof newBackend>;
 
 export function newBackend() {
-  const t = convexTest(schema, modules);
+  const t = convexTest({ modules, schema, transactionLimits: true });
   register(t);
   return t;
 }

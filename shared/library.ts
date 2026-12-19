@@ -124,27 +124,37 @@ export function filterTasks(
 }
 
 /**
- * Cuts a list where the next item would bring a part over `limit`, in the
- * order given. An item larger than the limit is a part by itself.
+ * Cuts a list where the next item would bring a part over one of the limits,
+ * in the order given. An item over a limit by itself is a part by itself.
  */
 export function inBatches<Item>(
   items: readonly Item[],
-  sizeOf: (item: Item) => number,
-  limit: number
+  measures: readonly { limit: number; of: (item: Item) => number }[]
 ): Item[][] {
+  const limits = measures.map(({ limit }) => limit);
   const batches: Item[][] = [];
-  let size = 0;
+  let sizes: number[] = [];
   for (const item of items) {
+    const added = measures.map(({ of }) => of(item));
+    const together = sum(sizes, added);
     const last = batches.at(-1);
-    if (last === undefined || size + sizeOf(item) > limit) {
+    if (last === undefined || isOver(together, limits)) {
       batches.push([item]);
-      size = sizeOf(item);
+      sizes = added;
     } else {
       last.push(item);
-      size += sizeOf(item);
+      sizes = together;
     }
   }
   return batches;
+}
+
+function sum(one: readonly number[], other: readonly number[]): number[] {
+  return other.map((value, at) => value + (one[at] ?? 0));
+}
+
+function isOver(sizes: readonly number[], limits: readonly number[]): boolean {
+  return sizes.some((size, at) => size > (limits[at] ?? 0));
 }
 
 function quoted(value: string | null): string {

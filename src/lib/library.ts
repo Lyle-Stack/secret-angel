@@ -19,7 +19,8 @@ async function read(): Promise<void> {
     const response = await fetch("/library.json", { cache: "no-cache" });
     tasks = response.ok ? parseLibrary(await response.json()) : null;
   } catch {
-    // Not there, or not JSON: a path without a file answers with the app.
+    // Not there, or not JSON: a server may answer a path without a file
+    // with a page.
     tasks = null;
   }
   isReading = false;
@@ -53,7 +54,8 @@ export function useLibrary(): LibraryTask[] | null | undefined {
 export async function readPicture(path: string): Promise<ArrayBuffer> {
   const response = await fetch(path);
   const bytes = await response.arrayBuffer();
-  // A path without a file answers with the app, and says that all is well.
+  // A path without a file is refused by the site, but another server may
+  // answer it with a page and say that all is well: hence the look inside.
   if (
     !response.ok ||
     imageType(new Uint8Array(bytes)) === null ||
