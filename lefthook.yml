@@ -15,3 +15,11 @@ pre-commit:
     - name: lint
       run: bunx oxlint {staged_files}
       glob: "*.{js,ts,tsx}"
+    # The library is a file edited by hand, and a wrong one would leave the
+    # front page without it.
+    - name: library
+      run: bunx vitest run shared/library.test.ts
+      glob:
+        - "public/library.json"
+        - "shared/library*.ts"
+        - "shared/limits.ts"

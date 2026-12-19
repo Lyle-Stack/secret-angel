@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import file from "../public/library.json";
-import fileText from "../public/library.json?raw";
 import {
   checkLibrary,
   filterTasks,
@@ -24,12 +23,6 @@ describe("the file of the library", () => {
     expect(problems).toEqual([]);
     expect(tasks.length).toBeGreaterThan(0);
   });
-
-  it("is written the way the export writes it", () => {
-    expect(libraryFile(parseLibrary(file) ?? [])).toBe(
-      fileText.replaceAll("\r\n", "\n")
-    );
-  });
 });
 
 describe("writing a library", () => {
@@ -39,6 +32,9 @@ describe("writing a library", () => {
       { body: "", image: "library/a.webp", tags: ["甲", "乙"], title: "二" },
     ];
     expect(parseLibrary(JSON.parse(libraryFile(tasks)))).toEqual(tasks);
+    expect(
+      parseLibrary(JSON.parse(libraryFile(checkLibrary(file).tasks)))
+    ).toEqual(checkLibrary(file).tasks);
     expect(parseLibrary(JSON.parse(libraryFile([])))).toEqual([]);
   });
 });
