@@ -21,22 +21,25 @@ function patternOf(id: string): boolean[][] {
 
 /**
  * Their picture, or a random pattern of blocks. It comes from the id, so it is
- * theirs from the import on, whatever they are called later.
+ * theirs from the import on, whatever they are called later. `isReveal`: their
+ * picture comes out of characters.
  */
 export function PersonAvatar({
   className,
   id,
+  isReveal = false,
   size = "md",
   url,
 }: {
   className?: string;
   /** `null` for somebody who left: nothing may tell who it was. */
   id: string | null;
+  isReveal?: boolean;
   size?: keyof typeof SIZES;
   url: string | null;
 }) {
   const box = cn("shrink-0 bg-field", SIZES[size], className);
-  if (url !== null && size === "lg") {
+  if (url !== null && isReveal) {
     return (
       <Picture
         alt=""
@@ -47,7 +50,10 @@ export function PersonAvatar({
     );
   }
   if (url !== null) {
-    return <img alt="" className={cn(box, "object-cover")} src={url} />;
+    // Square also in a narrow place: a picture is no wider than that otherwise.
+    return (
+      <img alt="" className={cn(box, "max-w-none object-cover")} src={url} />
+    );
   }
   if (id === null) {
     return (

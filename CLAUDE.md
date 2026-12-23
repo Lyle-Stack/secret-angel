@@ -33,6 +33,7 @@
 - 介面文字用繁體中文，用語對照 CONTEXT。
 - **介面先用 `src/components/` 現成的元件**：`ui/` 是 shadcn/ui 的 Base UI 版，`ascii/` 是複製來的 ASCII 元件。不再加第二套元件庫。對照表和顏色分區在 `docs/adr/0011-shadcn-base-ui.md`。
 - 區塊用標題和格線分組，不要預設用 `Card`。顏色只改 `src/styles.css` 的變數，不在頁面寫死。沒有圓角。
+- 任務庫的配圖照 README「任務庫的配圖怎麼做」：畫面寫在 `scripts/art/style.ts`，用 `bun run art:prompts` 產生提示詞給使用者貼進畫圖的 AI，拿到圖後用 `bun run art:finish` 處理。AI 給的原圖、參考用的他人作品都不 commit。改了 `STYLE` 要同步改 README。
 - 組員的手機只載入需要的程式。新增套件時確認它進了哪一包，後台專用的不能進主檔。
 - Convex 的用法以 `node_modules/convex/docs/` 為準。
 - 計分、揭曉、配對先寫測試再寫程式。

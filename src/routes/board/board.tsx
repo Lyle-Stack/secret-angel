@@ -7,7 +7,6 @@ import type { LibraryTask } from "../../../shared/library";
 import { AsciiBackground } from "../../components/ascii/ascii-background";
 import { Frame } from "../../components/frame";
 import { Loading, Nothing, Section } from "../../components/layout";
-import { Picture } from "../../components/photo";
 import { SourceLink } from "../../components/source-link";
 import {
   TaskPicture,
@@ -134,7 +133,10 @@ function Library({
   return (
     <Section title={`任務庫 ${tasks.length} 個`}>
       <p className="text-sm text-muted-foreground">
-        小天使可以偷偷為小主人做的事。辦活動時，主辦人可以在後台把這些任務加進活動。
+        小天使可以邀請小主人一起做的事，任務裡的「夥伴」就是你的小主人。辦活動時，主辦人可以在後台把這些任務加進活動。
+      </p>
+      <p className="text-sm">
+        小提醒：邀約時別說這是任務，平常也多約幾位別人，比較不會被猜到你是小天使。
       </p>
       {controls}
       {isNarrowed ? (
@@ -202,13 +204,13 @@ function Opened({ task: { body, image, tags, title } }: { task: LibraryTask }) {
       <DialogBody className="flex flex-col gap-3">
         {image === null || isBroken ? null : (
           // Its place is there before it is, so nothing moves when it comes.
-          // All of it shows, whatever its shape.
-          <Picture
+          // All of it shows, whatever its shape, and at once: the card has
+          // shown it already, so it does not come in characters first.
+          <img
             alt={`「${title}」的配圖`}
-            className="aspect-4/3 w-full shrink-0 bg-field"
-            imageClassName="size-full object-contain"
-            onBroken={() => setIsBroken(true)}
-            url={image}
+            className="aspect-4/3 w-full shrink-0 bg-field object-contain"
+            onError={() => setIsBroken(true)}
+            src={image}
           />
         )}
         <p className="wrap-anywhere whitespace-pre-line">{body}</p>

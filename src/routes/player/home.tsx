@@ -43,6 +43,11 @@ export function HomePage() {
         {game.mission?.imageUrl ? (
           <Photo alt="任務配圖" url={game.mission.imageUrl} />
         ) : null}
+        {game.mission && isRunning ? (
+          <p className="text-sm text-muted-foreground">
+            小提醒：邀約時別說這是任務，平常也多約幾位別人，比較不會被猜到你是小天使。
+          </p>
+        ) : null}
       </Section>
       <AdventureLog isEditable={isRunning} />
       <Rules />
@@ -102,7 +107,7 @@ function Ward() {
   return (
     <Section title="我的小主人">
       <div className="flex items-center gap-4">
-        <PersonAvatar id={id} size="lg" url={avatarUrl} />
+        <PersonAvatar id={id} isReveal size="lg" url={avatarUrl} />
         <div>
           <p className="text-2xl font-bold wrap-anywhere">{displayName}</p>
           {name !== undefined && name !== displayName ? (

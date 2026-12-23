@@ -306,7 +306,7 @@ function TruthCard({
     <div className="flex min-h-0 w-full flex-1 flex-col gap-4">
       <div className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
         <div className="flex min-w-0 items-center gap-3 max-sm:flex-col max-sm:text-center">
-          <PublicAvatar className="size-20" person={ward} size="lg" />
+          <PublicAvatar className="size-20" isReveal person={ward} size="lg" />
           <span className="text-xl font-bold wrap-anywhere">
             {nameOf(ward)}
           </span>
@@ -338,7 +338,7 @@ function TruthCard({
             </li>
           ))}
         </ul>
-        <DeedDetails deed={item} isProjected={isProjected} />
+        <DeedDetails deed={item} isProjected={isProjected} isReveal />
       </div>
     </div>
   );

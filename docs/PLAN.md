@@ -81,7 +81,7 @@ convex/
   admin/     events  players  missions  pairing  rounds  reveal  content  accounts
   bootstrap.ts  dev.ts
   lib/       密碼、登入狀態、圖片、限流等共用程式
-scripts/    test-area 部署到測試區，keys 和 admin 是第一次設定
+scripts/    test-area 部署到測試區，keys 和 admin 是第一次設定，art/ 是任務庫配圖的提示詞和後製
 shared/                                         ← 前後端共用的純函式
   scoring  reveal  results  pairing  dealing  guessing  roster  rounds  start  text  time  ids  limits  errors
 src/
@@ -111,6 +111,7 @@ src/
 | input-otp、sonner | 1.5.0、2.0.8 |
 | react-router | 8.5.4 |
 | @playwright/test | 1.66.0 |
+| sharp（只在開發時） | 0.35.5 |
 | typescript | 7.0.2 |
 
 套件管理用 Bun，和你其他專案一致。

@@ -7,10 +7,12 @@ import { nameOf } from "../../lib/people";
 
 export function PublicAvatar({
   className,
+  isReveal,
   person,
   size,
 }: {
   className?: string;
+  isReveal?: boolean;
   person: PublicPerson;
   size?: "lg" | "md" | "sm";
 }) {
@@ -20,6 +22,7 @@ export function PublicAvatar({
     <PersonAvatar
       className={className}
       id={person.id}
+      isReveal={isReveal}
       size={size}
       url={person.avatarUrl}
     />
@@ -30,7 +33,12 @@ export function PublicAvatar({
 export function Portrait({ person }: { person: PublicPerson }) {
   return (
     <div className="flex min-w-0 flex-col items-center gap-2 text-center">
-      <PublicAvatar className="size-20 sm:size-28" person={person} size="lg" />
+      <PublicAvatar
+        className="size-20 sm:size-28"
+        isReveal
+        person={person}
+        size="lg"
+      />
       <span className="text-xl font-bold wrap-anywhere">{nameOf(person)}</span>
     </div>
   );
@@ -64,18 +72,22 @@ function Illustrated({
   alt,
   children,
   isProjected,
+  isReveal,
   url,
 }: {
   alt: string;
   children: ReactNode;
   isProjected: boolean;
+  isReveal: boolean;
   url: string | null;
 }) {
   if (!isProjected) {
     return (
       <div className="flex flex-col gap-2">
         {children}
-        {url === null ? null : <Photo alt={alt} url={url} />}
+        {url === null ? null : (
+          <Photo alt={alt} isReveal={isReveal} url={url} />
+        )}
       </div>
     );
   }
@@ -103,9 +115,12 @@ function Illustrated({
 export function DeedDetails({
   deed: { log, mission },
   isProjected = false,
+  isReveal = false,
 }: {
   deed: Deed;
+  /** Only during the reveal. */
   isProjected?: boolean;
+  isReveal?: boolean;
 }) {
   // Who left has both covered for the same reason: said once.
   if (log.kind === "left") {
@@ -125,6 +140,7 @@ export function DeedDetails({
             <Illustrated
               alt="任務配圖"
               isProjected={isProjected}
+              isReveal={isReveal}
               url={card.imageUrl}
             >
               <p className="font-bold">任務：{card.title}</p>
@@ -140,6 +156,7 @@ export function DeedDetails({
           <Illustrated
             alt="冒險照片"
             isProjected={isProjected}
+            isReveal={isReveal}
             url={entry?.photoUrl ?? null}
           >
             <p className="wrap-anywhere whitespace-pre-line">

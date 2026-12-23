@@ -272,7 +272,7 @@
 
 ### 3. 建立任務卡
 
-小天使要偷偷為小主人完成的事。
+小天使邀請小主人一起完成的事，任務裡的「夥伴」就是小主人。邀約時別說這是任務，平常也多約幾位別人，比較不會被猜到。
 
 <table>
 <tr>
@@ -1074,10 +1074,10 @@
 {
   "tasks": [
     {
-      "title": "留一張匿名小紙條",
-      "body": "在小主人看得到的地方留一張鼓勵的紙條，不要寫上名字。",
-      "tags": ["簡單", "文字"],
-      "image": "/images/note.webp"
+      "title": "一朵花的祝福",
+      "body": "邀請夥伴一起買一朵花，送給一位你們想感謝的人。\n任務成功條件：送出花，拍下紀念照。",
+      "tags": ["送心意", "小花費"],
+      "image": "/images/flower.webp"
     }
   ]
 }
@@ -1086,17 +1086,101 @@
 | 欄位 | 規則 |
 | --- | --- |
 | `title` | 必填，1 到 40 個字。不能和別的任務重複 |
-| `body` | 說明，最多 1,000 個字，可以省略 |
+| `body` | 說明，最多 1,000 個字，可以省略。換行寫成 `\n` |
 | `tags` | 最多 3 個，每個最多 8 個字，不含空白，可以省略 |
 | `image` | 配圖，沒有就填 `null` 或省略。寫法是 `/images/檔名`，檔案放在 `public/images/` |
 
 - 配圖的檔名只用小寫英文、數字和 `-`，格式是 WebP 或 JPEG（副檔名 `webp`、`jpg`、`jpeg`），每張不超過 150 KB。不能填別的網站的網址。
-- 建議做成 4:3、寬 800 px 左右的 WebP。卡片上的圖會裁成剛好填滿，點開的視窗才看得到整張。
+- 建議做成 4:3、寬 800 px 左右的 WebP。用下面的 `art:finish` 做出來的就符合。卡片上的圖會裁成剛好填滿，點開的視窗才看得到整張。
 - 配圖不能帶拍攝資訊（EXIF 等），裡面可能有拍攝地點。另存新檔時取消「保留中繼資料」，或用截圖。
 - 寫錯沒關係：commit 時會自動檢查這個檔案和配圖，有錯就不讓 commit，並指出是哪一個任務、哪裡不對。也可以自己跑 `bun run test`。
 - 不想手寫的話，在活動的「任務卡」頁把任務寫好，用「匯出 JSON」下載，再把內容貼進 `tasks`。匯出的只有文字，配圖要自己放進 `public/images/` 再填檔名。
 - 這個檔案和配圖是公開的，也會留在 git 歷史裡。不要放真實姓名，配圖要是可以公開的。
 - 改任務庫不會改到已經加進活動的任務卡：加進活動時，文字和配圖都是複製一份。
+
+### 任務庫的配圖怎麼做
+
+21 張配圖都是同一套做法：用提示詞請 AI 畫圖，再用腳本補上粗紙的顆粒。提示詞和腳本都在 `scripts/art/`，換一台電腦也能做出風格相近的新圖。
+
+<table>
+<tr>
+<th width="400">AI 生成的樣子</th>
+<th width="400">腳本處理之後</th>
+</tr>
+<tr>
+<td align="center"><a href="docs/images/art-before.webp"><img src="docs/images/art-before.webp" width="380" alt="整張圖，處理前"></a></td>
+<td align="center"><a href="docs/images/art-after.webp"><img src="docs/images/art-after.webp" width="380" alt="整張圖，處理後"></a></td>
+</tr>
+<tr>
+<td align="center"><a href="docs/images/art-before-close.webp"><img src="docs/images/art-before-close.webp" width="380" alt="局部放大 3 倍，處理前"></a></td>
+<td align="center"><a href="docs/images/art-after-close.webp"><img src="docs/images/art-after-close.webp" width="380" alt="局部放大 3 倍，處理後"></a></td>
+</tr>
+<tr>
+<td colspan="2">
+
+- 上排是「一首歌的故事」整張圖，下排是同一個地方放大 3 倍。
+- AI 畫的色塊偏平滑，腳本加上深淺和冷暖不一的細點，邊緣也變得稍微粗糙，像印在粗紙上。
+
+</td>
+</tr>
+</table>
+
+要替新任務做配圖：
+
+1. 在 `scripts/art/style.ts` 的 `SCENES` 加一段畫面描述，用任務的標題當名稱。寫法是：一個巨大的日常物品變成一個地方，兩個很小的人在裡面做這個任務。
+2. 產生提示詞。預設只列出還沒有配圖的任務，每 4 個合成一張 2×2 的大圖，剩下的一個一個來：
+
+   ```bash
+   bun run art:prompts                 # 還沒有配圖的任務
+   bun run art:prompts 一首歌的故事    # 指定任務
+   bun run art:prompts --all           # 全部
+   ```
+
+3. 把提示詞貼進能畫圖的 AI，下載原尺寸的圖。這裡的圖是用 Gemini 網頁版做的，不需要 API 金鑰。
+4. 看過每一格：人數對不對，有沒有文字、商標，或像某個品牌的圖案。不對就重畫。
+5. 切開、加顆粒、縮成 800×600 的 WebP。檔名照左上、右上、左下、右下的順序寫：
+
+   ```bash
+   bun run art:finish 大圖.jpeg phone-free walk song cards
+   bun run art:finish 單張.jpeg sports
+   ```
+
+6. 把 `/images/檔名.webp` 填進 `public/library.json` 的 `image`，再跑 `bun run test`。
+
+同一段提示詞每次畫出來的圖都不一樣，所以新圖是「風格相近」，不會一模一樣。腳本這一步則是固定的：同一張圖、同一個檔名，顆粒都相同。AI 給的原圖不放進 repo。
+
+<details>
+<summary>看完整的提示詞</summary>
+
+每張圖共用的風格：
+
+```text
+STYLE (identical in every picture)
+A printed magazine illustration: a witty visual metaphor in which ONE enormous everyday object BECOMES a place, and two tiny people live in it.
+
+1. TEXTURE is the most important thing. Everything, including every background, is covered in strong, visible, mottled grain: dry gouache and chalky colored pencil rubbed over rough handmade paper, like felt or risograph print. Every color area is broken up by thousands of tiny lighter and darker flecks of neighboring hues. Edges are slightly rough and fuzzy. No area is smooth, flat or cleanly digital.
+2. CROP: extreme close-up of the object. It fills 60 to 80 percent of the picture and is cut off by at least two edges of the frame, so it feels monumental. Never a whole object floating in the middle of an empty background. Strong diagonal composition, seen from high above at a steep angle.
+3. SCALE: the two people are very small, only about one seventh of the picture height, dwarfed by the object.
+4. PEOPLE: slim adults with natural, realistic proportions and small heads, elegant and precise like figures in an architect's model, in clear storytelling poses. Seen from the side or from behind; faces so tiny that only a simple profile shows, never a blank empty face. Friend A: short black hair, pale yellow shirt, dark navy trousers, black shoes. Friend B: shoulder-length black hair, white blouse, coral-red skirt, black shoes. Two friends, not a couple.
+5. LIGHT: low, strong sun. Each person casts a long, narrow, slanting shadow two to three times their height, in cool blue-gray with streaky pencil texture. The object casts a big, dark, cool shadow and shows clear light and dark sides with rich pencil shading.
+6. COLOR: vivid coral red, denim blue, deep teal, pale mint green, sunny yellow, salmon and warm off-white. High contrast between a warm and a cool color in every picture. Fresh and luminous.
+```
+
+每個任務自己的畫面，例如「一首歌的故事」：
+
+```text
+Coral red background. An enormous vinyl record, cut off by two edges, is a deep teal pond, its grooves fine ripples of water. The silver tonearm of the record player reaches out over it like a pier. The two friends sit on the end of the pier, feet dangling above the ripples, listening.
+```
+
+不要出現的東西：
+
+```text
+DO NOT make it look like vector art, flat corporate illustration, stock illustration, isometric art, a 3D render or a product mockup. No ink outlines, no smooth gradients, no chunky cartoon bodies, no big heads. No text, letters, numbers, logos, signatures or watermarks.
+```
+
+</details>
+
+風格的靈感來自 April Zhu 的 [Paper Play](https://april-zhu.com/paperplay)。畫面內容另外設計，repo 裡沒有原作的圖。
 
 ## 所有可以設定的項目
 
@@ -1187,6 +1271,7 @@ bun run test
 | --- | --- |
 | 人數、輪數、字數上限，預設分數 | `shared/limits.ts` |
 | 任務庫的內容 | `public/library.json`，見[任務庫的檔案](#任務庫的檔案) |
+| 任務庫的配圖 | `scripts/art/`，見[任務庫的配圖怎麼做](#任務庫的配圖怎麼做) |
 | 顏色 | `src/styles.css` 最上面 |
 | 網站名稱、分享預覽的圖片 | `index.html`、`public/og.png`（用 `scripts/og-image.html` 換顏色） |
 | 計分、配對、揭曉的規則 | `shared/`，都有測試 |
@@ -1231,6 +1316,7 @@ bun run test
 | [Convex](https://www.convex.dev) | 資料庫、後端、即時同步和網頁託管，這個專案用的是它的免費方案 |
 | [React](https://react.dev)、[React Router](https://reactrouter.com)、[Vite](https://vite.dev)、[Tailwind CSS](https://tailwindcss.com) | 網頁 |
 | [dnd kit](https://dndkit.com) | 拖拉調整配對 |
+| [Paper Play](https://april-zhu.com/paperplay)（April Zhu） | 任務庫配圖的風格靈感：巨大的日常物品、很小的人、粗紙的質感。配圖由 AI 生成，畫面內容另外設計，沒有使用原作的圖 |
 | [Sonner](https://sonner.emilkowal.ski)、[input-otp](https://input-otp.rodz.dev) | 提示訊息、4 碼密碼輸入 |
 | [Cascadia Mono](https://github.com/microsoft/cascadia-code)（透過 [Fontsource](https://fontsource.org)） | 字型 |
 

@@ -12,14 +12,11 @@ export function Picture({
   alt,
   className,
   imageClassName,
-  onBroken,
   url,
 }: {
   alt: string;
   className?: string;
   imageClassName?: string;
-  /** It cannot be shown at all. */
-  onBroken?: () => void;
   url: string;
 }) {
   const [image, setImage] = useState<HTMLImageElement | null>(null);
@@ -34,7 +31,7 @@ export function Picture({
         crossOrigin={isPlain ? undefined : "anonymous"}
         key={String(isPlain)}
         loading="lazy"
-        onError={() => (isPlain ? onBroken?.() : setIsPlain(true))}
+        onError={() => setIsPlain(true)}
         onLoad={(event) => setImage(event.currentTarget)}
         src={url}
       />
@@ -56,13 +53,18 @@ export function Picture({
   );
 }
 
-/** A picture as wide as its place, that opens large. */
+/**
+ * A picture as wide as its place, that opens large. Only one that is being
+ * revealed comes out of characters: the others are there to be looked at.
+ */
 export function Photo({
   alt,
+  isReveal = false,
   isThumbnail = false,
   url,
 }: {
   alt: string;
+  isReveal?: boolean;
   isThumbnail?: boolean;
   url: string;
 }) {
@@ -75,19 +77,21 @@ export function Photo({
           !isThumbnail && "w-full"
         )}
       >
-        {isThumbnail ? (
-          <img
-            alt={alt}
-            className="size-12 max-w-none object-cover"
-            loading="lazy"
-            src={url}
-          />
-        ) : (
+        {isReveal ? (
           <Picture
             alt={alt}
             className="w-full"
             imageClassName="w-full"
             url={url}
+          />
+        ) : (
+          <img
+            alt={alt}
+            className={
+              isThumbnail ? "size-12 max-w-none object-cover" : "block w-full"
+            }
+            loading="lazy"
+            src={url}
           />
         )}
       </DialogTrigger>
