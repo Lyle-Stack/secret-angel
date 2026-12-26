@@ -41,6 +41,7 @@ players: {
   avatarId: v.optional(v.id("_storage")),
   linkCode: v.string(),             // /j/<code>，7 碼
   pinCipher: v.string(),            // AES-GCM，iv + 密文，base64
+  pinChangedAt: v.optional(v.number()),     // 重設密碼的時間；沒有重設過就沒有
   hasLeft: v.boolean(),             // 預設 false
   isOrganizer: v.optional(v.boolean()),     // 也是這場活動的管理員
   countsInScore: v.boolean(),       // 預設 true；只有 hasLeft 時才可為 false
@@ -182,7 +183,7 @@ Convex 沒有唯一鍵、外鍵或 CHECK。以下規則只靠 mutation 維持。
 
 「離開的組員身分」在 Reveal 和 Finished 連玩家 ID 都不送出，因為 Active 時看過名單的人能用 ID 對回名字。本人的主頁例外，仍看得到自己的資料。
 
-**活動關閉後**，上表每一格對組員都是 ❌：所有查詢一律拒絕，只說「活動已經關閉」。重新開放後恢復成 Finished 那一欄。
+**活動關閉後**，上表每一格對組員都是 ❌：所有查詢一律拒絕，只說「活動已經關閉」。被設為活動管理員的組員例外，仍然看得到 Finished 那一欄。重新開放後恢復成 Finished 那一欄。
 
 「揭曉到才有」的資料只從公開的揭曉查詢來，個人查詢永遠不回傳。
 

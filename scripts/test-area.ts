@@ -16,7 +16,7 @@ const target = existsSync(ENV_FILE)
 
 // 🚨 The guard that keeps this away from production.
 if (!target?.startsWith("dev:")) {
-  stop(`${ENV_FILE} 要有 CONVEX_DEPLOYMENT=dev:…，見 docs/RUNBOOK.md`);
+  stop(`${ENV_FILE} 要有 CONVEX_DEPLOYMENT=dev:…，見 docs/DEPLOY.md`);
 }
 if (output("git", ["status", "--porcelain"]) !== "") {
   stop("還有沒 commit 的改動，測試區只放已 commit 的版本");

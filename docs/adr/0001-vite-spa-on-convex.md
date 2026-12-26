@@ -31,6 +31,6 @@
 
 ## 後果
 
-- 網址是 `https://<deployment>.convex.site`。**Convex 內建的自訂網域需要付費方案（Pro）。** 免費的做法是用 Cloudflare 把自己的短網址轉過來，見 [RUNBOOK](../RUNBOOK.md#用自己的短網址)。
+- 網址是 `https://<deployment>.convex.site`。**Convex 內建的自訂網域需要付費方案（Pro）。** 免費的做法是用 Cloudflare 把自己的短網址轉過來，見 [DEPLOY](../DEPLOY.md#4-用自己的短網址)。
 - 前端只需要知道 Convex 的網址（`VITE_CONVEX_URL`）。它會出現在網頁程式裡，本來就是公開的，不是祕密。
 - 網頁掛在根目錄，所以 `convex/http.ts` 若有自訂端點，會在 `/api` 底下。

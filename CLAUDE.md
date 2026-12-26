@@ -37,6 +37,9 @@
 - 組員的手機只載入需要的程式。新增套件時確認它進了哪一包，後台專用的不能進主檔。
 - Convex 的用法以 `node_modules/convex/docs/` 為準。
 - 計分、揭曉、配對先寫測試再寫程式。
+- 建置會用 React Compiler（`docs/adr/0012-react-compiler.md`）。不要為了少重繪而加 `useMemo`、`useCallback`、`memo`，只有「身分」本身有作用時才用，例如 `useQueries` 的參數。render 時不讀時間、`ref` 或 `localStorage`，也不修改已經傳出去的物件。
+- Convex 每次更新都回傳全新的物件，所以 effect、`key` 和比較都用 `_id` 或字串、數字，不用整個物件。
+- 發布前照 `docs/REVIEW.md` 的八個部分自我審查。發現的問題列成一張表交給使用者，只有使用者能決定不處理。
 - 部署到正式環境前，先說明目標環境並取得同意。活動進行中更要確認。
 - 改變決策時更新 `docs/DECISIONS.md`，技術選擇寫進 `docs/adr/`。
 

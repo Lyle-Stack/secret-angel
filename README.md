@@ -1258,12 +1258,13 @@ bun run deploy                 # 最後一行就是你的網址
 bun run setup:admin --prod     # 只有第一次需要
 ```
 
+**照著做的完整版在 [DEPLOY](docs/DEPLOY.md)**：每一步做完該看到什麼、怎麼確認成功、免費接上自己的短網址、測試區、更新和退回，還有卡住時怎麼辦。
+
 之後更新只要 `bun run deploy`。部署前要注意：
 
 - **備份金鑰**：到 Convex Dashboard 把正式環境的 `PIN_KEY` 和 `PIN_PEPPER` 存進密碼管理工具。遺失的話，所有密碼都要重設。
 - **不要 commit 任何 `.env` 檔案**。`.gitignore` 已經擋住，只有 `.env.example` 例外。
 - **正式環境不要設定 `ALLOW_DEV_SEED`**，那是用來產生測試資料的。
-- **正式環境的完整步驟、檢查項目，以及用 Cloudflare 免費接上自己的短網址**，見 [RUNBOOK](docs/RUNBOOK.md#部署到正式環境)。
 - 活動進行中盡量不要更新，揭曉當天絕對不要。
 
 ### 3. 修改程式
@@ -1285,9 +1286,9 @@ bun run test
 | 畫面 | `src/routes/`：`admin` 後台、`player` 組員、`show` 揭曉和結算 |
 | 後端 | `convex/` |
 
-測試區、產生測試資料和活動當天的檢查清單，見 [RUNBOOK](docs/RUNBOOK.md)。
+改完要發布之前，照 [REVIEW](docs/REVIEW.md) 自我審查一次。備份、金鑰遺失和活動當天的檢查清單，見 [RUNBOOK](docs/RUNBOOK.md)。
 
-使用的技術：Vite、React、TypeScript、Tailwind CSS、shadcn/ui（Base UI）、Convex。
+使用的技術：Vite、React 19（含 React Compiler）、TypeScript、Tailwind CSS、shadcn/ui（Base UI）、Convex。
 
 ## 更多文件
 
@@ -1300,7 +1301,9 @@ bun run test
 | [DATA-MODEL](docs/DATA-MODEL.md) | 資料表，以及誰在什麼時候看得到什麼 |
 | [API](docs/API.md) | 路由、函式、錯誤訊息 |
 | [SECURITY](docs/SECURITY.md) | 密碼、限流、刪除資料和已知的風險 |
-| [RUNBOOK](docs/RUNBOOK.md) | 設定、部署、活動當天的檢查清單 |
+| [DEPLOY](docs/DEPLOY.md) | 自己部署一份：本機、正式環境、短網址、測試區、更新和退回 |
+| [RUNBOOK](docs/RUNBOOK.md) | 備份和還原、金鑰、活動當天的檢查清單、出狀況時怎麼辦 |
+| [REVIEW](docs/REVIEW.md) | 自我審查的八個部分，以及上一次的結果 |
 | [TEST-PLAN](docs/TEST-PLAN.md) | 測試範圍 |
 | [DESIGN-BRIEF](docs/DESIGN-BRIEF.md) | 每個畫面的文案和範例資料 |
 | [adr/](docs/adr/) | 技術決策，以及背後的理由 |

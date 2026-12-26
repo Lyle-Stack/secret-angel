@@ -94,8 +94,8 @@
 | `events.remove({ name })`（Super）：`name` 要和活動名稱相同 | 全部 |
 | `players.importRows({ rows: [{ name, displayName? }] })` | Draft |
 | `players.rename({ playerId, name })` | Reveal 之前 |
-| `players.resetPin({ playerId })`：換新密碼，並登出那個人的所有裝置 | 全部 |
-| `players.credentials()` mutation：解密並回傳姓名、連結代碼、密碼 | 全部 |
+| `players.resetPin({ playerId })`：換新密碼，登出那個人的所有裝置，並解除那個人連結的鎖定 | 全部 |
+| `players.credentials()` mutation：解密並回傳姓名、連結代碼、密碼。`PIN_KEY` 換過時，密碼是 `null`，要重設。`pinChangedAt` 和 `events.get` 的不同時，表示密碼已經換過，畫面會收起舊的 | 全部 |
 | `players.remove({ playerId })` | Draft；Active 時要沒有任何猜測紀錄、剩下至少 3 人，並自動接好配對 |
 | `players.setLeft({ playerId, hasLeft, countsInScore })` | Active、Reveal、Finished。`countsInScore` 只在 Active 可改；不納入計分的人在 Active 之後不能改回沒離開 |
 | `missions.save({ missionId \| null, title, body })`、`missions.setImage({ missionId, bytes \| null })`、`missions.remove({ missionId })` | Reveal 之前 |
@@ -108,14 +108,14 @@
 | `reveal.begin()` | Active，而且伺服器時間已到最後一輪的結束時間 |
 | `reveal.cancel()`：返回 Active | Reveal，而且 `everRevealed = false` |
 | `reveal.move({ from: { stage, shown }, move })` | Reveal。`move`：`next`、`back`、`all`、`stage`。`from` 是按下時看到的位置，所以連按兩下只會前進一步 |
-| `reveal.control()` query：控制台的狀態，不含答案 | Reveal 前後都可 |
+| `reveal.control()` query：控制台的狀態，不含答案 | Reveal |
 | `reveal.preview()` query：下一筆 | Reveal，要按顯示答案才訂閱 |
-| `reveal.setChampion({ playerId \| null })` | Reveal 的結算總覽 |
+| `reveal.setChampion({ playerId \| null })` | Reveal 的結算總覽。`null`（取消指定）在 Reveal 的任何一步都可以 |
 | `reveal.finish()` | Reveal 的結算總覽 |
 | `content.list()` query：全部猜測理由和冒險紀錄，要按顯示答案才訂閱 | 全部 |
 | `content.setHidden({ isHidden, target })`：`target` 是 `{ guessId }` 或 `{ logId }`，所有畫面立即生效 | 全部 |
 | `accounts.me()` query：登入的人的名稱和角色。任何管理員都能呼叫，當管理員的組員回 `event`。「匯出 JSON」按鈕靠它決定要不要顯示 | — |
-| `accounts.list()` query、`accounts.create({ name, eventIds })`、`accounts.resetPin({ adminId })`、`accounts.setDisabled({ adminId, isDisabled })`、`accounts.setEvents({ adminId, eventIds })`、`accounts.setOfEvent({ eventId, adminIds, playerIds })`（Super，`playerIds` 是也要當管理員的組員）。`list` 也列出 Super Admin，但其他函式都不能更改。新增和重設會回傳新密碼，之後不能再讀取 | — |
+| `accounts.list()` query、`accounts.create({ name, eventIds })`、`accounts.resetPin({ adminId })`、`accounts.setDisabled({ adminId, isDisabled })`、`accounts.setEvents({ adminId, eventIds })`、`accounts.setOfEvent({ eventId, adminIds, playerIds })`（Super，`playerIds` 是也要當管理員的組員）。`list` 也列出 Super Admin，但其他函式都不能更改。新增和重設會回傳新密碼，之後不能再讀取。重設也會解除那個名稱在 `/admin` 的鎖定 | — |
 
 `events.get` 給已離開的組員帶上相關猜測筆數（猜過和被猜的合計），給關閉「納入計分」前的提醒使用。**只有已離開的人才有**，否則主辦人能從數字看出誰被猜了幾次。
 
