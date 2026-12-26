@@ -6,7 +6,7 @@
 
 | 路徑 | 畫面 | 需要 |
 | --- | --- | --- |
-| `/` | 首頁：「請使用主辦人給你的連結」、這個瀏覽器登入過的活動（「你參加的活動」，按了回到那場活動）、管理員登入的按鈕，以及任務庫（讀 `/library.json`，可以搜尋和按標籤篩選，按一張卡看大圖和完整說明） | — |
+| `/` | 首頁：組員的登入框；登入過的瀏覽器改成「進入遊戲」（每場活動一個）和「後台」。另外有管理員登入的按鈕，以及任務庫（讀 `/library.json`，可以搜尋和按標籤篩選，按一張卡看大圖和完整說明） | — |
 | `/e/:code` | 8 登入；登入後依狀態顯示 9、12 或 13 | 組員 |
 | `/e/:code/guess` | 10 猜測 | 組員 |
 | `/e/:code/me` | 11 個人設定 | 組員 |
@@ -45,20 +45,22 @@
 | `auth.lookup({ kind, code })` query | 活動名稱、說明和 `isClosed`，或 `null` |
 | `auth.loginByName({ eventCode, name, pin })` | 組員，活動連結 |
 | `auth.loginByLink({ linkCode, pin })` | 組員，個人連結 |
-| `auth.loginAdmin({ name, pin })` | 管理員 |
+| `auth.loginAtFront({ name, pin })` | 組員，首頁。由密碼決定是哪一場活動 |
+| `auth.loginAdmin({ name, pin })` | 後台帳號，或名單上的活動管理員 |
 | `auth.logout({ token })` | 刪除該 session |
 | `auth.clock()` mutation | 伺服器時間，用戶端算出時差後顯示倒數 |
 
 登入回傳：
 
 ```ts
-| { ok: true, token }                                   // 管理員
+| { ok: true, token, player? }                          // 管理員。player 只有名單上的管理員才有：{ eventCode, eventId, linkCode }，同一個 token 也能玩
 | { ok: true, token, eventCode, linkCode }              // 組員。linkCode 是自己的，讓個人連結下次直接打開
 | { ok: false, reason: "wrong", remaining: number }
 | { ok: false, reason: "locked", retryAfterMs: number }
 | { ok: false, reason: "busy", retryAfterMs: number }   // 來源限流
 | { ok: false, reason: "bad-link" }                     // 連結的代碼不存在
 | { ok: false, reason: "closed" }                       // 活動已關閉
+| { ok: false, reason: "several" }                      // 不只一場活動有這個姓名和密碼，只有首頁和 /admin 會出現
 ```
 
 ### `player`（組員）

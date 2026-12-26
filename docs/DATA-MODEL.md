@@ -124,7 +124,12 @@ sessions: {
   .index("by_admin", ["adminId"])
   .index("by_player", ["playerId"])
 
-loginGuards: { key: v.string(), fails: v.number(), lockedUntil: v.number() }
+loginGuards: {
+  key: v.string(),
+  fails: v.number(),
+  lockedUntil: v.number(),
+  locks: v.optional(v.number()),    // 鎖過幾次。只有首頁和後台的登入會記，每次鎖得更久
+}
   .index("by_key", ["key"])
 ```
 
@@ -189,7 +194,7 @@ Convex 沒有唯一鍵、外鍵或 CHECK。以下規則只靠 mutation 維持。
 | `/j/<碼>` | 活動名稱、說明、是否已關閉。**不含這是誰的連結** |
 | 代碼不存在 | 同一個「連結無效」 |
 | `/` | 任務庫：`public/library.json` 的全部內容（標題、說明、標籤）和 `public/images/` 的配圖。它們是 repo 裡的檔案，**不含任何一場活動的資料** |
-| `/` 的「你參加的活動」 | 這個瀏覽器登入過的活動，各查一次名稱，和 `/e/<碼>` 送出的一樣。已關閉或已刪除的不顯示；已刪除的活動，瀏覽器會把它的代碼忘掉，之後不再查。**不顯示是誰**，也不需要有效的登入 |
+| `/` 的「進入遊戲」 | 這個瀏覽器登入過的活動，各查一次名稱，和 `/e/<碼>` 送出的一樣。已關閉或已刪除的不顯示；已刪除的活動，瀏覽器會把它的代碼忘掉，之後不再查。**不顯示是誰**，也不需要有效的登入 |
 
 ### 後台
 
@@ -203,7 +208,7 @@ Event Admin 不在該活動的 `eventAdmins` 內，或 `isOrganizer` 的組員�
 
 任務庫是 `public/library.json`，配圖是 `public/images/` 裡的檔案，跟網站一起部署，格式見 [API.md](API.md)。它們和活動之間沒有任何連結：「從任務庫加入」把文字複製成這場活動自己的 `missions`，把配圖複製成這場活動自己的檔案，之後改檔案不會改到活動，改活動也不會改到檔案。
 
-瀏覽器自己記的資料也不在資料庫裡：`localStorage` 的 `sa.players` 記著登入過哪些活動（活動代碼、專屬連結的代碼、登入狀態）。首頁的「你參加的活動」只用其中的活動代碼。
+瀏覽器自己記的資料也不在資料庫裡：`localStorage` 的 `sa.players` 記著登入過哪些活動（活動代碼、專屬連結的代碼、登入狀態）。首頁的「進入遊戲」只用其中的活動代碼。
 
 ## 容易漏掉的洩漏
 

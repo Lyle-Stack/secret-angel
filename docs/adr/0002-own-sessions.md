@@ -6,7 +6,7 @@
 
 自建 `sessions` 表。登入成功後產生 32 bytes 亂數 token，瀏覽器存在 `localStorage`，每個函式呼叫都帶上，由共用包裝函式換成身分。
 
-儲存鍵分開：`sa.admin` 給後台，`sa.players` 給組員，裡面每場活動一筆。
+儲存鍵分開：`sa.admin` 給後台，`sa.players` 給組員，裡面每場活動一筆。名單上的管理員從 `/admin` 登入時，兩邊存同一個 token。登出時兩邊一起清掉。
 
 ## 理由
 
