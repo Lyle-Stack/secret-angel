@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { codeOf, messageOf } from "../lib/errors";
 import { CenteredCard } from "./layout";
-import { Button } from "./ui/button";
+import { Button, buttonVariants } from "./ui/button";
 
 interface Props {
   children: ReactNode;
@@ -37,7 +37,14 @@ export class SessionBoundary extends Component<Props, { error: unknown }> {
       this.props.children
     ) : (
       <CenteredCard title={messageOf(error)}>
-        <Button onClick={() => window.location.reload()}>重新載入</Button>
+        <div className="flex gap-2">
+          <Button onClick={() => window.location.reload()}>重新載入</Button>
+          {/* What was open may be gone for good. No `Link`: this has to start
+              over, or it would go on showing the error. */}
+          <a className={buttonVariants({ variant: "outline" })} href="/">
+            回首頁
+          </a>
+        </div>
       </CenteredCard>
     );
   }

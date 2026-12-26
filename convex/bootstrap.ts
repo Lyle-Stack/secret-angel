@@ -3,6 +3,7 @@ import { v } from "convex/values";
 import { nameKey, parseName } from "../shared/text";
 import { internalMutation } from "./_generated/server";
 import { adminByKey, isOnAnyRoster, sealPin } from "./lib/admins";
+import { forgetGuard } from "./lib/loginGuard";
 import { endSessions } from "./lib/sessions";
 
 /** Run by the developer, from the command line or the Convex dashboard. */
@@ -44,6 +45,7 @@ export const resetAdminPin = internalMutation({
     }
     await ctx.db.patch("admins", admin._id, await sealPin(args.pin));
     await endSessions(ctx, { adminId: admin._id });
+    await forgetGuard(ctx, `admin:${admin.nameKey}`);
     return null;
   },
   returns: v.null(),

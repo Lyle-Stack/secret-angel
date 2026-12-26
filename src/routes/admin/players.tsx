@@ -26,7 +26,10 @@ import type { EventData } from "./shell";
 import { StartSection } from "./start-section";
 
 type Player = EventData["players"][number];
-type Invites = ReadonlyMap<Id<"players">, Invite>;
+type Invites = ReadonlyMap<
+  Id<"players">,
+  Invite & { pinChangedAt: number | null }
+>;
 type Asked = "remove" | "rename" | "reset";
 
 /** Screen 3. */
@@ -35,18 +38,34 @@ export function PlayersPage() {
   const { event, players } = data;
   const readCredentials = useMutation(api.admin.players.credentials);
   const { isBusy, run } = useRun();
-  const [invites, setInvites] = useState<Invites | null>(null);
+  const [loaded, setLoaded] = useState<Invites | null>(null);
   const isDraft = event.status === "draft";
+
+  // Someone got a new PIN since, here or in another window: read them again.
+  const isStale = players.some(({ id, pinChangedAt }) => {
+    const invite = loaded?.get(id);
+    return invite !== undefined && invite.pinChangedAt !== pinChangedAt;
+  });
+  const invites = isStale ? null : loaded;
+
+  // By who is on the roster now: somebody may have been renamed or deleted.
+  const shown = players.flatMap(({ id, name }) => {
+    const invite = invites?.get(id);
+    return invite ? [{ ...invite, name }] : [];
+  });
 
   async function load() {
     const rows = await readCredentials(key);
-    setInvites(new Map(rows.map((row) => [row.playerId, row])));
+    setLoaded(new Map(rows.map((row) => [row.playerId, row])));
   }
 
   return (
     <>
-      {isDraft ? <StartSection /> : null}
-      {isDraft ? <ImportSection onImported={() => setInvites(null)} /> : null}
+      {isDraft ? (
+        // What it found missing is forgotten when the roster grows.
+        <StartSection key={players.length} />
+      ) : null}
+      {isDraft ? <ImportSection onImported={() => setLoaded(null)} /> : null}
       <Section
         actions={
           <>
@@ -71,10 +90,7 @@ export function PlayersPage() {
               <>
                 <Button
                   onClick={() =>
-                    copy(
-                      allInvitesText(event.name, [...invites.values()]),
-                      "全員文案"
-                    )
+                    copy(allInvitesText(event.name, shown), "全員文案")
                   }
                   size="sm"
                   variant="outline"
@@ -82,7 +98,7 @@ export function PlayersPage() {
                   複製全員文案
                 </Button>
                 <Button
-                  onClick={() => setInvites(null)}
+                  onClick={() => setLoaded(null)}
                   size="sm"
                   variant="outline"
                 >
@@ -251,12 +267,15 @@ function inviteColumn(eventName: string, invites: Invites): Column<Player> {
   return {
     cell: ({ id, name }) => {
       const invite = invites.get(id);
+      if (invite?.pin === null) {
+        return "要重設";
+      }
       return invite ? (
         <div className="flex items-center gap-2">
           <span className="tabular-nums">{invite.pin}</span>
           <Button
             onClick={() =>
-              copy(inviteText(eventName, invite), `${name} 的文案`)
+              copy(inviteText(eventName, { ...invite, name }), `${name} 的文案`)
             }
             size="sm"
             variant="outline"

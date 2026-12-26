@@ -1,12 +1,12 @@
 import { useMutation } from "convex/react";
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
-import { TEXT_MAX } from "../../../shared/limits";
+import { MAX_LISTED_EVENTS, TEXT_MAX } from "../../../shared/limits";
 import { FormModal } from "../../components/form-modal";
-import { Nothing, Section } from "../../components/layout";
+import { Nothing, Notice, Section } from "../../components/layout";
 import { ListTable } from "../../components/list-table";
 import type { Column } from "../../components/list-table";
 import { RowMenu } from "../../components/row-menu";
@@ -20,6 +20,10 @@ import { useOverview } from "./overview";
 import type { Overview } from "./overview";
 
 type Event = Overview["data"]["events"][number];
+
+function pageOf({ id }: { id: Event["id"] }): string {
+  return `/admin/${id}/players`;
+}
 
 /** Screen 2. */
 export function EventsPage() {
@@ -38,7 +42,12 @@ export function EventsPage() {
     {
       cell: (event) => (
         <>
-          <p className="font-medium">{event.name}</p>
+          <Link
+            className="block w-fit font-medium outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            to={pageOf(event)}
+          >
+            {event.name}
+          </Link>
           <EventStatus event={event} />
         </>
       ),
@@ -100,18 +109,23 @@ export function EventsPage() {
       <ListTable
         columns={columns}
         empty={<Nothing title="還沒有活動" />}
-        hrefOf={({ id }) => `/admin/${id}/players`}
+        hrefOf={pageOf}
         label="活動"
         nameOf={({ name }) => name}
         rows={data.events}
       />
+      {data.events.length >= MAX_LISTED_EVENTS ? (
+        <Notice title={`只列出最新的 ${MAX_LISTED_EVENTS} 場活動`}>
+          更早的活動沒有列出來。刪除不需要的活動，它們就會出現。
+        </Notice>
+      ) : null}
       {isCreating ? (
         <EventForm
           initial={{ description: "", name: "" }}
           onClose={() => setIsCreating(false)}
           onSave={async (details) => {
             const id = await create({ ...details, token });
-            void navigate(`/admin/${id}/players`);
+            void navigate(pageOf({ id }));
           }}
           title="建立活動"
         />

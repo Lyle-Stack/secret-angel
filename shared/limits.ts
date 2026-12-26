@@ -10,6 +10,8 @@ export const MAX_MISSIONS = 60;
 /** Tags on one task of the library. */
 export const MAX_TASK_TAGS = 3;
 export const POINTS_MAX = 99;
+/** Events on the overview, the newest ones. */
+export const MAX_LISTED_EVENTS = 100;
 
 export const CODE_LENGTH = 7;
 export const PIN_LENGTH = 4;

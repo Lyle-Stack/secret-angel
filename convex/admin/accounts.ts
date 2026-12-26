@@ -6,6 +6,7 @@ import type { MutationCtx, QueryCtx } from "../_generated/server";
 import { accountQuery, superMutation, superQuery } from "../functions";
 import { adminByKey, isOnAnyRoster, sealPin } from "../lib/admins";
 import { fail } from "../lib/fail";
+import { forgetGuard } from "../lib/loginGuard";
 import { newPin } from "../lib/pins";
 import { listPlayers } from "../lib/rows";
 import { endSessions } from "../lib/sessions";
@@ -79,14 +80,15 @@ export const create = superMutation({
   returns: v.object({ pin: v.string() }),
 });
 
-/** Answers the new PIN, once. Signs them out everywhere. */
+/** Answers the new PIN, once. Signs them out everywhere, and lifts a lock. */
 export const resetPin = superMutation({
   args: { adminId: v.id("admins") },
   handler: async (ctx, { adminId }) => {
-    await requireEventAdmin(ctx, adminId);
+    const admin = await requireEventAdmin(ctx, adminId);
     const pin = newPin(new Set());
     await ctx.db.patch("admins", adminId, await sealPin(pin));
     await endSessions(ctx, { adminId });
+    await forgetGuard(ctx, `admin:${admin.nameKey}`);
     return { pin };
   },
   returns: v.object({ pin: v.string() }),

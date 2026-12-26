@@ -30,22 +30,46 @@ type Row = EventData["players"][number] & { chain: number };
 /** A choice cannot have an empty id. */
 const NONE = "none";
 
-/** Changes stay here until 「儲存」 sends the whole pairing. */
+/** Changes that are not saved yet, and the pairing they were made on. */
+export interface PairingDraft {
+  cards: ReadonlyMap<PlayerId, MissionId>;
+  version: number;
+  wards: ReadonlyMap<PlayerId, PlayerId>;
+}
+
+/**
+ * Changes stay in the draft until 「儲存」 sends the whole pairing. The page
+ * holds it, because drawing lots there would throw it away.
+ */
 export function PairingEditor({
   answers,
+  draft,
   isEditable,
+  onDraft,
 }: {
   answers: Answers;
+  draft: PairingDraft | null;
   isEditable: boolean;
+  onDraft: (draft: PairingDraft | null) => void;
 }) {
   const { data, key } = useAdminPage();
   const { event, hasGuesses, missions, pairing: saved, players } = data;
   const save = useMutation(api.admin.pairing.save);
   const { isBusy, run } = useRun();
-  const [wards, setWards] = useState(() => wardsOf(answers));
-  const [cards, setCards] = useState(() => cardsOf(answers));
 
   const ids = players.map(({ id }) => id);
+  // A person or a card may have been deleted since the draft was made.
+  const wards = new Map(
+    [...(draft?.wards ?? wardsOf(answers))].filter(
+      ([angelId, wardId]) => ids.includes(angelId) && ids.includes(wardId)
+    )
+  );
+  const cards = new Map(
+    [...(draft?.cards ?? cardsOf(answers))].filter(
+      ([angelId, missionId]) =>
+        ids.includes(angelId) && missions.some(({ id }) => id === missionId)
+    )
+  );
   // In the order of who guards whom, which is what dragging changes. A ring
   // starts at whoever was highest, so a moved row stays where it was dropped.
   const [order, setOrder] = useState(ids);
@@ -58,30 +82,39 @@ export function PairingEditor({
   const { mutual, withoutAngel, withoutWard } = pairingProblems(ids, wards);
   const isLegal = mutual.length === 0 && withoutWard.length === 0;
   const isComplete = isLegal && ids.every((id) => cards.has(id));
-  const isChanged = answers.some(
-    ({ angelId, missionId, wardId }) =>
-      (wards.get(angelId) ?? null) !== wardId ||
-      (cards.get(angelId) ?? null) !== missionId
-  );
+  const isChanged = !isSaved(answers, { cards, wards });
+
+  const isOutdated = draft !== null && draft.version !== saved.version;
+
+  function change(next: Partial<Pick<PairingDraft, "cards" | "wards">>) {
+    const version = draft?.version ?? saved.version;
+    const changed = { cards, version, wards, ...next };
+    // Back to what is saved: nothing is left to lose.
+    onDraft(isSaved(answers, changed) ? null : changed);
+  }
 
   function move({ id, position, targetId }: Drop) {
     const others = rows.map((row) => row.id).filter((each) => each !== id);
     const at = others.indexOf(targetId as PlayerId);
     others.splice(position === "before" ? at : at + 1, 0, id as PlayerId);
     setOrder(others);
-    setWards(
-      movedInChain(wards, id as PlayerId, targetId as PlayerId, position)
-    );
+    change({
+      wards: movedInChain(
+        wards,
+        id as PlayerId,
+        targetId as PlayerId,
+        position
+      ),
+    });
   }
 
   function reset() {
     setOrder(ids);
-    setWards(wardsOf(answers));
-    setCards(cardsOf(answers));
+    onDraft(null);
   }
 
-  function send() {
-    void run(
+  async function send() {
+    const isDone = await run(
       () =>
         save({
           ...key,
@@ -94,6 +127,9 @@ export function PairingEditor({
         }),
       "配對已儲存"
     );
+    if (isDone) {
+      onDraft(null);
+    }
   }
 
   const columns: Column<Row>[] = [
@@ -127,9 +163,13 @@ export function PairingEditor({
             isDisabled={!isEditable}
             label={`${name} 的小主人`}
             onChange={(value) =>
-              setWards(
-                withWard(wards, id, value === NONE ? null : (value as PlayerId))
-              )
+              change({
+                wards: withWard(
+                  wards,
+                  id,
+                  value === NONE ? null : (value as PlayerId)
+                ),
+              })
             }
             value={wards.get(id) ?? NONE}
           />
@@ -155,7 +195,7 @@ export function PairingEditor({
             } else {
               next.set(id, value as MissionId);
             }
-            setCards(next);
+            change({ cards: next });
           }}
           value={cards.get(id) ?? NONE}
         />
@@ -183,6 +223,11 @@ export function PairingEditor({
 
   return (
     <>
+      {isEditable && isChanged && isOutdated ? (
+        <Notice status="warning" title="你修改的時候，配對被別人改過了">
+          下面是你的修改，還沒有儲存。按「儲存」會蓋掉別人的，按「放棄變更」會看到最新的配對。
+        </Notice>
+      ) : null}
       <p className="text-sm text-muted-foreground">
         每個人守護排在下面的那一位，一圈的最後一位守護第一位。
         {isEditable ? "拖拉左邊的把手可以換位置，也可以直接選小主人。" : ""}
@@ -237,6 +282,17 @@ export function PairingEditor({
 
 function Problem({ text }: { text: string }) {
   return <Badge variant="destructive">{text}</Badge>;
+}
+
+function isSaved(
+  answers: Answers,
+  { cards, wards }: Pick<PairingDraft, "cards" | "wards">
+): boolean {
+  return answers.every(
+    ({ angelId, missionId, wardId }) =>
+      (wards.get(angelId) ?? null) === wardId &&
+      (cards.get(angelId) ?? null) === missionId
+  );
 }
 
 function wardsOf(answers: Answers): Map<PlayerId, PlayerId> {

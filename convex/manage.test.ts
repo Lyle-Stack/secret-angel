@@ -101,6 +101,25 @@ describe("closing a finished event", () => {
     expect((await read(t, key)).event.isClosed).toBe(true);
   });
 
+  it("stays open to an organizer, on their player's pages too", async () => {
+    const { key, person, t } = await finished();
+    const { id, token } = person("甲");
+    await t.mutation(api.admin.accounts.setOfEvent, {
+      ...key,
+      adminIds: [],
+      playerIds: [id],
+    });
+    await t.mutation(api.admin.events.setClosed, { ...key, isClosed: true });
+    const { eventId } = key;
+    const { me } = await t.query(api.player.home, { token });
+    expect(me.name).toBe("甲");
+    const { results } = await t.query(api.reveal.view, { eventId, token });
+    expect(results).not.toBeNull();
+    await expect(
+      t.query(api.reveal.view, { eventId, token: person("乙").token })
+    ).rejects.toThrow("event-closed");
+  });
+
   it("refuses a login without counting it, and says so on the link", async () => {
     const { key, person, t } = await finished();
     const links = await t.mutation(api.admin.players.credentials, key);
@@ -109,7 +128,8 @@ describe("closing a finished event", () => {
     await t.mutation(api.admin.events.setClosed, { ...key, isClosed: true });
 
     const closed = { ok: false, reason: "closed" };
-    const { linkCode, pin } = link;
+    const { linkCode } = link;
+    const pin = must(link.pin);
     expect(await t.mutation(api.auth.loginByLink, { linkCode, pin })).toEqual(
       closed
     );
@@ -410,6 +430,10 @@ describe("event admins", () => {
   it("are signed out by a new PIN and by being disabled", async () => {
     const { adminId, key, login, pin, t, theirs } = await withHelper();
     const { token } = key;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      await login("小幫手", "x");
+    }
+    expect(await login("小幫手", pin)).toMatchObject({ reason: "locked" });
     const next = await t.mutation(api.admin.accounts.resetPin, {
       adminId,
       token,

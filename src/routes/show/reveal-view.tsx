@@ -31,7 +31,11 @@ export function RevealView({
   const { items, position, size, stage } = reveal;
   const [first] = items;
   const isSingle = first !== undefined && position.view === "single";
-  const board = useLate(reveal.board, isSingle ? POINTS_AFTER[first.kind] : 0);
+  const board = useLate(
+    reveal.board,
+    `${position.stage}-${position.shown}`,
+    isSingle ? POINTS_AFTER[first.kind] : 0
+  );
   return (
     <div
       className={`grid grid-cols-[minmax(0,1fr)] gap-4 ${

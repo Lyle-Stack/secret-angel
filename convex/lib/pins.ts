@@ -37,15 +37,23 @@ export async function encryptPin(pin: string): Promise<string> {
   return toBase64(new Uint8Array([...iv, ...new Uint8Array(sealed)]));
 }
 
-export async function decryptPin(cipher: string): Promise<string> {
+/**
+ * `null` when it was made with another PIN_KEY. Not an error: after a lost key,
+ * the roster must still open and give people new PINs one by one.
+ */
+export async function decryptPin(cipher: string): Promise<string | null> {
   const bytes = fromBase64(cipher);
   const key = await aesKey();
-  const opened = await crypto.subtle.decrypt(
-    { iv: bytes.slice(0, IV_BYTES), name: "AES-GCM" },
-    key,
-    bytes.slice(IV_BYTES)
-  );
-  return new TextDecoder().decode(opened);
+  try {
+    const opened = await crypto.subtle.decrypt(
+      { iv: bytes.slice(0, IV_BYTES), name: "AES-GCM" },
+      key,
+      bytes.slice(IV_BYTES)
+    );
+    return new TextDecoder().decode(opened);
+  } catch {
+    return null;
+  }
 }
 
 export function newSalt(): string {

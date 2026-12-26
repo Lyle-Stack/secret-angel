@@ -121,6 +121,59 @@ describe("the roster", () => {
     );
   });
 
+  it("opens a locked link with a new PIN", async () => {
+    const { key, person, t } = await runningGame();
+    const { id } = person("甲");
+    const mine = async () =>
+      must(
+        (await t.mutation(api.admin.players.credentials, key)).find(
+          ({ playerId }) => playerId === id
+        )
+      );
+    const login = async (pin: string) =>
+      await t.mutation(api.auth.loginByLink, {
+        linkCode: (await mine()).linkCode,
+        pin,
+      });
+    for (let attempt = 0; attempt < 5; attempt++) {
+      await login("x");
+    }
+    expect(await login(must((await mine()).pin))).toMatchObject({
+      reason: "locked",
+    });
+    await t.mutation(api.admin.players.resetPin, { ...key, playerId: id });
+    expect(await login(must((await mine()).pin))).toMatchObject({ ok: true });
+  });
+
+  it("comes back from a lost key, one new PIN at a time", async () => {
+    const { key, person, t } = await runningGame();
+    const { id } = person("甲");
+    const roster = () => t.mutation(api.admin.players.credentials, key);
+    const mine = async () =>
+      must((await roster()).find(({ playerId }) => playerId === id));
+    const { linkCode, name, pin: old } = await mine();
+    const pin = must(old);
+    vi.stubEnv("PIN_KEY", btoa("n".repeat(32)));
+
+    // No error: one would leave the wrong tries uncounted.
+    expect(
+      await t.mutation(api.auth.loginByLink, { linkCode, pin })
+    ).toMatchObject({ reason: "wrong" });
+    expect(
+      await t.mutation(api.auth.loginAtFront, { name, pin })
+    ).toMatchObject({ reason: "wrong" });
+    expect((await roster()).every((one) => one.pin === null)).toBe(true);
+
+    await t.mutation(api.admin.players.resetPin, { ...key, playerId: id });
+    expect(
+      await t.mutation(api.auth.loginByLink, {
+        linkCode,
+        pin: must((await mine()).pin),
+      })
+    ).toMatchObject({ ok: true });
+    expect((await roster()).filter((one) => one.pin !== null)).toHaveLength(1);
+  });
+
   it("does not touch a person of another event", async () => {
     const { key, person, t } = await runningGame();
     const eventId = await t.mutation(api.admin.events.create, {
@@ -135,6 +188,43 @@ describe("the roster", () => {
         token: key.token,
       })
     ).rejects.toThrow("not-found");
+  });
+
+  it("has nobody who left before the start: they are deleted", async () => {
+    const { key, t } = await newEvent();
+    await t.mutation(api.admin.players.importRows, {
+      ...key,
+      rows: [{ name: "甲" }],
+    });
+    const { players } = await read(t, key);
+    await expect(
+      t.mutation(api.admin.players.setLeft, {
+        ...key,
+        countsInScore: true,
+        hasLeft: true,
+        playerId: must(players[0]).id,
+      })
+    ).rejects.toThrow("wrong-state");
+  });
+
+  it("tells that a PIN is new, so that an invite shown elsewhere is not used", async () => {
+    const { key, person, t } = await runningGame();
+    const { id } = person("甲");
+    const live = async () =>
+      new Map(
+        (await read(t, key, false)).players.map((p) => [p.id, p.pinChangedAt])
+      );
+    const invites = await t.mutation(api.admin.players.credentials, key);
+    const before = await live();
+    expect(
+      invites.every((one) => one.pinChangedAt === before.get(one.playerId))
+    ).toBe(true);
+    await t.mutation(api.admin.players.resetPin, { ...key, playerId: id });
+    const after = await live();
+    const stale = invites.filter(
+      (one) => one.pinChangedAt !== after.get(one.playerId)
+    );
+    expect(stale.map(({ playerId }) => playerId)).toEqual([id]);
   });
 
   it("counts someone again when they come back", async () => {
@@ -529,6 +619,52 @@ describe("cards added together", () => {
       t.mutation(api.admin.missions.addMany, { ...key, cards: cards(1) })
     ).rejects.toThrow("wrong-state");
   });
+});
+
+describe("once the reveal began", () => {
+  it.each(["reveal", "finished"] as const)(
+    "nothing that the score comes from can change (%s)",
+    async (status) => {
+      const { key, person, round, t } = await runningGame();
+      const { answers, missions, pairing } = await read(t, key);
+      const { id: missionId } = must(missions[0]);
+      const playerId = person("甲").id;
+      const { token } = person("甲");
+      await t.run((ctx) => ctx.db.patch("events", key.eventId, { status }));
+      const { missions: cards, pairing: pairs, players, rounds } = api.admin;
+      const card = { body: "", title: "新的" };
+      const version = { ...key, expectedVersion: pairing.version };
+      const calls = [
+        () => t.mutation(pairs.save, { ...version, rows: must(answers) }),
+        () => t.mutation(pairs.randomize, { ...version, mode: "all" }),
+        () => t.mutation(pairs.deal, version),
+        () => t.mutation(players.importRows, { ...key, rows: [] }),
+        () => t.mutation(players.remove, { ...key, playerId }),
+        () => t.mutation(players.rename, { ...key, name: "戊", playerId }),
+        () => t.mutation(cards.save, { ...key, ...card, missionId }),
+        () => t.mutation(cards.setImage, { ...key, bytes: null, missionId }),
+        () => t.mutation(cards.remove, { ...key, missionId }),
+        () => addRound(t, key, 3, 4),
+        () => t.mutation(rounds.remove, { ...key, roundId: round(2) }),
+        () => t.mutation(rounds.setMaxGuesses, { ...key, max: null }),
+        () => t.mutation(api.player.saveLog, { text: "晚了", token }),
+        () => t.mutation(api.player.setLogPhoto, { bytes: null, token }),
+        () => t.mutation(api.player.setAvatar, { bytes: null, token }),
+        () =>
+          t.mutation(api.player.saveDisplayName, { displayName: "戊", token }),
+        () =>
+          t.mutation(api.player.saveGuess, {
+            reason: "理由",
+            roundId: round(1),
+            targetId: person("丙").id,
+            token,
+          }),
+      ];
+      for (const call of calls) {
+        await expect(call()).rejects.toThrow("wrong-state");
+      }
+    }
+  );
 });
 
 describe("rounds", () => {

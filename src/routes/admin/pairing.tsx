@@ -1,4 +1,5 @@
 import { useMutation } from "convex/react";
+import { useState } from "react";
 
 import { api } from "../../../convex/_generated/api";
 import { Confirm } from "../../components/confirm";
@@ -7,6 +8,7 @@ import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
 import { useRun } from "../../lib/use-run";
 import { PairingEditor } from "./pairing-editor";
+import type { PairingDraft } from "./pairing-editor";
 import { useAdminPage, useAnswers } from "./shell";
 
 /** Screen 4. Numbers only, until the answers are asked for. */
@@ -14,18 +16,21 @@ export function PairingPage() {
   const { data } = useAdminPage();
   const { answers, isLoading, toggle } = useAnswers();
   const { event, pairing } = data;
+  const [draft, setDraft] = useState<PairingDraft | null>(null);
   const isEditable = event.status === "draft" || event.status === "active";
   return (
     <>
-      <Summary />
+      <Summary isUnsaved={draft !== null} onReplaced={() => setDraft(null)} />
       <Section actions={toggle} title="誰守護誰">
         {isLoading ? <Loading /> : null}
         {answers ? (
           <PairingEditor
             answers={answers}
+            draft={draft}
             isEditable={isEditable}
-            // Someone else saved: what was drawn up here is out of date.
+            // Another pairing: its rows start in their own order.
             key={pairing.version}
+            onDraft={setDraft}
           />
         ) : null}
         {!answers && !isLoading ? (
@@ -38,7 +43,14 @@ export function PairingPage() {
   );
 }
 
-function Summary() {
+function Summary({
+  isUnsaved,
+  onReplaced,
+}: {
+  /** There are changes below that a draw would throw away. */
+  isUnsaved: boolean;
+  onReplaced: () => void;
+}) {
   const { data, key } = useAdminPage();
   const { event, missions, pairing, players } = data;
   const randomize = useMutation(api.admin.pairing.randomize);
@@ -46,6 +58,19 @@ function Summary() {
   const { isBusy, run } = useRun();
   const call = { ...key, expectedVersion: pairing.version };
   const { mutual, rings, withoutMission, withoutWard } = pairing;
+  const [asked, setAsked] = useState<"cards" | "wards" | null>(null);
+
+  async function replace(action: () => Promise<unknown>, done: string) {
+    if (await run(action, done)) {
+      onReplaced();
+    }
+  }
+
+  function draw(what: "cards" | "wards") {
+    void (what === "wards"
+      ? replace(() => randomize({ ...call, mode: "fill" }), "配對完成")
+      : replace(() => deal(call), "發卡完成"));
+  }
 
   return (
     <Section
@@ -54,16 +79,14 @@ function Summary() {
           <>
             <Button
               disabled={withoutWard === 0 || isBusy}
-              onClick={() =>
-                run(() => randomize({ ...call, mode: "fill" }), "配對完成")
-              }
+              onClick={() => (isUnsaved ? setAsked("wards") : draw("wards"))}
               size="sm"
             >
               隨機配對
             </Button>
             <Button
               disabled={withoutMission === 0 || missions.length === 0 || isBusy}
-              onClick={() => run(() => deal(call), "發卡完成")}
+              onClick={() => (isUnsaved ? setAsked("cards") : draw("cards"))}
               size="sm"
             >
               隨機發卡
@@ -72,7 +95,7 @@ function Summary() {
               action="全部重抽"
               isDanger
               onConfirm={() =>
-                run(() => randomize({ ...call, mode: "all" }), "已全部重抽")
+                replace(() => randomize({ ...call, mode: "all" }), "已全部重抽")
               }
               title="全部重抽配對？"
               trigger={
@@ -86,7 +109,19 @@ function Summary() {
               }
             >
               現在的配對會全部換掉。任務卡不變。
+              {isUnsaved ? "還沒儲存的修改也會不見。" : null}
             </Confirm>
+            {asked ? (
+              <Confirm
+                action="不儲存，繼續"
+                isDanger
+                onClose={() => setAsked(null)}
+                onConfirm={() => draw(asked)}
+                title="有還沒儲存的修改"
+              >
+                繼續的話，下面的修改會不見。想留下來，先按「取消」，儲存後再抽。
+              </Confirm>
+            ) : null}
           </>
         ) : null
       }

@@ -65,7 +65,7 @@ describe("a player's home", () => {
     const [link] = await t.mutation(api.admin.players.credentials, key);
     const login = await t.mutation(api.auth.loginByLink, {
       linkCode: must(link).linkCode,
-      pin: must(link).pin,
+      pin: must(must(link).pin),
     });
     const home = await t.query(api.player.home, {
       token: login.ok ? login.token : "",
@@ -255,6 +255,24 @@ describe("their own things", () => {
     await expect(rename("乙", "angel")).rejects.toThrow("name-taken");
     await expect(rename("乙", "丙")).rejects.toThrow("name-taken");
     await expect(rename("甲", "甲")).resolves.toBeNull();
+  });
+
+  it("can still change for who left, until the reveal", async () => {
+    const game = await runningGame();
+    const { person, t } = game;
+    const { token } = person("甲");
+    await leave(game, "甲");
+    await t.mutation(api.player.saveLog, { text: "離開前做的", token });
+    await t.mutation(api.player.setLogPhoto, { bytes: jpeg(), token });
+    await t.mutation(api.player.setAvatar, { bytes: jpeg(), token });
+    await t.mutation(api.player.saveDisplayName, { displayName: "新", token });
+    const { game: mine, me } = await homeOf(game, "甲");
+    expect(must(mine).log).toMatchObject({ text: "離開前做的" });
+    expect(me.displayName).toBe("新");
+    await setStatus(game, "reveal");
+    await expect(
+      t.mutation(api.player.saveLog, { text: "晚了", token })
+    ).rejects.toThrow("wrong-state");
   });
 
   it("cannot change once the reveal began", async () => {

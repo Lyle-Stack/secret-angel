@@ -11,6 +11,7 @@ import { adminMutation } from "../functions";
 import { newLinkCode } from "../lib/codes";
 import { deleteLog, deletePlayer } from "../lib/deletion";
 import { fail, requireStatus } from "../lib/fail";
+import { forgetGuard } from "../lib/loginGuard";
 import { requireFreeName } from "../lib/names";
 import { decryptPin, encryptPin, newPin } from "../lib/pins";
 import { listAssignments, listPlayers, pairingOf, TRACK } from "../lib/rows";
@@ -93,16 +94,22 @@ export const rename = adminMutation({
   returns: v.null(),
 });
 
-/** A new PIN, for who forgot theirs. Signs them out everywhere. */
+/**
+ * A new PIN, for who forgot theirs. Signs them out everywhere, and opens their
+ * link if it was locked. The front page's count stays: it belongs to the name,
+ * which others can have too.
+ */
 export const resetPin = adminMutation({
   args: { playerId: v.id("players") },
   handler: async (ctx, { playerId }) => {
     await requirePlayer(ctx, ctx.event, playerId);
     const pins = await pinsInUse(await listPlayers(ctx, ctx.event._id));
     await ctx.db.patch("players", playerId, {
+      pinChangedAt: Date.now(),
       pinCipher: await encryptPin(newPin(pins)),
     });
     await endSessions(ctx, { playerId });
+    await forgetGuard(ctx, `player:${playerId}`);
     return null;
   },
   returns: v.null(),
@@ -117,10 +124,11 @@ export const credentials = adminMutation({
   handler: async (ctx) => {
     const players = await listPlayers(ctx, ctx.event._id);
     return await Promise.all(
-      players.map(async ({ _id, linkCode, name, pinCipher }) => ({
+      players.map(async ({ _id, linkCode, name, pinChangedAt, pinCipher }) => ({
         linkCode,
         name,
         pin: await decryptPin(pinCipher),
+        pinChangedAt: pinChangedAt ?? null,
         playerId: _id,
       }))
     );
@@ -129,7 +137,9 @@ export const credentials = adminMutation({
     v.object({
       linkCode: v.string(),
       name: v.string(),
-      pin: v.string(),
+      /** `null`: made with a PIN_KEY that is gone. Only a new one helps. */
+      pin: v.union(v.null(), v.string()),
+      pinChangedAt: v.union(v.null(), v.number()),
       playerId: v.id("players"),
     })
   ),
@@ -256,9 +266,10 @@ function logsOf(
 async function pinsInUse(
   players: readonly Doc<"players">[]
 ): Promise<Set<string>> {
-  return new Set(
-    await Promise.all(players.map(({ pinCipher }) => decryptPin(pinCipher)))
+  const pins = await Promise.all(
+    players.map(({ pinCipher }) => decryptPin(pinCipher))
   );
+  return new Set(pins.filter((pin) => pin !== null));
 }
 
 /** Everyone knows the players' names, so an admin may not sign in by one. */

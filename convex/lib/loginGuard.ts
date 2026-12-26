@@ -66,6 +66,20 @@ export async function guardLogin(
     : { ok: false, reason: "wrong", remaining: LOGIN_MAX_FAILS - fails };
 }
 
+/** A new PIN starts with a clean count: a lock was for guessing at the old. */
+export async function forgetGuard(
+  ctx: MutationCtx,
+  key: string
+): Promise<void> {
+  const guard = await ctx.db
+    .query("loginGuards")
+    .withIndex("by_key", (q) => q.eq("key", key))
+    .unique();
+  if (guard) {
+    await ctx.db.delete("loginGuards", guard._id);
+  }
+}
+
 function lockAfter(locks: number): number {
   const last = LOGIN_LOCKS_MS.length - 1;
   return LOGIN_LOCKS_MS[Math.min(locks, last)] ?? LOGIN_LOCK_MS;

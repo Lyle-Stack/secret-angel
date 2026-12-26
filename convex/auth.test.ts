@@ -229,10 +229,6 @@ describe("a login at the front page", () => {
     expect(await login(player.name, wrongPin(player.pin))).toMatchObject({
       eventCode: elsewhere.code,
     });
-    // Playing in two events costs nobody the count of their typing errors.
-    expect(await login(player.name, "x")).toMatchObject({ remaining: 4 });
-    expect(await login(player.name, player.pin)).toMatchObject({ ok: true });
-    expect(await login(player.name, "x")).toMatchObject({ remaining: 4 });
     await setPin(t, namesake?.linkCode, player.pin);
     expect(await login(player.name, player.pin)).toEqual({
       ok: false,
@@ -303,6 +299,20 @@ describe("a login at the front page", () => {
     expect(await login(player.name, wrong)).toMatchObject({ remaining: 3 });
   });
 
+  it("keeps the count when only a namesake of another event got in", async () => {
+    const { login, player, t, wrong } = await atFront();
+    const elsewhere = await t.mutation(internal.dev.seed, { players: 5 });
+    const namesake = elsewhere.players.find((p) => p.name === player.name);
+    if (!namesake) {
+      throw new Error("no players");
+    }
+    await setPin(t, namesake.linkCode, "7777");
+    await setPin(t, player.linkCode, "8888");
+    expect(await login(player.name, wrong)).toMatchObject({ remaining: 4 });
+    expect(await login(player.name, "7777")).toMatchObject({ ok: true });
+    expect(await login(player.name, wrong)).toMatchObject({ remaining: 3 });
+  });
+
   it("is not for backend accounts", async () => {
     const { login } = await atFront();
     expect(await login(ADMIN.name, ADMIN.pin)).toMatchObject({
@@ -356,6 +366,29 @@ describe("an organizer at the backend's login", () => {
       reason: "wrong",
       remaining: 4,
     });
+  });
+
+  it("keeps the count when only an organizer of another event got in", async () => {
+    const { login, player, t, wrong } = await withOrganizer();
+    const elsewhere = await t.mutation(internal.dev.seed, { players: 5 });
+    const namesake = elsewhere.players.find((p) => p.name === player.name);
+    if (!namesake) {
+      throw new Error("no players");
+    }
+    await setPin(t, namesake.linkCode, "7777");
+    await setPin(t, player.linkCode, "8888");
+    await t.run(async (ctx) => {
+      const found = await ctx.db
+        .query("players")
+        .withIndex("by_link_code", (q) => q.eq("linkCode", namesake.linkCode))
+        .unique();
+      if (found) {
+        await ctx.db.patch("players", found._id, { isOrganizer: true });
+      }
+    });
+    expect(await login(player.name, wrong)).toMatchObject({ remaining: 4 });
+    expect(await login(player.name, "7777")).toMatchObject({ ok: true });
+    expect(await login(player.name, wrong)).toMatchObject({ remaining: 3 });
   });
 
   it("cannot find an admin's name, nor clear its count", async () => {

@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useEffect, useId, useRef } from "react";
 import type { ReactNode } from "react";
 
 import { Button } from "./ui/button";
@@ -50,8 +50,17 @@ export function FormModal({
   const id = useId();
   const isKept = isKeptWhileBusy && isBusy;
 
+  // It can be left while it saves. What ends then may not close the next form.
+  const isOpen = useRef(false);
+  useEffect(() => {
+    isOpen.current = true;
+    return () => {
+      isOpen.current = false;
+    };
+  }, []);
+
   async function submit() {
-    if (!isBusy && !isDisabled && (await onSave())) {
+    if (!isBusy && !isDisabled && (await onSave()) && isOpen.current) {
       onClose();
     }
   }
@@ -59,8 +68,8 @@ export function FormModal({
   return (
     <Dialog
       disablePointerDismissal
-      onOpenChange={(isOpen) => {
-        if (!isOpen && !isKept) {
+      onOpenChange={(open) => {
+        if (!open && !isKept) {
           onClose();
         }
       }}

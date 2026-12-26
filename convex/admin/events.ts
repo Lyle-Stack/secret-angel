@@ -1,6 +1,6 @@
 import { v } from "convex/values";
 
-import { TEXT_MAX } from "../../shared/limits";
+import { MAX_LISTED_EVENTS, TEXT_MAX } from "../../shared/limits";
 import { pairingProblems, ringsOf } from "../../shared/pairing";
 import { startProblems } from "../../shared/start";
 import { parseText } from "../../shared/text";
@@ -201,6 +201,7 @@ export const get = adminQuery({
           id: player._id,
           isOrganizer: player.isOrganizer === true,
           name: player.name,
+          pinChangedAt: player.pinChangedAt ?? null,
           relatedGuesses: player.hasLeft
             ? guesses.filter(
                 (g) => g.guesserId === player._id || g.targetId === player._id
@@ -270,6 +271,8 @@ export const get = adminQuery({
         id: v.id("players"),
         isOrganizer: v.boolean(),
         name: v.string(),
+        /** Changes with each new PIN; `null` for the first. */
+        pinChangedAt: v.union(v.null(), v.number()),
         /**
          * Guesses by and about this person: what leaving the score drops.
          * Only for who left, since it tells how often they were guessed.
@@ -366,7 +369,7 @@ async function managedEvents(
   manager: Manager
 ): Promise<Doc<"events">[]> {
   if (manager.role === "super") {
-    return await ctx.db.query("events").order("desc").take(100);
+    return await ctx.db.query("events").order("desc").take(MAX_LISTED_EVENTS);
   }
   if (manager.eventId !== null) {
     const event = await ctx.db.get("events", manager.eventId);
@@ -376,7 +379,7 @@ async function managedEvents(
     .query("eventAdmins")
     .withIndex("by_admin", (q) => q.eq("adminId", manager.id as Id<"admins">))
     .order("desc")
-    .take(100);
+    .take(MAX_LISTED_EVENTS);
   const events = await Promise.all(
     links.map(({ eventId }) => ctx.db.get("events", eventId))
   );

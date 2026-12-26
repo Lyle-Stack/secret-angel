@@ -199,7 +199,8 @@ export function ExportTasks({ onClose }: { onClose: () => void }) {
     <FormModal
       action={`下載 ${chosen.length} 個任務`}
       isBusy={false}
-      isDisabled={chosen.length === 0}
+      // Until the library is read, no card is known to be in it already.
+      isDisabled={library === undefined || chosen.length === 0}
       onClose={onClose}
       onSave={() => {
         // The form does not come here while the field of the tags is wrong.

@@ -144,7 +144,7 @@ export const loginAtFront = mutation({
         found = await withPin(namesakes, args.pin);
         return found.length > 0;
       },
-      { isGrowing: true, isKept: () => !isRealName(found, key) }
+      { isGrowing: true, isKept: () => !isEveryNamesake(found, namesakes, key) }
     );
     if (failed) {
       return failed;
@@ -216,7 +216,10 @@ export const loginAdmin = mutation({
         return isAccount || found.length > 0;
       },
       // The same for every name, or it would tell which ones are accounts.
-      { isGrowing: true, isKept: () => !(isAccount || isRealName(found, key)) }
+      {
+        isGrowing: true,
+        isKept: () => !(isAccount || isEveryNamesake(found, organizers, key)),
+      }
     );
     if (failed) {
       return failed;
@@ -373,9 +376,16 @@ async function withPin(
 }
 
 /**
- * Whether a right PIN may clear the count of wrong ones for this name. Anyone
- * can take another's name for display, and would clear it with their own PIN.
+ * Whether a right PIN may clear the count of wrong ones for this name: only
+ * when it is right for everyone who really has the name. Someone who took it
+ * for display, or has it too in another event, would clear the count again and
+ * again with their own PIN, and so go on guessing at the other's.
  */
-function isRealName(found: readonly Doc<"players">[], key: string): boolean {
-  return found.some((player) => player.nameKey === key);
+function isEveryNamesake(
+  found: readonly Doc<"players">[],
+  asked: readonly Doc<"players">[],
+  key: string
+): boolean {
+  const real = asked.filter((player) => player.nameKey === key);
+  return real.length > 0 && real.every((player) => found.includes(player));
 }

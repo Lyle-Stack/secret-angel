@@ -105,6 +105,8 @@ export default defineSchema({
     linkCode: v.string(),
     name: v.string(),
     nameKey: v.string(),
+    /** Absent: still the PIN they were given at first. */
+    pinChangedAt: v.optional(v.number()),
     pinCipher: v.string(),
   })
     .index("by_event", ["eventId"])
