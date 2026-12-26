@@ -47,7 +47,7 @@ export function TopBar({
                 </span>
               ) : null}
               <Link
-                className="py-2 text-primary outline-none hover:underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                className="py-2 text-primary hover:underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
                 to={to}
               >
                 {text}

@@ -32,7 +32,7 @@ import { LoginForm } from "../player/login";
 import type { FrontState } from "../player/login";
 
 const FOCUS =
-  "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 /**
  * The front page, for whoever comes without a link: the login, or the way
@@ -72,7 +72,7 @@ const CORNER = buttonVariants({
 
 /** The login; for who is signed in here already, what they can go into. */
 function Entrance() {
-  const { events, isLoading } = useMyEvents();
+  const { events, isLoading, isPlayer } = useMyEvents();
   const isAdmin = useAdminToken() !== null;
   const asked = useLocation().state as FrontState | null;
   const [isNaming, setIsNaming] = useState(asked?.isNaming ?? false);
@@ -116,7 +116,9 @@ function Entrance() {
             以管理員登入
           </Link>
         )}
-        {isKnown && !hasForm ? (
+        {/* Also for who sees the login here, but is still signed in: to a
+            closed event, or as somebody else. */}
+        {isAdmin || isPlayer ? (
           <LogoutButton className="bg-background" />
         ) : null}
       </div>
@@ -164,6 +166,7 @@ function useMyEvents() {
         : []
     ),
     isLoading: found.some(([, event]) => event === undefined),
+    isPlayer: asked !== "",
   };
 }
 

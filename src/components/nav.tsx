@@ -38,7 +38,7 @@ export function PageTabs({
                 <Link
                   aria-current={isOpen ? "page" : undefined}
                   className={cn(
-                    "flex h-10 items-center justify-center px-4 font-medium whitespace-nowrap outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+                    "flex h-10 items-center justify-center px-4 font-medium whitespace-nowrap focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
                     isOpen
                       ? "bg-primary text-primary-foreground"
                       : "text-muted-foreground hover:bg-accent hover:text-foreground"

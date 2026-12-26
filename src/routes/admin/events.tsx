@@ -59,7 +59,7 @@ export function EventsPage() {
       cell: (event) => (
         <>
           <Link
-            className="block w-fit font-medium outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="block w-fit font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             to={pageOf(event)}
           >
             {event.name}

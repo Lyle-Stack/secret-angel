@@ -10,7 +10,7 @@ export function RadioCard({
 }: Omit<RadioPrimitive.Root.Props, "className">) {
   return (
     <RadioPrimitive.Root
-      className="flex min-w-0 cursor-pointer items-center gap-2 border border-input bg-card p-2 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-checked:border-primary data-checked:bg-accent data-disabled:cursor-not-allowed data-disabled:opacity-50"
+      className="flex min-w-0 cursor-pointer items-center gap-2 border border-input bg-card p-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-checked:border-primary data-checked:bg-accent data-disabled:cursor-not-allowed data-disabled:opacity-50"
       data-slot="radio-card"
       {...props}
     >

@@ -73,7 +73,7 @@ export function Photo({
       <DialogTrigger
         aria-label={`放大${alt}`}
         className={cn(
-          "block cursor-zoom-in outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+          "block cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
           !isThumbnail && "w-full"
         )}
       >
