@@ -34,7 +34,9 @@ export function DialogContent({
         <DialogPrimitive.Close
           aria-label="關閉"
           className="absolute top-3 right-3"
-          render={<Button size="icon" variant="ghost" />}
+          render={
+            <Button className="text-foreground" size="icon" variant="ghost" />
+          }
         >
           ×
         </DialogPrimitive.Close>

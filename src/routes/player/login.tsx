@@ -79,7 +79,7 @@ export interface FrontState {
   isNaming: boolean;
 }
 
-function ToFront({
+export function ToFront({
   children,
   isNaming = false,
 }: {
@@ -90,6 +90,7 @@ function ToFront({
     <Link
       className={buttonVariants({
         className: "bg-background",
+        size: "sm",
         variant: "ghost",
       })}
       state={{ isNaming } satisfies FrontState}

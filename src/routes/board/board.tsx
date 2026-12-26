@@ -8,6 +8,7 @@ import type { LibraryTask } from "../../../shared/library";
 import { AsciiBackground } from "../../components/ascii/ascii-background";
 import { Frame } from "../../components/frame";
 import { Loading, Nothing, Section } from "../../components/layout";
+import { LogoutButton } from "../../components/logout-button";
 import { SourceLink } from "../../components/source-link";
 import {
   TaskPicture,
@@ -65,6 +66,7 @@ export default function Board() {
 
 const CORNER = buttonVariants({
   className: "bg-background",
+  size: "sm",
   variant: "ghost",
 });
 
@@ -98,11 +100,12 @@ function Entrance() {
         <Entry key={code} label="進入遊戲" name={name} to={`/e/${code}`} />
       ))}
       {isAdmin ? <Entry label="後台" name="管理活動" to="/admin" /> : null}
-      <div className="flex justify-end">
+      <div className="flex flex-wrap justify-end">
         {hasForm || isLoading ? null : (
           <Button
             className="bg-background"
             onClick={() => setIsNaming(true)}
+            size="sm"
             variant="ghost"
           >
             用別的名字登入
@@ -113,6 +116,9 @@ function Entrance() {
             以管理員登入
           </Link>
         )}
+        {isKnown && !hasForm ? (
+          <LogoutButton className="bg-background" />
+        ) : null}
       </div>
     </div>
   );

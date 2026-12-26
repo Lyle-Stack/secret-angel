@@ -29,7 +29,7 @@ export default function NotFound() {
         />
       </h1>
       <p>小天使也找不到這個頁面</p>
-      <Link className={buttonVariants({ variant: "outline" })} to="/">
+      <Link className={buttonVariants({ variant: "ghost" })} to="/">
         回首頁
       </Link>
     </main>

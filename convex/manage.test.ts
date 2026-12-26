@@ -364,6 +364,24 @@ describe("event admins", () => {
     await expect(read(t, theirs)).rejects.toThrow("not-found");
   });
 
+  it("have a list to go back to only with a second event", async () => {
+    const { adminId, key, t, theirs } = await withHelper();
+    expect((await read(t, theirs)).hasOtherEvents).toBe(false);
+    // The super admin's list is where events are made, so it is never skipped.
+    expect((await read(t, key)).hasOtherEvents).toBe(true);
+    const other = await t.mutation(api.admin.events.create, {
+      description: "",
+      name: "另一場",
+      token: key.token,
+    });
+    await t.mutation(api.admin.accounts.setEvents, {
+      adminId,
+      eventIds: [key.eventId, other],
+      token: key.token,
+    });
+    expect((await read(t, theirs)).hasOtherEvents).toBe(true);
+  });
+
   it("are listed after the super admins, and given from the event too", async () => {
     const { adminId, key, t, theirs } = await withHelper();
     const { eventId, token } = key;
@@ -503,7 +521,10 @@ describe("an organizer, who is a player too", () => {
 
   it("manages their event without another login, and only theirs", async () => {
     const { key, mine, t, who } = await withOrganizer();
-    expect((await read(t, mine)).event.name).toBe("聖誕");
+    expect(await read(t, mine)).toMatchObject({
+      event: { name: "聖誕" },
+      hasOtherEvents: false,
+    });
     const other = await t.mutation(api.admin.events.create, {
       description: "",
       name: "另一場",

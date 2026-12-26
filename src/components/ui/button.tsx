@@ -18,10 +18,7 @@ export const buttonVariants = cva(
         default: "bg-primary text-primary-foreground hover:bg-primary/85",
         destructive:
           "bg-destructive text-destructive-foreground hover:bg-destructive/85",
-        ghost: "text-foreground hover:bg-accent aria-expanded:bg-accent",
-        outline:
-          "text-primary ring-1 ring-input ring-inset hover:bg-accent aria-expanded:bg-accent",
-        secondary: "bg-accent text-foreground hover:bg-accent/75",
+        ghost: "text-primary hover:bg-accent aria-expanded:bg-accent",
       },
     },
   }

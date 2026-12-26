@@ -176,6 +176,7 @@ export const get = adminQuery({
         status: event.status,
       },
       hasGuesses: guesses.length > 0,
+      hasOtherEvents: await hasOtherEvents(ctx, ctx.admin),
       missions: await Promise.all(
         missions.map(async (mission) => ({
           body: mission.body,
@@ -245,6 +246,8 @@ export const get = adminQuery({
       status,
     }),
     hasGuesses: v.boolean(),
+    /** Whether this manager has a list of events to go back to. */
+    hasOtherEvents: v.boolean(),
     missions: v.array(
       v.object({
         body: v.string(),
@@ -384,4 +387,19 @@ async function managedEvents(
     links.map(({ eventId }) => ctx.db.get("events", eventId))
   );
   return events.filter((event) => event !== null);
+}
+
+/** The super admin always does: the list is where events are made. */
+async function hasOtherEvents(
+  ctx: QueryCtx,
+  manager: Manager
+): Promise<boolean> {
+  if (manager.role === "super" || manager.eventId !== null) {
+    return manager.role === "super";
+  }
+  const links = await ctx.db
+    .query("eventAdmins")
+    .withIndex("by_admin", (q) => q.eq("adminId", manager.id as Id<"admins">))
+    .take(2);
+  return links.length > 1;
 }

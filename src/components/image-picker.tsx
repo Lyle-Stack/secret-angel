@@ -61,7 +61,7 @@ export function ImagePicker({
         isPending={step !== null}
         onClick={() => input.current?.click()}
         size="sm"
-        variant="secondary"
+        variant="ghost"
       >
         {step === null
           ? label

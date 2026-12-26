@@ -70,7 +70,7 @@ function CurrentRound() {
           <Link
             className={buttonVariants({
               size: "sm",
-              variant: isFilled ? "secondary" : "default",
+              variant: isFilled ? "ghost" : "default",
             })}
             to="guess"
           >

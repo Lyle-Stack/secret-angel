@@ -72,7 +72,7 @@ export function PlayersPage() {
             <Button
               onClick={() => copy(siteLink(`/e/${event.code}`), "活動連結")}
               size="sm"
-              variant="outline"
+              variant="ghost"
             >
               複製活動連結
             </Button>
@@ -82,7 +82,7 @@ export function PlayersPage() {
                 isPending={isBusy}
                 onClick={() => run(load)}
                 size="sm"
-                variant="outline"
+                variant="ghost"
               >
                 顯示連結和密碼
               </Button>
@@ -93,14 +93,14 @@ export function PlayersPage() {
                     copy(allInvitesText(event.name, shown), "全員文案")
                   }
                   size="sm"
-                  variant="outline"
+                  variant="ghost"
                 >
                   複製全員文案
                 </Button>
                 <Button
                   onClick={() => setLoaded(null)}
                   size="sm"
-                  variant="outline"
+                  variant="ghost"
                 >
                   隱藏密碼
                 </Button>
@@ -278,7 +278,7 @@ function inviteColumn(eventName: string, invites: Invites): Column<Player> {
               copy(inviteText(eventName, { ...invite, name }), `${name} 的文案`)
             }
             size="sm"
-            variant="outline"
+            variant="ghost"
           >
             複製文案
           </Button>

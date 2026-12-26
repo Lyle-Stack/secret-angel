@@ -2,7 +2,7 @@ import { useLogout } from "../lib/use-logout";
 import { Confirm } from "./confirm";
 import { Button } from "./ui/button";
 
-export function LogoutButton() {
+export function LogoutButton({ className }: { className?: string }) {
   const logout = useLogout();
   return (
     <Confirm
@@ -10,7 +10,7 @@ export function LogoutButton() {
       onConfirm={logout}
       title="要登出嗎？"
       trigger={
-        <Button size="sm" variant="ghost">
+        <Button className={className} size="sm" variant="ghost">
           登出
         </Button>
       }

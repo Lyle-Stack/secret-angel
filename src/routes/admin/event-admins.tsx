@@ -73,7 +73,7 @@ export function EventAdmins({
       {players.length > 0 ? (
         <CheckList
           choices={players.map(({ id, name }) => ({ id, text: name }))}
-          hint="用自己的姓名和密碼就好。遊戲上方會多一個「管理」按鈕，也能從後台登入"
+          hint="用自己的姓名和密碼就好。遊戲上方會多一個「後台」按鈕，也能從後台登入"
           label="名單上的人"
           onChange={setChosenPlayers}
           value={playerIds}

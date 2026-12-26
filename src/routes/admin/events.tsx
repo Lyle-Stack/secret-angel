@@ -1,6 +1,6 @@
 import { useMutation } from "convex/react";
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, Navigate, useLocation, useNavigate } from "react-router";
 
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
@@ -25,11 +25,21 @@ function pageOf({ id }: { id: Event["id"] }): string {
   return `/admin/${id}/players`;
 }
 
-/** Screen 2. */
+/** What the list is told by who came from the game: the event they play. */
+export interface FromGame {
+  eventId: Id<"events">;
+}
+
+/**
+ * Screen 2. Goes on by itself to the event that was being played, and to the
+ * only one that an event admin has: a list of one is no choice. The super
+ * admin always gets the list, as that is where events are made.
+ */
 export function EventsPage() {
   const { data, token } = useOverview();
   const create = useMutation(api.admin.events.create);
   const navigate = useNavigate();
+  const played = useLocation().state as FromGame | null;
   const [isCreating, setIsCreating] = useState(false);
   const [asked, setAsked] = useState<{
     id: Id<"events">;
@@ -37,6 +47,12 @@ export function EventsPage() {
   } | null>(null);
   const isSuper = data.admin.role === "super";
   const chosen = data.events.find(({ id }) => id === asked?.id);
+  const only = isSuper || data.events.length > 1 ? undefined : data.events[0];
+  const goTo = data.events.find(({ id }) => id === played?.eventId) ?? only;
+
+  if (goTo) {
+    return <Navigate replace to={pageOf(goTo)} />;
+  }
 
   const columns: Column<Event>[] = [
     {

@@ -23,7 +23,8 @@ import {
   usePlayerSession,
 } from "../../lib/sessions";
 import { useRun } from "../../lib/use-run";
-import { PlayerLogin } from "./login";
+import type { FromGame } from "../admin/events";
+import { PlayerLogin, ToFront } from "./login";
 
 type Home = FunctionReturnType<typeof api.player.home>;
 
@@ -65,6 +66,7 @@ function PlayerPages({ code, token }: { code: string; token: string }) {
     return (
       <CenteredCard
         description={event.description}
+        footer={<ToFront>回首頁</ToFront>}
         title={`${me.displayName}，歡迎來到「${event.name}」`}
       >
         <p>活動尚未開始，請等主辦人通知。</p>
@@ -81,7 +83,7 @@ function PlayerPages({ code, token }: { code: string; token: string }) {
   const base = `/e/${code}`;
   return (
     <>
-      <TopBar title={event.name}>
+      <TopBar title={event.name} trail={[]}>
         <ToAdmin home={home} token={token} />
       </TopBar>
       <main className={`mx-auto p-4 ${isRunning ? "max-w-xl" : "max-w-5xl"}`}>
@@ -112,8 +114,10 @@ function PlayerPages({ code, token }: { code: string; token: string }) {
 }
 
 /**
- * For an organizer: to their event. For who is signed in to the backend here
- * as well, like the super admin who plays too: to all of theirs.
+ * To the other side of this same event: for its organizer, and for who is
+ * signed in to the backend here as well, like the super admin who plays too.
+ * Whether that account manages this event is not asked here, as its token may
+ * be an old one: the backend's list knows, and goes on to the event.
  */
 function ToAdmin({ home, token }: { home: Home; token: string }) {
   const isAdmin = useAdminToken() !== null;
@@ -122,7 +126,8 @@ function ToAdmin({ home, token }: { home: Home; token: string }) {
   }
   return isAdmin ? (
     <Link
-      className={buttonVariants({ size: "sm", variant: "outline" })}
+      className={buttonVariants({ size: "sm", variant: "ghost" })}
+      state={{ eventId: home.event.id } satisfies FromGame}
       to="/admin"
     >
       後台
@@ -155,9 +160,9 @@ function ManageButton({
         })
       }
       size="sm"
-      variant="outline"
+      variant="ghost"
     >
-      管理
+      後台
     </Button>
   );
 }

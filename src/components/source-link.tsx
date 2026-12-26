@@ -1,3 +1,5 @@
+import { cn } from "cn";
+
 import { buttonVariants } from "./ui/button";
 
 const SOURCE_URL = "https://github.com/Lyle-Stack/secret-angel";
@@ -7,11 +9,11 @@ export function SourceLink({ className }: { className?: string }) {
   return (
     <a
       aria-label="在 GitHub 看原始碼（開新分頁）"
-      className={buttonVariants({
-        className: ["text-muted-foreground hover:text-foreground", className],
-        size: "icon",
-        variant: "ghost",
-      })}
+      className={cn(
+        buttonVariants({ size: "icon", variant: "ghost" }),
+        "text-muted-foreground hover:text-foreground",
+        className
+      )}
       href={SOURCE_URL}
       rel="noreferrer"
       target="_blank"

@@ -6,14 +6,14 @@
 
 | 路徑 | 畫面 | 需要 |
 | --- | --- | --- |
-| `/` | 首頁：組員的登入框；登入過的瀏覽器改成「進入遊戲」（每場活動一個）和「後台」。另外有管理員登入的按鈕，以及任務庫（讀 `/library.json`，可以搜尋和按標籤篩選，按一張卡看大圖和完整說明） | — |
+| `/` | 首頁：組員的登入框；登入過的瀏覽器改成「進入遊戲」（每場活動一個）和「後台」。另外有管理員登入和「登出」的按鈕，以及任務庫（讀 `/library.json`，可以搜尋和按標籤篩選，按一張卡看大圖和完整說明） | — |
 | `/e/:code` | 8 登入；登入後依狀態顯示 9、12 或 13 | 組員 |
 | `/e/:code/guess` | 10 猜測 | 組員 |
 | `/e/:code/me` | 11 個人設定 | 組員 |
 | `/e/:code/home` | 9 主頁，Reveal 之後唯讀 | 組員 |
 | `/?j=`、`/?e=`、`/?admin=1` | 短網址用，轉到 `/j/:code`、`/e/:code`、`/admin` | — |
 | `/j/:code` | 8 個人連結登入，成功後轉到 `/e/:code` | — |
-| `/admin` | 1 登入或 2 總覽 | 管理員 |
+| `/admin` | 1 登入或 2 總覽。活動管理員只有一場時轉到那場的 `/players`；從遊戲按「後台」過來時，轉到同一場 | 管理員 |
 | `/admin/:eventId/players` | 3 | 管理員 |
 | `/admin/:eventId/pairing` | 4 | 管理員 |
 | `/admin/:eventId/missions` | 5 | 管理員 |
@@ -26,7 +26,7 @@
 
 `/j/` 和 `/e/` 的代碼先用格式檢查（剛好 7 碼、都在字母表內），不符就直接顯示連結無效，不查資料庫。
 
-投影頁和後台共用同一個瀏覽器的登入狀態。若投影用另一台電腦，就在那台登入後台，結束後登出。
+投影頁和後台共用同一個瀏覽器的登入狀態。若投影用另一台電腦，就在那台登入後台，結束後到首頁登出。
 
 ## 共用規則
 
@@ -116,6 +116,8 @@
 | `content.setHidden({ isHidden, target })`：`target` 是 `{ guessId }` 或 `{ logId }`，所有畫面立即生效 | 全部 |
 | `accounts.me()` query：登入的人的名稱和角色。任何管理員都能呼叫，當管理員的組員回 `event`。「匯出 JSON」按鈕靠它決定要不要顯示 | — |
 | `accounts.list()` query、`accounts.create({ name, eventIds })`、`accounts.resetPin({ adminId })`、`accounts.setDisabled({ adminId, isDisabled })`、`accounts.setEvents({ adminId, eventIds })`、`accounts.setOfEvent({ eventId, adminIds, playerIds })`（Super，`playerIds` 是也要當管理員的組員）。`list` 也列出 Super Admin，但其他函式都不能更改。新增和重設會回傳新密碼，之後不能再讀取。重設也會解除那個名稱在 `/admin` 的鎖定 | — |
+
+`events.get` 的 `hasOtherEvents` 表示這位管理員有沒有活動總覽可以回去：最高管理員一定有，活動管理員要負責兩場以上。
 
 `events.get` 給已離開的組員帶上相關猜測筆數（猜過和被猜的合計），給關閉「納入計分」前的提醒使用。**只有已離開的人才有**，否則主辦人能從數字看出誰被猜了幾次。
 

@@ -45,7 +45,7 @@ function ProjectorLink() {
   const { key } = useAdminPage();
   return (
     <Link
-      className={buttonVariants({ size: "sm", variant: "outline" })}
+      className={buttonVariants({ size: "sm", variant: "ghost" })}
       rel="noreferrer"
       target="_blank"
       to={`/stage/${key.eventId}`}
@@ -284,7 +284,7 @@ function Controls({ reveal }: { reveal: PublicReveal }) {
           disabled={isDone || isBusy}
           onClick={() => press("all")}
           size="lg"
-          variant="secondary"
+          variant="ghost"
         >
           本輪一鍵全開
         </Button>
@@ -294,7 +294,7 @@ function Controls({ reveal }: { reveal: PublicReveal }) {
             disabled={!isDone || isBusy}
             onClick={() => press("stage")}
             size="lg"
-            variant={isDone ? "default" : "outline"}
+            variant={isDone ? "default" : "ghost"}
           >
             進入下一階段
           </Button>
@@ -315,11 +315,7 @@ function Preview() {
   const next = useQuery(api.admin.reveal.preview, isShown ? key : "skip");
   return (
     <div className="flex flex-col items-start gap-2">
-      <Button
-        onClick={() => setIsShown(!isShown)}
-        size="sm"
-        variant={isShown ? "secondary" : "outline"}
-      >
+      <Button onClick={() => setIsShown(!isShown)} size="sm" variant="ghost">
         {isShown ? "隱藏下一筆" : "預覽下一筆（會暴雷）"}
       </Button>
       {isShown && next === null ? (
@@ -391,7 +387,7 @@ function Publish({
               )
             }
             size="sm"
-            variant={isChampion ? "default" : "outline"}
+            variant={isChampion ? "default" : "ghost"}
           >
             {isChampion ? "總冠軍（按一下取消）" : "指定為總冠軍"}
           </Button>

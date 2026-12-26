@@ -41,7 +41,7 @@ export class SessionBoundary extends Component<Props, { error: unknown }> {
           <Button onClick={() => window.location.reload()}>重新載入</Button>
           {/* What was open may be gone for good. No `Link`: this has to start
               over, or it would go on showing the error. */}
-          <a className={buttonVariants({ variant: "outline" })} href="/">
+          <a className={buttonVariants({ variant: "ghost" })} href="/">
             回首頁
           </a>
         </div>

@@ -7,6 +7,7 @@ import { Loading } from "../../components/layout";
 import { LogoutButton } from "../../components/logout-button";
 import { PageTabs } from "../../components/nav";
 import { TopBar } from "../../components/top-bar";
+import { Badge } from "../../components/ui/badge";
 
 export interface Overview {
   data: FunctionReturnType<typeof api.admin.events.list>;
@@ -29,7 +30,9 @@ export function OverviewArea({ token }: { token: string }) {
   return (
     <>
       <TopBar
-        title={`${data.admin.name}（${isSuper ? "最高管理員" : "活動管理員"}）`}
+        status={<Badge>{isSuper ? "最高管理員" : "活動管理員"}</Badge>}
+        title="後台"
+        trail={[]}
       >
         <LogoutButton />
       </TopBar>

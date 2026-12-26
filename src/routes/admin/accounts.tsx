@@ -316,7 +316,7 @@ function PinDialog({
                 "登入資料"
               )
             }
-            variant="secondary"
+            variant="ghost"
           >
             複製登入資料
           </Button>

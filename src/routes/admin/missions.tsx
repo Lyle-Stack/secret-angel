@@ -147,7 +147,7 @@ export function MissionsPage() {
               disabled={missions.length >= MAX_MISSIONS}
               onClick={() => setLibrary("pick")}
               size="sm"
-              variant="outline"
+              variant="ghost"
             >
               從任務庫加入
             </Button>
@@ -156,7 +156,7 @@ export function MissionsPage() {
             <Button
               onClick={() => setLibrary("export")}
               size="sm"
-              variant="outline"
+              variant="ghost"
             >
               匯出 JSON
             </Button>

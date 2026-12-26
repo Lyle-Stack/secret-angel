@@ -134,7 +134,7 @@ export function PickTasks({ onClose }: { onClose: () => void }) {
               disabled={free.every((title) => wanted.includes(title))}
               onClick={() => setWanted([...new Set([...wanted, ...free])])}
               size="sm"
-              variant="outline"
+              variant="ghost"
             >
               全選這 {free.length} 個
             </Button>

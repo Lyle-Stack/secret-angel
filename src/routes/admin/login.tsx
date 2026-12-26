@@ -37,6 +37,7 @@ export function AdminLogin() {
         <Link
           className={buttonVariants({
             className: "bg-background",
+            size: "sm",
             variant: "ghost",
           })}
           to="/"

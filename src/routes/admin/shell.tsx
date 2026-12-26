@@ -35,11 +35,7 @@ export function AnswersButton({
   onChange: (isShown: boolean) => void;
 }) {
   return (
-    <Button
-      onClick={() => onChange(!isShown)}
-      size="sm"
-      variant={isShown ? "secondary" : "outline"}
-    >
+    <Button onClick={() => onChange(!isShown)} size="sm" variant="ghost">
       {isShown ? "隱藏答案" : "顯示答案（會暴雷）"}
     </Button>
   );
@@ -80,21 +76,10 @@ export function EventArea({ token }: { token: string }) {
   return (
     <>
       <TopBar
-        title={
-          <span className="flex items-center gap-2">
-            <Link
-              aria-label="活動總覽"
-              className="shrink-0 px-2 py-1 whitespace-nowrap text-primary"
-              to="/admin"
-            >
-              {"<-"}
-            </Link>
-            <span className="flex flex-col sm:flex-row sm:items-center sm:gap-3">
-              {event.name}
-              <EventStatus event={event} />
-            </span>
-          </span>
-        }
+        status={<EventStatus event={event} />}
+        title={event.name}
+        // With one event there is no list to go back to: it leads right here.
+        trail={data.hasOtherEvents ? [{ text: "後台", to: "/admin" }] : []}
       >
         {isPlaying ? (
           <Link

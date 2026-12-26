@@ -24,7 +24,9 @@ export function RowMenu<Action extends string>({
       <DropdownMenuTrigger
         aria-label={label}
         disabled={isDisabled}
-        render={<Button size="icon" variant="ghost" />}
+        render={
+          <Button className="text-foreground" size="icon" variant="ghost" />
+        }
       >
         ⋮
       </DropdownMenuTrigger>
