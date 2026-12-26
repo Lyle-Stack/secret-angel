@@ -80,6 +80,8 @@ export default defineSchema({
     fails: v.number(),
     key: v.string(),
     lockedUntil: v.number(),
+    /** Locks so far. Counted only where each is longer than the last. */
+    locks: v.optional(v.number()),
   }).index("by_key", ["key"]),
 
   missions: defineTable({

@@ -4,7 +4,7 @@ import { isCode } from "../../shared/ids";
 
 /**
  * Who this browser is signed in as. An admin and players are kept apart,
- * because the organizer plays too and is both at once.
+ * because the organizer plays too and is both at once, by one token or by two.
  */
 
 const ADMIN_KEY = "sa.admin";
@@ -59,6 +59,18 @@ export function storePlayer(
     PLAYERS_KEY,
     JSON.stringify(session ? { ...others, [eventCode]: session } : others)
   );
+}
+
+/** Forgets everyone who is signed in here, and answers their tokens. */
+export function takeSessions(): Set<string> {
+  const admin = localStorage.getItem(ADMIN_KEY);
+  const players = Object.values(parse(localStorage.getItem(PLAYERS_KEY)));
+  write(ADMIN_KEY, null);
+  write(PLAYERS_KEY, null);
+  return new Set([
+    ...(admin === null ? [] : [admin]),
+    ...players.map(({ token }) => token),
+  ]);
 }
 
 function useStoredPlayers(): string | null {

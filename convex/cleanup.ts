@@ -11,7 +11,7 @@ const BATCH = 500;
  * Forgets the counts of logins after a day. Anyone can invent names and so
  * make rows, and the rate limits hold the address each login came from.
  *
- * A count that starts again helps nobody guess: four tries a day are won.
+ * A count that starts again helps nobody guess: a few tries a day are won.
  */
 export const forgetAttempts = internalMutation({
   args: {},

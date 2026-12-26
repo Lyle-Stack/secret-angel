@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 const WITHOUT_SESSION = new Set([
   "auth.ts:clock",
   "auth.ts:loginAdmin",
+  "auth.ts:loginAtFront",
   "auth.ts:loginByLink",
   "auth.ts:loginByName",
   "auth.ts:logout",

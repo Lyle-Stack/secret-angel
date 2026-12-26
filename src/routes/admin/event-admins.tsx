@@ -80,7 +80,7 @@ function Choice({
       ) : (
         <CheckList
           choices={players.map(({ id, name }) => ({ id, text: name }))}
-          hint="用自己的組員連結登入，畫面上方會多一個「管理」按鈕，不用另外的帳號"
+          hint="用自己的姓名和密碼就好。遊戲上方會多一個「管理」按鈕，也能從後台登入"
           label="名單上的人"
           onChange={setPlayerIds}
           value={playerIds}
@@ -92,7 +92,7 @@ function Choice({
             id,
             text: isDisabled ? `${name}（已停用）` : name,
           }))}
-          hint="給不在名單上的人，用後台帳號登入"
+          hint="給不在名單上的人，從後台登入"
           label="另外的帳號"
           onChange={setAdminIds}
           value={adminIds}

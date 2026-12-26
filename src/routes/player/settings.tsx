@@ -18,7 +18,7 @@ import { usePlayerPage } from "./shell";
 
 /** Screen 11. */
 export function SettingsPage() {
-  const { home, logout, token } = usePlayerPage();
+  const { home, token } = usePlayerPage();
   const { event, me } = home;
   const saveDisplayName = useMutation(api.player.saveDisplayName);
   const setAvatar = useMutation(api.player.setAvatar);
@@ -91,7 +91,7 @@ export function SettingsPage() {
         </Form>
       </Section>
       <div>
-        <LogoutButton onLogout={logout} />
+        <LogoutButton />
       </div>
     </>
   );

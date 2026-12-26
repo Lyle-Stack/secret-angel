@@ -1,11 +1,10 @@
 import { useEffect, useEffectEvent, useState } from "react";
 
-import { secondsOf } from "../lib/errors";
+import { waitOf } from "../lib/errors";
 import { Notice } from "./layout";
 
 export type LoginFailure =
-  | { ok: false; reason: "bad-link" }
-  | { ok: false; reason: "closed" }
+  | { ok: false; reason: "bad-link" | "closed" | "several" }
   | { ok: false; reason: "busy" | "locked"; retryAfterMs: number }
   | { ok: false; reason: "wrong"; remaining: number };
 
@@ -27,6 +26,13 @@ export function LoginFailureNotice({
   if (failure.reason === "closed") {
     return <Notice status="warning" title="活動已經關閉" />;
   }
+  if (failure.reason === "several") {
+    return (
+      <Notice status="warning" title="有兩場活動都符合">
+        請改用主辦人給你的連結登入
+      </Notice>
+    );
+  }
   if (failure.reason === "wrong") {
     return (
       <Notice status="destructive" title={wrong}>
@@ -34,7 +40,7 @@ export function LoginFailureNotice({
       </Notice>
     );
   }
-  return (
+  return "retryAfterMs" in failure ? (
     <Notice
       status="warning"
       title={
@@ -45,7 +51,7 @@ export function LoginFailureNotice({
     >
       <Countdown ms={failure.retryAfterMs} onEnd={onWaited} />
     </Notice>
-  );
+  ) : null;
 }
 
 function Countdown({ ms, onEnd }: { ms: number; onEnd: () => void }) {
@@ -65,5 +71,5 @@ function Countdown({ ms, onEnd }: { ms: number; onEnd: () => void }) {
     return () => clearInterval(timer);
   }, [ms]);
 
-  return <>請等 {secondsOf(left)} 秒再試</>;
+  return <>請等 {waitOf(left)}再試</>;
 }

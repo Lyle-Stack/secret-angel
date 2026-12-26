@@ -2,8 +2,9 @@ import { register } from "@convex-dev/rate-limiter/test";
 import { convexTest } from "convex-test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { LOGIN_LOCK_MS } from "../shared/limits";
+import { LOGIN_LOCK_MS, LOGIN_LOCKS_MS } from "../shared/limits";
 import { api, internal } from "./_generated/api";
+import { encryptPin } from "./lib/pins";
 import schema from "./schema";
 
 const modules = import.meta.glob(["./**/*.ts", "!./**/*.test.ts"]);
@@ -190,6 +191,193 @@ describe("a player's login", () => {
   });
 });
 
+describe("a login at the front page", () => {
+  async function atFront() {
+    const seed = await seeded();
+    const login = (name: string, pin: string) =>
+      seed.t.mutation(api.auth.loginAtFront, { name, pin });
+    return { ...seed, login };
+  }
+
+  it("needs no link, by real name or by display name", async () => {
+    const { event, login, player, t } = await atFront();
+    expect(await login(` ${player.name} `, player.pin)).toMatchObject({
+      eventCode: event.code,
+      linkCode: player.linkCode,
+      ok: true,
+    });
+    const token = await tokenOf(t, player);
+    await t.mutation(api.player.saveDisplayName, {
+      displayName: "綽號",
+      token,
+    });
+    const byDisplayName = await login("綽號", player.pin);
+    const home = await t.query(api.player.home, {
+      token: byDisplayName.ok ? byDisplayName.token : "",
+    });
+    expect(home.me.name).toBe(player.name);
+  });
+
+  it("finds the event by the PIN, where two have the same name", async () => {
+    const { event, login, player, t } = await atFront();
+    const elsewhere = await t.mutation(internal.dev.seed, { players: 5 });
+    const namesake = elsewhere.players.find((p) => p.name === player.name);
+    await setPin(t, namesake?.linkCode, wrongPin(player.pin));
+    expect(await login(player.name, player.pin)).toMatchObject({
+      eventCode: event.code,
+    });
+    expect(await login(player.name, wrongPin(player.pin))).toMatchObject({
+      eventCode: elsewhere.code,
+    });
+    // Playing in two events costs nobody the count of their typing errors.
+    expect(await login(player.name, "x")).toMatchObject({ remaining: 4 });
+    expect(await login(player.name, player.pin)).toMatchObject({ ok: true });
+    expect(await login(player.name, "x")).toMatchObject({ remaining: 4 });
+    await setPin(t, namesake?.linkCode, player.pin);
+    expect(await login(player.name, player.pin)).toEqual({
+      ok: false,
+      reason: "several",
+    });
+    await close(t, elsewhere.code);
+    expect(await login(player.name, player.pin)).toMatchObject({
+      eventCode: event.code,
+    });
+    await close(t, event.code);
+    expect(await login(player.name, player.pin)).toEqual({
+      ok: false,
+      reason: "closed",
+    });
+  });
+
+  it("locks for longer each time, and tells nothing of who exists", async () => {
+    const { login, player, wrong } = await atFront();
+    for (const lock of [...LOGIN_LOCKS_MS, LOGIN_LOCKS_MS.at(-1) ?? 0]) {
+      for (let attempt = 0; attempt < 4; attempt++) {
+        expect(await login(player.name, wrong)).toMatchObject({
+          remaining: 4 - attempt,
+        });
+        await login("沒有這個人", wrong);
+      }
+      const locked = { ok: false, reason: "locked", retryAfterMs: lock };
+      expect(await login(player.name, wrong)).toEqual(locked);
+      expect(await login("沒有這個人", wrong)).toEqual(locked);
+      expect(await login(player.name, player.pin)).toMatchObject({
+        reason: "locked",
+      });
+      vi.advanceTimersByTime(lock + 1000);
+    }
+    expect(await login(player.name, player.pin)).toMatchObject({ ok: true });
+    expect(await login(player.name, wrong)).toMatchObject({ remaining: 4 });
+  });
+
+  it("leaves the personal link open while it is locked", async () => {
+    const { login, player, t, wrong } = await atFront();
+    for (let attempt = 0; attempt < 5; attempt++) {
+      await login(player.name, wrong);
+    }
+    expect(await login(player.name, player.pin)).toMatchObject({
+      reason: "locked",
+    });
+    expect(
+      await t.mutation(api.auth.loginByLink, linkOf(player))
+    ).toMatchObject({ ok: true });
+  });
+
+  it("keeps the count of a name that someone else has taken", async () => {
+    const { login, player, t, wrong } = await atFront();
+    const elsewhere = await t.mutation(internal.dev.seed, { players: 5 });
+    const thief = elsewhere.players.find((p) => p.name !== player.name);
+    const namesake = elsewhere.players.find((p) => p.name === player.name);
+    if (!thief || !namesake) {
+      throw new Error("no players");
+    }
+    await setPin(t, thief.linkCode, "7777");
+    await setPin(t, player.linkCode, "8888");
+    await rename(t, namesake.linkCode, "別人");
+    await t.mutation(api.player.saveDisplayName, {
+      displayName: player.name,
+      token: await tokenOf(t, { ...thief, pin: "7777" }),
+    });
+    expect(await login(player.name, wrong)).toMatchObject({ remaining: 4 });
+    expect(await login(player.name, "7777")).toMatchObject({ ok: true });
+    expect(await login(player.name, wrong)).toMatchObject({ remaining: 3 });
+  });
+
+  it("is not for backend accounts", async () => {
+    const { login } = await atFront();
+    expect(await login(ADMIN.name, ADMIN.pin)).toMatchObject({
+      reason: "wrong",
+    });
+  });
+});
+
+describe("an organizer at the backend's login", () => {
+  async function withOrganizer() {
+    const seed = await seeded();
+    const { event, player, t } = seed;
+    await t.run(async (ctx) => {
+      const found = await ctx.db
+        .query("players")
+        .withIndex("by_link_code", (q) => q.eq("linkCode", player.linkCode))
+        .unique();
+      if (found) {
+        await ctx.db.patch("players", found._id, { isOrganizer: true });
+      }
+    });
+    const login = (name: string, pin: string) =>
+      t.mutation(api.auth.loginAdmin, { name, pin });
+    return { ...seed, eventId: await idOf(t, event.code), login };
+  }
+
+  it("gets into their event and into the game by one login", async () => {
+    const { event, eventId, login, player, t } = await withOrganizer();
+    const signedIn = await login(player.name, player.pin);
+    expect(signedIn).toMatchObject({
+      ok: true,
+      player: { eventCode: event.code, eventId, linkCode: player.linkCode },
+    });
+    const token = signedIn.ok ? signedIn.token : "";
+    const { events } = await t.query(api.admin.events.list, { token });
+    expect(events.map(({ id }) => id)).toEqual([eventId]);
+    const home = await t.query(api.player.home, { token });
+    expect(home.me.name).toBe(player.name);
+  });
+
+  it("gets into a closed event, to open it again", async () => {
+    const { event, login, player, t } = await withOrganizer();
+    await close(t, event.code);
+    expect(await login(player.name, player.pin)).toMatchObject({ ok: true });
+  });
+
+  it("is refused like a wrong PIN when they only play", async () => {
+    const { login, other } = await withOrganizer();
+    expect(await login(other.name, other.pin)).toEqual({
+      ok: false,
+      reason: "wrong",
+      remaining: 4,
+    });
+  });
+
+  it("cannot find an admin's name, nor clear its count", async () => {
+    const { login, player, t, wrong } = await withOrganizer();
+    const token = await tokenOf(t, player);
+    const attempts = async (displayName: string) => {
+      await t.mutation(api.player.saveDisplayName, { displayName, token });
+      return [
+        await login(displayName, wrong),
+        (await login(displayName, player.pin)).ok,
+        await login(displayName, wrong),
+      ];
+    };
+    const nobody = await attempts("沒有這個人");
+    expect(nobody).toMatchObject([{ remaining: 4 }, true, { remaining: 3 }]);
+    expect(await attempts(ADMIN.name)).toEqual(nobody);
+    expect(await t.mutation(api.auth.loginAdmin, ADMIN)).toMatchObject({
+      ok: true,
+    });
+  });
+});
+
 describe("a session", () => {
   it("ends at logout, and only that one", async () => {
     const { player, t } = await seeded();
@@ -245,6 +433,20 @@ describe("an admin", () => {
     expect(await t.mutation(api.auth.loginAdmin, ADMIN)).toMatchObject({
       reason: "locked",
     });
+  });
+
+  it("is locked for longer each time, like at the front page", async () => {
+    const { t } = await seeded();
+    const login = (pin: string) =>
+      t.mutation(api.auth.loginAdmin, { name: ADMIN.name, pin });
+    for (const lock of LOGIN_LOCKS_MS) {
+      for (let attempt = 0; attempt < 4; attempt++) {
+        await login("0000");
+      }
+      expect(await login("0000")).toMatchObject({ retryAfterMs: lock });
+      vi.advanceTimersByTime(lock + 1000);
+    }
+    expect(await login(ADMIN.pin)).toMatchObject({ ok: true });
   });
 
   it("is refused once disabled, at login and with an old session", async () => {
@@ -358,6 +560,51 @@ describe("the test event", () => {
     expect(new Set(ciphers).size).toBe(19);
   });
 });
+
+type Backend = ReturnType<typeof setup>;
+
+async function tokenOf(
+  t: Backend,
+  player: { linkCode: string; pin: string }
+): Promise<string> {
+  const login = await t.mutation(api.auth.loginByLink, linkOf(player));
+  if (!login.ok) {
+    throw new Error("login failed");
+  }
+  return login.token;
+}
+
+async function patchPlayer(
+  t: Backend,
+  linkCode: string | undefined,
+  change: { name: string; nameKey: string } | { pinCipher: string }
+) {
+  await t.run(async (ctx) => {
+    const player = await ctx.db
+      .query("players")
+      .withIndex("by_link_code", (q) => q.eq("linkCode", linkCode ?? ""))
+      .unique();
+    if (!player) {
+      throw new Error("no player");
+    }
+    await ctx.db.patch("players", player._id, change);
+  });
+}
+
+async function setPin(t: Backend, linkCode: string | undefined, pin: string) {
+  await patchPlayer(t, linkCode, { pinCipher: await encryptPin(pin) });
+}
+
+async function rename(t: Backend, linkCode: string, name: string) {
+  await patchPlayer(t, linkCode, { name, nameKey: name });
+}
+
+async function close(t: Backend, code: string) {
+  const eventId = await idOf(t, code);
+  await t.run((ctx) =>
+    ctx.db.patch("events", eventId, { closedAt: Date.now() })
+  );
+}
 
 async function idOf(t: ReturnType<typeof setup>, code: string) {
   const event = await t.run((ctx) =>

@@ -1,7 +1,13 @@
 import { useMutation, useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { useEffect, useRef } from "react";
-import { Outlet, useNavigate, useOutletContext, useParams } from "react-router";
+import {
+  Link,
+  Outlet,
+  useNavigate,
+  useOutletContext,
+  useParams,
+} from "react-router";
 
 import { api } from "../../../convex/_generated/api";
 import { SessionBoundary } from "../../components/boundary";
@@ -9,7 +15,7 @@ import { CenteredCard, Loading } from "../../components/layout";
 import { LogoutButton } from "../../components/logout-button";
 import { PageTabs } from "../../components/nav";
 import { TopBar } from "../../components/top-bar";
-import { Button } from "../../components/ui/button";
+import { Button, buttonVariants } from "../../components/ui/button";
 import {
   storeAdmin,
   storePlayer,
@@ -24,7 +30,6 @@ type Home = FunctionReturnType<typeof api.player.home>;
 export interface PlayerPage {
   game: NonNullable<Home["game"]>;
   home: Home;
-  logout: () => void;
   token: string;
 }
 
@@ -50,14 +55,7 @@ export function PlayerArea() {
 
 function PlayerPages({ code, token }: { code: string; token: string }) {
   const home = useQuery(api.player.home, { token });
-  const endSession = useMutation(api.auth.logout);
   useFollowing(code, home?.event.status);
-
-  function logout() {
-    // Forgotten here even when the server cannot be reached.
-    void endSession({ token }).catch(() => null);
-    storePlayer(code, null);
-  }
 
   if (home === undefined) {
     return <Loading />;
@@ -71,24 +69,20 @@ function PlayerPages({ code, token }: { code: string; token: string }) {
       >
         <p>活動尚未開始，請等主辦人通知。</p>
         <div className="flex items-center gap-2">
-          {me.isOrganizer ? (
-            <ManageButton eventId={event.id} token={token} />
-          ) : null}
-          <LogoutButton onLogout={logout} />
+          <ToAdmin home={home} token={token} />
+          <LogoutButton />
         </div>
       </CenteredCard>
     );
   }
 
-  const page: PlayerPage = { game, home, logout, token };
+  const page: PlayerPage = { game, home, token };
   const isRunning = event.status === "active";
   const base = `/e/${code}`;
   return (
     <>
       <TopBar title={event.name}>
-        {me.isOrganizer ? (
-          <ManageButton eventId={event.id} token={token} />
-        ) : null}
+        <ToAdmin home={home} token={token} />
       </TopBar>
       <main className={`mx-auto p-4 ${isRunning ? "max-w-xl" : "max-w-5xl"}`}>
         <PageTabs
@@ -117,7 +111,26 @@ function PlayerPages({ code, token }: { code: string; token: string }) {
   );
 }
 
-/** For an organizer: to the admin pages, without another login. */
+/**
+ * For an organizer: to their event. For who is signed in to the backend here
+ * as well, like the super admin who plays too: to all of theirs.
+ */
+function ToAdmin({ home, token }: { home: Home; token: string }) {
+  const isAdmin = useAdminToken() !== null;
+  if (home.me.isOrganizer) {
+    return <ManageButton eventId={home.event.id} token={token} />;
+  }
+  return isAdmin ? (
+    <Link
+      className={buttonVariants({ size: "sm", variant: "outline" })}
+      to="/admin"
+    >
+      後台
+    </Link>
+  ) : null;
+}
+
+/** To the admin pages, without another login. */
 function ManageButton({
   eventId,
   token,

@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from "convex/react";
 import { useState } from "react";
-import { Navigate, useNavigate, useParams } from "react-router";
+import type { ReactNode } from "react";
+import { Link, Navigate, useNavigate, useParams } from "react-router";
 
 import { api } from "../../../convex/_generated/api";
 import { isCode } from "../../../shared/ids";
@@ -9,7 +10,7 @@ import { CenteredCard, Loading } from "../../components/layout";
 import { LoginFailureNotice } from "../../components/login-failure";
 import type { LoginFailure } from "../../components/login-failure";
 import { PinInput } from "../../components/pin-input";
-import { Button } from "../../components/ui/button";
+import { Button, buttonVariants } from "../../components/ui/button";
 import { Field, FieldLabel, Form } from "../../components/ui/field";
 import { Input } from "../../components/ui/input";
 import { storePlayer, useEventOfLink } from "../../lib/sessions";
@@ -42,6 +43,7 @@ export function PlayerLogin({
     return (
       <CenteredCard
         description="請再確認一次，或向主辦人要新的連結"
+        footer={<ToFront>回首頁</ToFront>}
         title="這個連結無效"
       />
     );
@@ -50,15 +52,60 @@ export function PlayerLogin({
     return <Loading />;
   }
   return event.isClosed ? (
-    <CenteredCard description="這場活動已經關閉" title={event.name} />
+    <CenteredCard
+      description="這場活動已經關閉"
+      footer={<ToFront>回首頁</ToFront>}
+      title={event.name}
+    />
   ) : (
-    <CenteredCard description={event.description} title={event.name}>
+    <CenteredCard
+      description={event.description}
+      footer={
+        kind === "player" ? (
+          <ToFront isNaming>改用名字登入</ToFront>
+        ) : (
+          <ToFront>回首頁</ToFront>
+        )
+      }
+      title={event.name}
+    >
       <LoginForm code={code} kind={kind} />
     </CenteredCard>
   );
 }
 
-function LoginForm({ code, kind }: { code: string; kind: "event" | "player" }) {
+/** What the front page is told by who came to it to give their name. */
+export interface FrontState {
+  isNaming: boolean;
+}
+
+function ToFront({
+  children,
+  isNaming = false,
+}: {
+  children: ReactNode;
+  isNaming?: boolean;
+}) {
+  return (
+    <Link
+      className={buttonVariants({
+        className: "bg-background",
+        variant: "ghost",
+      })}
+      state={{ isNaming } satisfies FrontState}
+      to="/"
+    >
+      {children}
+    </Link>
+  );
+}
+
+/** At the front there is no code: the name and the PIN tell the event. */
+export function LoginForm(
+  props: { code: string; kind: "event" | "player" } | { kind: "front" }
+) {
+  const { kind } = props;
+  const loginAtFront = useMutation(api.auth.loginAtFront);
   const loginByName = useMutation(api.auth.loginByName);
   const loginByLink = useMutation(api.auth.loginByLink);
   const navigate = useNavigate();
@@ -74,12 +121,18 @@ function LoginForm({ code, kind }: { code: string; kind: "event" | "player" }) {
   const isReady =
     pin.length === PIN_LENGTH && (kind === "player" || name.trim() !== "");
 
+  function login() {
+    if (props.kind === "front") {
+      return loginAtFront({ name, pin });
+    }
+    return props.kind === "player"
+      ? loginByLink({ linkCode: props.code, pin })
+      : loginByName({ eventCode: props.code, name, pin });
+  }
+
   function submit() {
     void run(async () => {
-      const result =
-        kind === "player"
-          ? await loginByLink({ linkCode: code, pin })
-          : await loginByName({ eventCode: code, name, pin });
+      const result = await login();
       setPin("");
       if (result.ok) {
         const { eventCode, linkCode, token } = result;
@@ -101,7 +154,7 @@ function LoginForm({ code, kind }: { code: string; kind: "event" | "player" }) {
         }
       }}
     >
-      {kind === "event" ? (
+      {kind === "player" ? null : (
         <Field>
           <FieldLabel>姓名</FieldLabel>
           <Input
@@ -111,7 +164,7 @@ function LoginForm({ code, kind }: { code: string; kind: "event" | "player" }) {
             value={name}
           />
         </Field>
-      ) : null}
+      )}
       <PinInput
         isInvalid={failure?.result.reason === "wrong"}
         onChange={setPin}

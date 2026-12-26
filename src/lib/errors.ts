@@ -48,6 +48,14 @@ export function messageOf(error: unknown): string {
     : ERROR_MESSAGES[refusal.code];
 }
 
+/** 「58 秒」 or 「4 分 58 秒」 */
+export function waitOf(ms: number): string {
+  const seconds = secondsOf(ms);
+  return seconds <= 60
+    ? `${seconds} 秒`
+    : `${Math.floor(seconds / 60)} 分 ${seconds % 60} 秒`;
+}
+
 /** Rounded up, so that a wait never reads as over while it is not. */
 export function secondsOf(ms: number): number {
   return Math.max(1, Math.ceil(ms / 1000));

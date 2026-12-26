@@ -16,6 +16,18 @@ export const PIN_LENGTH = 4;
 
 export const LOGIN_MAX_FAILS = 5;
 export const LOGIN_LOCK_MS = 60_000;
+/**
+ * Where a name is enough, without anyone's link, each lock is longer than the
+ * one before, up to the last of these.
+ */
+export const LOGIN_LOCKS_MS = [
+  LOGIN_LOCK_MS,
+  5 * LOGIN_LOCK_MS,
+  15 * LOGIN_LOCK_MS,
+  60 * LOGIN_LOCK_MS,
+] as const;
+/** People of one name, in all events, that such a login looks at. */
+export const LOGIN_MAX_NAMESAKES = 100;
 
 export const IMAGE_MAX_BYTES = 500_000;
 /**

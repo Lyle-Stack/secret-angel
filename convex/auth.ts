@@ -2,7 +2,7 @@ import { v } from "convex/values";
 import type { Infer } from "convex/values";
 
 import { isCode } from "../shared/ids";
-import { TEXT_MAX } from "../shared/limits";
+import { LOGIN_MAX_NAMESAKES, TEXT_MAX } from "../shared/limits";
 import { nameKey } from "../shared/text";
 import type { Doc } from "./_generated/dataModel";
 import { mutation, query } from "./_generated/server";
@@ -31,7 +31,12 @@ const failure = v.union(
   }),
   v.object({
     ok: v.literal(false),
-    reason: v.union(v.literal("bad-link"), v.literal("closed")),
+    reason: v.union(
+      v.literal("bad-link"),
+      v.literal("closed"),
+      /** The name and the PIN are right for people of several events. */
+      v.literal("several")
+    ),
   })
 );
 
@@ -47,7 +52,18 @@ const playerLogin = v.union(
 );
 
 const adminLogin = v.union(
-  v.object({ ok: v.literal(true), token: v.string() }),
+  v.object({
+    ok: v.literal(true),
+    /** Set for an organizer: `token` is good for the game as well. */
+    player: v.optional(
+      v.object({
+        eventCode: v.string(),
+        eventId: v.id("events"),
+        linkCode: v.string(),
+      })
+    ),
+    token: v.string(),
+  }),
   failure
 );
 
@@ -107,6 +123,50 @@ export const loginByName = mutation({
   returns: playerLogin,
 });
 
+/**
+ * From the front page, without a link: the PIN tells which event is meant.
+ * Its count is its own, so nobody can shut a person out of their link here.
+ */
+export const loginAtFront = mutation({
+  args: { name: v.string(), pin: v.string() },
+  handler: async (ctx, args): Promise<Infer<typeof playerLogin>> => {
+    const busy = await limitBySource(ctx);
+    if (busy) {
+      return busy;
+    }
+    const key = guardName(args.name);
+    const namesakes = await playersNamed(ctx, key);
+    let found: Doc<"players">[] = [];
+    const failed = await guardLogin(
+      ctx,
+      `front:${key}`,
+      async () => {
+        found = await withPin(namesakes, args.pin);
+        return found.length > 0;
+      },
+      { isGrowing: true, isKept: () => !isRealName(found, key) }
+    );
+    if (failed) {
+      return failed;
+    }
+    const events = await Promise.all(
+      found.map((player) => ctx.db.get("events", player.eventId))
+    );
+    const open = found.flatMap((player, index) => {
+      const event = events[index];
+      return event && event.closedAt === undefined ? [{ event, player }] : [];
+    });
+    const [only] = open;
+    if (!only) {
+      return { ok: false, reason: "closed" };
+    }
+    return open.length === 1
+      ? await startPlayer(ctx, only.event, only.player)
+      : { ok: false, reason: "several" };
+  },
+  returns: playerLogin,
+});
+
 export const loginByLink = mutation({
   args: { linkCode: v.string(), pin: v.string() },
   handler: async (ctx, args): Promise<Infer<typeof playerLogin>> => {
@@ -126,6 +186,7 @@ export const loginByLink = mutation({
   returns: playerLogin,
 });
 
+/** A backend account, or an organizer as the player they are. */
 export const loginAdmin = mutation({
   args: { name: v.string(), pin: v.string() },
   handler: async (ctx, args): Promise<Infer<typeof adminLogin>> => {
@@ -140,18 +201,49 @@ export const loginAdmin = mutation({
       .unique();
     // Disabled, or no such name: counted and refused like a wrong PIN.
     const account = admin?.disabledAt === undefined ? admin : null;
+    const namesakes = await playersNamed(ctx, key);
+    const organizers = namesakes.filter(({ isOrganizer }) => isOrganizer);
+    let isAccount = false;
+    let found: Doc<"players">[] = [];
     const failed = await guardLogin(
       ctx,
       `admin:${key}`,
-      async () =>
-        account !== null &&
-        (await hashPin(args.pin, account.pinSalt)) === account.pinHash
+      async () => {
+        isAccount =
+          account !== null &&
+          (await hashPin(args.pin, account.pinSalt)) === account.pinHash;
+        found = isAccount ? [] : await withPin(organizers, args.pin);
+        return isAccount || found.length > 0;
+      },
+      // The same for every name, or it would tell which ones are accounts.
+      { isGrowing: true, isKept: () => !(isAccount || isRealName(found, key)) }
     );
-    if (failed || !account) {
-      return failed ?? { ok: false, reason: "bad-link" };
+    if (failed) {
+      return failed;
     }
-    const token = await startSession(ctx, { adminId: account._id });
-    return { ok: true, token };
+    if (isAccount && account) {
+      const token = await startSession(ctx, { adminId: account._id });
+      return { ok: true, token };
+    }
+    const [player] = found;
+    const event = player && (await ctx.db.get("events", player.eventId));
+    if (!player || !event) {
+      return { ok: false, reason: "bad-link" };
+    }
+    if (found.length > 1) {
+      return { ok: false, reason: "several" };
+    }
+    // Also into a closed event: only its managers can open it again.
+    const { eventCode, linkCode, token } = await startPlayer(
+      ctx,
+      event,
+      player
+    );
+    return {
+      ok: true,
+      player: { eventCode, eventId: event._id, linkCode },
+      token,
+    };
   },
   returns: adminLogin,
 });
@@ -184,15 +276,19 @@ async function loginPlayer(
     `player:${player._id}`,
     async () => (await decryptPin(player.pinCipher)) === pin
   );
-  if (failed) {
-    return failed;
-  }
-  const token = await startSession(ctx, { playerId: player._id });
+  return failed ?? (await startPlayer(ctx, event, player));
+}
+
+async function startPlayer(
+  ctx: MutationCtx,
+  event: Doc<"events">,
+  player: Doc<"players">
+) {
   return {
     eventCode: event.code,
     linkCode: player.linkCode,
-    ok: true,
-    token,
+    ok: true as const,
+    token: await startSession(ctx, { playerId: player._id }),
   };
 }
 
@@ -241,4 +337,45 @@ async function playerByName(ctx: QueryCtx, event: Doc<"events">, key: string) {
     .withIndex("by_event", (q) => q.eq("eventId", event._id))
     .collect();
   return players.find((p) => p.nameKey === key || p.displayKey === key);
+}
+
+/** Of every event, by real name or by display name, the latest first. */
+async function playersNamed(
+  ctx: QueryCtx,
+  key: string
+): Promise<Doc<"players">[]> {
+  const [byName, byDisplayName] = await Promise.all([
+    ctx.db
+      .query("players")
+      .withIndex("by_name_key", (q) => q.eq("nameKey", key))
+      .order("desc")
+      .take(LOGIN_MAX_NAMESAKES),
+    ctx.db
+      .query("players")
+      .withIndex("by_display_key", (q) => q.eq("displayKey", key))
+      .order("desc")
+      .take(LOGIN_MAX_NAMESAKES),
+  ]);
+  return [
+    ...byName,
+    ...byDisplayName.filter(({ nameKey: real }) => real !== key),
+  ];
+}
+
+async function withPin(
+  players: readonly Doc<"players">[],
+  pin: string
+): Promise<Doc<"players">[]> {
+  const pins = await Promise.all(
+    players.map((player) => decryptPin(player.pinCipher))
+  );
+  return players.filter((_, index) => pins[index] === pin);
+}
+
+/**
+ * Whether a right PIN may clear the count of wrong ones for this name. Anyone
+ * can take another's name for display, and would clear it with their own PIN.
+ */
+function isRealName(found: readonly Doc<"players">[], key: string): boolean {
+  return found.some((player) => player.nameKey === key);
 }

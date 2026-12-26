@@ -1,6 +1,6 @@
 import { useMutation } from "convex/react";
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useMatch, useNavigate } from "react-router";
 
 import { api } from "../../../convex/_generated/api";
 import { PIN_LENGTH } from "../../../shared/limits";
@@ -10,12 +10,17 @@ import type { LoginFailure } from "../../components/login-failure";
 import { Button, buttonVariants } from "../../components/ui/button";
 import { Field, FieldLabel, Form } from "../../components/ui/field";
 import { Input } from "../../components/ui/input";
-import { storeAdmin } from "../../lib/sessions";
+import { storeAdmin, storePlayer } from "../../lib/sessions";
 import { useRun } from "../../lib/use-run";
 
-/** Screen 1. The PIN is masked: this page may be on a projector. */
+/**
+ * Screen 1, for backend accounts and for organizers. The PIN is masked: this
+ * page may be on a projector.
+ */
 export function AdminLogin() {
   const login = useMutation(api.auth.loginAdmin);
+  const isOverview = useMatch("/admin") !== null;
+  const navigate = useNavigate();
   const { isBusy, run } = useRun();
   const [name, setName] = useState("");
   const [pin, setPin] = useState("");
@@ -39,6 +44,7 @@ export function AdminLogin() {
           回首頁
         </Link>
       }
+      description="給管理員用。組員請回首頁登入。"
       title="神秘小天使 管理後台"
     >
       <Form
@@ -52,7 +58,16 @@ export function AdminLogin() {
             const result = await login({ name, pin });
             setPin("");
             if (result.ok) {
-              storeAdmin(result.token);
+              const { player, token } = result;
+              if (player) {
+                const { eventCode, eventId, linkCode } = player;
+                storePlayer(eventCode, { linkCode, token });
+                // Their only event. Any other page is the one they asked for.
+                if (isOverview) {
+                  void navigate(`/admin/${eventId}/players`, { replace: true });
+                }
+              }
+              storeAdmin(token);
             } else {
               setFailure({ at: Date.now(), result });
             }

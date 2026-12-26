@@ -1,11 +1,13 @@
+import { useLogout } from "../lib/use-logout";
 import { Confirm } from "./confirm";
 import { Button } from "./ui/button";
 
-export function LogoutButton({ onLogout }: { onLogout: () => void }) {
+export function LogoutButton() {
+  const logout = useLogout();
   return (
     <Confirm
       action="登出"
-      onConfirm={onLogout}
+      onConfirm={logout}
       title="要登出嗎？"
       trigger={
         <Button size="sm" variant="ghost">
@@ -13,7 +15,7 @@ export function LogoutButton({ onLogout }: { onLogout: () => void }) {
         </Button>
       }
     >
-      下次要再輸入一次 4 碼密碼。
+      這台裝置會全部登出。下次要再輸入一次 4 碼密碼。
     </Confirm>
   );
 }

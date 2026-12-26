@@ -1,6 +1,7 @@
-import { useQuery } from "convex/react";
-import { useEffect, useState } from "react";
-import { Link } from "react-router";
+import { useQueries } from "convex/react";
+import type { FunctionReturnType } from "convex/server";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useLocation } from "react-router";
 
 import { api } from "../../../convex/_generated/api";
 import type { LibraryTask } from "../../../shared/library";
@@ -13,7 +14,7 @@ import {
   TaskTags,
   useTaskFilter,
 } from "../../components/task-filter";
-import { buttonVariants } from "../../components/ui/button";
+import { Button, buttonVariants } from "../../components/ui/button";
 import {
   Dialog,
   DialogBody,
@@ -21,18 +22,23 @@ import {
   DialogTitle,
 } from "../../components/ui/dialog";
 import { useLibrary } from "../../lib/library";
-import { storePlayer, usePlayerEvents } from "../../lib/sessions";
+import {
+  storePlayer,
+  useAdminToken,
+  usePlayerEvents,
+} from "../../lib/sessions";
+import { LoginForm } from "../player/login";
+import type { FrontState } from "../player/login";
 
 const FOCUS =
   "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 /**
- * The front page, for whoever comes without a link: where to go, and the
- * library of tasks, which anyone may read.
+ * The front page, for whoever comes without a link: the login, or the way
+ * back in, and the library of tasks, which anyone may read.
  */
 export default function Board() {
   const tasks = useLibrary();
-  const events = usePlayerEvents();
   return (
     <main className="relative isolate flex min-h-dvh flex-col gap-4 px-4 pt-12 pb-4">
       {/* As large as the window, and still: the page grows with the library,
@@ -45,27 +51,7 @@ export default function Board() {
         variant="topography"
       />
       <SourceLink className="absolute top-1.5 right-2 bg-background" />
-      <div className="mx-auto flex w-full max-w-md flex-col gap-2">
-        <div className="relative flex flex-col gap-4 bg-card p-6">
-          <Frame className="text-primary" />
-          <h1 className="text-xl font-bold">神秘小天使</h1>
-          <p className="text-muted-foreground">請使用主辦人給你的連結</p>
-        </div>
-        {events.map((code) => (
-          <MyEvent code={code} key={code} />
-        ))}
-        <div className="flex justify-end">
-          <Link
-            className={buttonVariants({
-              className: "bg-background",
-              variant: "ghost",
-            })}
-            to="/admin"
-          >
-            以管理員登入
-          </Link>
-        </div>
-      </div>
+      <Entrance />
       <div className="mx-auto w-full max-w-5xl">
         {tasks === undefined ? (
           <Loading />
@@ -77,33 +63,122 @@ export default function Board() {
   );
 }
 
+const CORNER = buttonVariants({
+  className: "bg-background",
+  variant: "ghost",
+});
+
+/** The login; for who is signed in here already, what they can go into. */
+function Entrance() {
+  const { events, isLoading } = useMyEvents();
+  const isAdmin = useAdminToken() !== null;
+  const asked = useLocation().state as FrontState | null;
+  const [isNaming, setIsNaming] = useState(asked?.isNaming ?? false);
+  const isKnown = isAdmin || events.length > 0;
+  const hasForm = isNaming || !(isKnown || isLoading);
+  return (
+    <div className="mx-auto flex w-full max-w-md flex-col gap-2">
+      <div className="relative flex flex-col gap-4 bg-card p-6">
+        <Frame className="text-primary" />
+        <h1 className="text-xl font-bold">神秘小天使</h1>
+        {hasForm ? (
+          <>
+            <p className="text-muted-foreground">
+              輸入你的姓名，和主辦人給你的 4 碼密碼
+            </p>
+            <LoginForm kind="front" />
+          </>
+        ) : (
+          <p className="text-muted-foreground">
+            {isKnown ? "這台裝置已經登入" : "載入中"}
+          </p>
+        )}
+      </div>
+      {events.map(({ code, name }) => (
+        <Entry key={code} label="進入遊戲" name={name} to={`/e/${code}`} />
+      ))}
+      {isAdmin ? <Entry label="後台" name="管理活動" to="/admin" /> : null}
+      <div className="flex justify-end">
+        {hasForm || isLoading ? null : (
+          <Button
+            className="bg-background"
+            onClick={() => setIsNaming(true)}
+            variant="ghost"
+          >
+            用別的名字登入
+          </Button>
+        )}
+        {isAdmin ? null : (
+          <Link className={CORNER} to="/admin">
+            以管理員登入
+          </Link>
+        )}
+      </div>
+    </div>
+  );
+}
+
+type Shown = FunctionReturnType<typeof api.auth.lookup>;
+
 /**
- * The way back for a player who came here without their link. Only the name
- * of the event, as its own link shows it; one that was closed or deleted has
- * nothing to go back to.
+ * The events that this browser is signed in to, by the name that their own
+ * links show. A closed one is left out: there is nothing to go into.
  */
-function MyEvent({ code }: { code: string }) {
-  const event = useQuery(api.auth.lookup, { code, kind: "event" });
-  const isGone = event === null;
+function useMyEvents() {
+  const asked = usePlayerEvents().join(" ");
+  const queries = useMemo(
+    () =>
+      Object.fromEntries(
+        asked
+          .split(" ")
+          .filter(Boolean)
+          .map((code) => [
+            code,
+            { args: { code, kind: "event" }, query: api.auth.lookup },
+          ])
+      ),
+    [asked]
+  );
+  const found = Object.entries(
+    useQueries(queries) as Record<string, Shown | Error | undefined>
+  );
   // A deleted event never comes back, so it is not asked about again. A
   // closed one may be opened again, and is kept.
+  const gone = found.flatMap(([code, event]) => (event === null ? [code] : []));
+  const deleted = gone.join(" ");
   useEffect(() => {
-    if (isGone) {
+    for (const code of deleted.split(" ").filter(Boolean)) {
       storePlayer(code, null);
     }
-  }, [code, isGone]);
-  if (!event || event.isClosed) {
-    return null;
-  }
+  }, [deleted]);
+  return {
+    events: found.flatMap(([code, event]) =>
+      event && !(event instanceof Error) && !event.isClosed
+        ? [{ code, name: event.name }]
+        : []
+    ),
+    isLoading: found.some(([, event]) => event === undefined),
+  };
+}
+
+function Entry({
+  label,
+  name,
+  to,
+}: {
+  label: string;
+  name: string;
+  to: string;
+}) {
   return (
     <Link
       className={`relative flex items-center justify-between gap-3 bg-card px-6 py-4 hover:bg-accent ${FOCUS}`}
-      to={`/e/${code}`}
+      to={to}
     >
       <Frame />
       <span className="flex min-w-0 flex-col">
-        <span className="text-sm text-muted-foreground">你參加的活動</span>
-        <span className="font-medium wrap-anywhere">{event.name}</span>
+        <span className="text-sm text-muted-foreground">{label}</span>
+        <span className="font-medium wrap-anywhere">{name}</span>
       </span>
       <span aria-hidden className="shrink-0 text-primary">
         {"->"}
